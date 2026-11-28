@@ -9,10 +9,13 @@ import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.versionOption
 import co.uzzu.kondor.Kondor
+import co.uzzu.kondor.build.BuildOptions
 import co.uzzu.kondor.build.SiteBuilder
+import co.uzzu.kondor.time.GoTime
 import co.uzzu.kondor.compat.TreeDiff
 import okio.FileSystem
 import okio.Path.Companion.toPath
+import kotlin.time.Clock
 
 class KondorCommand : CliktCommand(name = "kondor") {
     init {
@@ -25,11 +28,14 @@ class KondorCommand : CliktCommand(name = "kondor") {
 class BuildCommand : CliktCommand(name = "build") {
     private val source by option("-s", "--source", help = "Site directory").default(".")
     private val destination by option("-d", "--destination", help = "Output directory (default: <source>/public)")
+    private val generator by option("--generator", help = "Content of the generator meta tag on the home page")
 
     override fun run() {
         val src = source.toPath()
         val dest = destination?.toPath() ?: src / "public"
-        val result = SiteBuilder(FileSystem.SYSTEM).build(src, dest)
+        val now = Clock.System.now()
+        val options = BuildOptions(GoTime(now.epochSeconds, now.nanosecondsOfSecond))
+        val result = SiteBuilder(FileSystem.SYSTEM).build(src, dest, generator?.let { options.copy(generator = it) } ?: options)
         echo("${result.files.size} files written to $dest")
     }
 }

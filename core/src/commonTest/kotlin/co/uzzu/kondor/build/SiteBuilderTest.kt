@@ -73,7 +73,33 @@ class SiteBuilderTest {
         )
         write(src / "static/images/x.png", "png")
         write(src / "themes/t/static/css/s.css", "css")
+        write(
+            src / "themes/t/layouts/_default/baseof.html",
+            """
+            <!DOCTYPE html>
+            <html><head><title>{{ block "title" . }}{{ .Site.Title }}{{ end }}</title></head>
+            <body>{{ block "main" . }}{{ end }}</body></html>
+            """.trimIndent(),
+        )
+        write(
+            src / "themes/t/layouts/_default/single.html",
+            """{{ define "title" }}{{ .Title }} | {{ .Site.Title }}{{ end }}""" +
+                """{{ define "main" }}<article>{{ .Content }}</article>{{ end }}""",
+        )
+        write(
+            src / "themes/t/layouts/_default/list.html",
+            """
+            {{ define "main" }}<h1>{{ .Title }}</h1>
+            {{ range .Pages }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
+            """.trimIndent(),
+        )
+        write(src / "themes/t/layouts/404.html", """{{ define "main" }}not found{{ end }}""")
+        // The site's own layouts win over the theme's.
+        write(src / "layouts/404.html", """{{ define "main" }}{{ partial "nf.html" . }}{{ end }}""")
+        write(src / "layouts/partials/nf.html", """gone: {{ .Title }}""")
     }
+
+    private fun read(rel: String) = fs.read(out / rel) { readUtf8() }
 
     @Test
     fun writesHugoPathsWithUglyURLs() {
@@ -96,8 +122,29 @@ class SiteBuilderTest {
                 ),
                 files,
             )
-            val alias = fs.read(out / "blog/2020/a.html") { readUtf8() }
+            val alias = read("blog/2020/a.html")
             assertTrue(alias.contains("""<meta http-equiv="refresh" content="0; url=https://example.com/post/a.html">"""))
+        }
+    }
+
+    @Test
+    fun rendersPagesThroughLayouts() {
+        site(uglyURLs = true)
+
+        SiteBuilder(fs).build(src, out)
+
+        assertSoftly {
+            val single = read("post/a.html")
+            assertTrue(single.contains("<title>A | Example</title>"), single)
+            assertTrue(single.contains("<article><p>Hello</p>"), single)
+            val home = read("index.html")
+            assertTrue(home.contains("<head>\n\t" + """<meta name="generator" content="kondor """), home)
+            assertTrue(home.contains("""<a href="/about.html">About</a><a href="/post.html">Posts</a>"""), home)
+            assertTrue(read("tags.html").contains("<h1>Tags</h1>"))
+            assertTrue(read("tags/android-kotlin.html").contains("<h1>Android, Kotlin</h1>"))
+            assertTrue(read("post.html").contains("<h1>Posts</h1>"))
+            assertTrue(read("404.html").contains("<body>gone: 404 Page not found</body>"), read("404.html"))
+            assertTrue(read("index.xml").contains("<link>https://example.com/post/a.html</link>"), read("index.xml"))
         }
     }
 

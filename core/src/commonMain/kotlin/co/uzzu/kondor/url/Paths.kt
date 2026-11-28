@@ -33,12 +33,15 @@ class Paths(private val config: SiteConfig) {
         PageKind.PAGE -> {
             pageURL(page)
         }
+        PageKind.NOT_FOUND -> {
+            "/404.html"
+        }
     }
 
     fun outputs(page: Page): List<Output> {
         val html = Output(fileFor(relPermalink(page)), OutputFormat.HTML)
         return when (page.kind) {
-            PageKind.PAGE -> {
+            PageKind.PAGE, PageKind.NOT_FOUND -> {
                 listOf(html)
             }
             PageKind.HOME -> {

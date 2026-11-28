@@ -1,6 +1,7 @@
 package co.uzzu.kondor.content
 
 import co.uzzu.kondor.config.SiteConfig
+import co.uzzu.kondor.render.Text
 import co.uzzu.kondor.url.Urls
 import okio.FileSystem
 import okio.Path
@@ -57,21 +58,24 @@ private class SiteAssembler(
 ) {
     fun assemble(): Site {
         val home = listPage(PageKind.HOME, key = "", section = "", defaultTitle = config.title)
-        home.pages += regular
+        val sections = sections()
+        // The home page lists top-level pages and sections, like any other section.
+        home.pages += regular.filter { it.section.isEmpty() } + sections
         val taxonomyPages = config.taxonomies.values.flatMap(::taxonomy)
-        return Site(config, listOf(home) + sections() + regular + taxonomyPages)
+        return Site(config, listOf(home) + sections + regular + taxonomyPages)
     }
 
     private fun sections(): List<Page> =
         regular.map { it.section }.filter { it.isNotEmpty() }.distinct().map { name ->
-            listPage(PageKind.SECTION, key = name, section = name, defaultTitle = name.capitalized()).also { section ->
+            val title = Text.title(Text.pluralize(name))
+            listPage(PageKind.SECTION, key = name, section = name, defaultTitle = title).also { section ->
                 section.pages += regular.filter { it.section == name }
             }
         }
 
     /** The taxonomy page followed by its term pages. */
     private fun taxonomy(plural: String): List<Page> {
-        val taxonomy = listPage(PageKind.TAXONOMY, plural, plural, plural.capitalized(), taxonomy = plural)
+        val taxonomy = listPage(PageKind.TAXONOMY, plural, plural, Text.title(plural), taxonomy = plural)
         val terms = LinkedHashMap<String, Page>()
         for (page in regular) {
             for (name in page.terms(plural)) {
@@ -86,7 +90,7 @@ private class SiteAssembler(
     }
 
     private fun termPage(plural: String, key: String, name: String) =
-        listPage(PageKind.TERM, "$plural/$key", plural, name, taxonomy = plural, term = key)
+        listPage(PageKind.TERM, "$plural/$key", plural, Text.title(name), taxonomy = plural, term = key)
 
     @Suppress("LongParameterList")
     private fun listPage(
@@ -105,5 +109,4 @@ private class SiteAssembler(
         return Page(kind, sourcePath, section, params, file?.body.orEmpty(), taxonomy, term)
     }
 
-    private fun String.capitalized() = replaceFirstChar { it.uppercase() }
 }

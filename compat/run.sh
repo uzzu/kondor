@@ -13,7 +13,7 @@ while read -r name _ _; do
   root="$site/src"
   [[ -f "$root/src/config.toml" ]] && root="$root/src"
   rm -rf "$site/actual"
-  "$kondor" build -s "$root" -d "$site/actual" || echo "$name: kondor build failed"
+  "$kondor" build -s "$root" -d "$site/actual" --generator "Hugo ${HUGO_VERSION:-0.139.3}" || echo "$name: kondor build failed"
   "$kondor" compat-diff "$site/expected" "$site/actual" > "$site/diff.txt" || status=1
   echo "$name: $(head -1 "$site/diff.txt")"
 done < <(grep -vE '^\s*(#|$)' "$here/sites.txt")

@@ -1,41 +1,50 @@
 package co.uzzu.kondor.build
 
+import co.uzzu.kondor.Kondor
 import co.uzzu.kondor.config.SiteConfig
 import co.uzzu.kondor.content.Page
+import co.uzzu.kondor.content.PageKind
 import co.uzzu.kondor.content.Site
 import co.uzzu.kondor.markup.GfmMarkdownRenderer
 import co.uzzu.kondor.markup.MarkdownRenderer
-import co.uzzu.kondor.markup.RenderedContent
-import co.uzzu.kondor.markup.renderContent
-import co.uzzu.kondor.url.Output
+import co.uzzu.kondor.render.AbsURLReplacer
+import co.uzzu.kondor.render.OutputFormatSpec
+import co.uzzu.kondor.render.SiteRenderer
+import co.uzzu.kondor.time.GoTime
 import co.uzzu.kondor.url.OutputFormat
 import co.uzzu.kondor.url.Paths
 import okio.FileSystem
 import okio.Path
 
-/** Writes a page. Step 3 replaces the placeholder implementation with the template engine. */
-interface PageRenderer {
-    fun render(page: Page, output: Output, context: RenderContext): String
-}
-
-data class RenderContext(val site: Site, val paths: Paths, val content: (Page) -> RenderedContent)
-
 data class BuildResult(val files: List<String>)
+
+/** Options that do not come from the site configuration. */
+data class BuildOptions(
+    /** The current time, as seen by templates through `now`. */
+    val now: GoTime,
+    /** Content of the generator meta tag added to the home page; null adds none. */
+    val generator: String? = "kondor ${Kondor.Version}",
+)
 
 class SiteBuilder(
     private val fs: FileSystem,
-    private val renderer: PageRenderer = PlaceholderRenderer,
     private val markdown: MarkdownRenderer = GfmMarkdownRenderer(),
 ) {
-    fun build(source: Path, destination: Path): BuildResult {
+    fun build(source: Path, destination: Path, options: BuildOptions = BuildOptions(GoTime.Zero)): BuildResult {
         val config = loadConfig(source)
         val site = Site.load(fs, source / "content", config)
         val paths = Paths(config)
-        val contentCache = HashMap<Page, RenderedContent>()
-        val context = RenderContext(site, paths) { page -> contentCache.getOrPut(page) { markdown.renderContent(page.body) } }
+        val layouts = LinkedHashMap<String, String>()
+        // The site's layouts win over the theme's.
+        readTree(source / "layouts", layouts)
+        config.theme?.let { readTree(source / "themes" / it / "layouts", layouts) }
+        val renderer = SiteRenderer(site, paths, markdown, options.now, layouts)
         val written = mutableListOf<String>()
 
-        fun write(rel: String, text: String) {
+        fun write(rel: String, text: String?) {
+            if (text == null) {
+                return
+            }
             val path = destination / rel
             path.parent?.let { fs.createDirectories(it) }
             fs.write(path) { writeUtf8(text) }
@@ -48,21 +57,57 @@ class SiteBuilder(
 
         for (page in site.pages) {
             for (output in paths.outputs(page)) {
-                write(output.path, renderer.render(page, output, context))
+                val format = if (output.format == OutputFormat.RSS) { OutputFormatSpec.RSS } else { OutputFormatSpec.HTML }
+                write(output.path, renderer.render(page, format)?.let { postProcess(it, page, format, config, options) })
             }
             for (alias in page.aliases) {
-                write(paths.aliasFile(alias), aliasHtml(config, paths.permalink(page)))
+                write(paths.aliasFile(alias), renderer.renderAlias(page))
             }
         }
-        write("sitemap.xml", sitemap(site, paths))
-        write("404.html", renderer.render(site.home, Output("404.html", OutputFormat.HTML), context))
+        write("sitemap.xml", renderer.renderSitemap())
+        write("404.html", renderer.renderNotFound())
         return BuildResult(written.distinct())
+    }
+
+    private fun postProcess(
+        text: String,
+        page: Page,
+        format: OutputFormatSpec,
+        config: SiteConfig,
+        options: BuildOptions,
+    ): String {
+        if (format == OutputFormatSpec.RSS) {
+            // Feed readers need absolute links.
+            return AbsURLReplacer(config.baseURL.trimEnd('/') + "/", xml = true).replace(text)
+        }
+        val generator = options.generator
+        if (page.kind == PageKind.HOME && generator != null) {
+            return SiteRenderer.injectGenerator(text, generator)
+        }
+        return text
     }
 
     private fun loadConfig(source: Path): SiteConfig {
         val file = SiteConfig.FileNames.map { source / it }.firstOrNull { fs.exists(it) }
             ?: throw IllegalArgumentException("no ${SiteConfig.FileNames.joinToString(" or ")} in $source")
         return SiteConfig.fromToml(fs.read(file) { readUtf8() })
+    }
+
+    /** Reads every file under [dir] into [into], keyed by its `/`-separated relative path, keeping existing keys. */
+    private fun readTree(dir: Path, into: MutableMap<String, String>) {
+        if (!fs.exists(dir)) {
+            return
+        }
+        for (file in fs.listRecursively(dir).toList().sorted()) {
+            if (!fs.metadata(file).isRegularFile) {
+                continue
+            }
+            val rel = file.relativeTo(dir).segments
+            if (rel.any { it.startsWith(".") }) {
+                continue
+            }
+            into.getOrPut(rel.joinToString("/")) { fs.read(file) { readUtf8() }.removePrefix("﻿") }
+        }
     }
 
     private fun copyTree(from: Path, to: Path, written: MutableList<String>) {
@@ -80,64 +125,4 @@ class SiteBuilder(
             written += rel.segments.joinToString("/")
         }
     }
-
-    /** Hugo's built-in alias template. */
-    private fun aliasHtml(config: SiteConfig, permalink: String) =
-        """
-        <!DOCTYPE html>
-        <html lang="${config.languageCode}">
-          <head>
-            <title>$permalink</title>
-            <link rel="canonical" href="$permalink">
-            <meta name="robots" content="noindex">
-            <meta charset="utf-8">
-            <meta http-equiv="refresh" content="0; url=$permalink">
-          </head>
-        </html>
-        """.trimIndent() + "\n"
-
-    private fun sitemap(site: Site, paths: Paths) = buildString {
-        appendLine("""<?xml version="1.0" encoding="utf-8" standalone="yes"?>""")
-        appendLine("""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">""")
-        for (page in site.pages) {
-            appendLine("  <url><loc>${paths.permalink(page)}</loc></url>")
-        }
-        appendLine("</urlset>")
-    }
-}
-
-/** Minimal output so every file exists at the right path before the template engine lands. */
-object PlaceholderRenderer : PageRenderer {
-    override fun render(page: Page, output: Output, context: RenderContext): String = when (output.format) {
-        OutputFormat.RSS -> {
-            renderRss(page, context)
-        }
-        OutputFormat.HTML -> {
-            renderHtml(page, context)
-        }
-    }
-
-    private fun renderRss(page: Page, context: RenderContext) = buildString {
-        appendLine("""<?xml version="1.0" encoding="utf-8" standalone="yes"?>""")
-        appendLine("""<rss version="2.0"><channel><title>${page.title.escapeXml()}</title>""")
-        for (member in page.pages) {
-            val link = context.paths.permalink(member)
-            appendLine("<item><title>${member.title.escapeXml()}</title><link>$link</link></item>")
-        }
-        appendLine("</channel></rss>")
-    }
-
-    private fun renderHtml(page: Page, context: RenderContext) = buildString {
-        appendLine("<!DOCTYPE html>")
-        appendLine("""<html><head><meta charset="utf-8"><title>${page.title.escapeXml()}</title></head><body>""")
-        appendLine("<h1>${page.title.escapeXml()}</h1>")
-        append(context.content(page).content)
-        for (member in page.pages) {
-            appendLine("""<p><a href="${context.paths.relPermalink(member)}">${member.title.escapeXml()}</a></p>""")
-        }
-        appendLine("</body></html>")
-    }
-
-    private fun String.escapeXml() =
-        replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 }

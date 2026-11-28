@@ -22,14 +22,3 @@ class GfmMarkdownRenderer : MarkdownRenderer {
         return html.removePrefix("<body>").removeSuffix("</body>")
     }
 }
-
-/** Rendered page content, with the summary split at `<!--more-->`. */
-data class RenderedContent(val content: String, val summary: String, val truncated: Boolean)
-
-fun MarkdownRenderer.renderContent(markdown: String): RenderedContent {
-    val marker = Regex("<!--\\s*more\\s*-->", RegexOption.IGNORE_CASE).find(markdown)
-        ?: return render(markdown).let { RenderedContent(it, it, false) }
-    val summary = render(markdown.substring(0, marker.range.first))
-    val content = render(markdown.removeRange(marker.range))
-    return RenderedContent(content, summary, true)
-}

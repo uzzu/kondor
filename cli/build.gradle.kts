@@ -8,7 +8,7 @@ kotlin {
     listOf(macosArm64(), linuxX64(), mingwX64()).forEach { target ->
         target.binaries.executable {
             baseName = "kondor"
-            entryPoint = "kondor.cli.main"
+            entryPoint = "co.uzzu.kondor.cli.main"
         }
     }
 
@@ -29,6 +29,6 @@ tasks.register<JavaExec>("runJvm") {
     val jvmJar = tasks.named("jvmJar")
     dependsOn(jvmJar)
     classpath(jvmJar, configurations.named("jvmRuntimeClasspath"))
-    mainClass.set("kondor.cli.MainKt")
+    mainClass.set("co.uzzu.kondor.cli.MainKt")
     workingDir = rootDir
 }

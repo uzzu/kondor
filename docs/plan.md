@@ -32,15 +32,23 @@ flowchart LR
 | Build | Gradle 9.2.1 (wrapper), version catalog | In place |
 | File system | Okio 3.18.2 | In place |
 | CLI | Clikt 5.2.1 | In place |
-| YAML | kaml | Step 2 |
-| TOML | ktoml or a small custom parser | Step 2 |
-| Markdown | To be decided | Step 2 |
+| YAML front matter | kaml 0.104.0 | In place |
+| TOML (config and front matter) | Small custom parser (`co.uzzu.kondor.config.Toml`) | In place |
+| Markdown | JetBrains markdown 0.7.18 for now; output differs from the reference | Interim |
 
 Shared code lives in `commonMain`. Tests run on the JVM during development; native builds and tests run in CI.
 
 **Testing**: `compat/build-expected.sh` builds the sites listed in `compat/sites.txt` (kept out of the repository) to produce the expected output, and `compat/run.sh` compares kondor's output with it file by file.
 
+## Progress
+
+| Date | Done |
+| --- | --- |
+| 2026-11-28 | Step 2: config, front matter, content tree, taxonomies, permalinks, aliases, static files. Every expected file is written at the right path (0 missing, 0 extra); content still uses placeholder templates |
+| 2026-11-28 | Step 1: project scaffold, comparison tests, CI passing on macOS, Linux and Windows |
+
 ## Open questions
 
-- [ ] Confirm native builds pass in CI on macOS, Linux and Windows
-- [ ] Choose a Markdown implementation
+- [ ] Markdown: write a renderer that matches the reference HTML, or adapt an existing library's output
+- [ ] Skip pages with a future `date` or a past `expiryDate`, as the reference does by default
+- [ ] Sitemap: match the reference's `lastmod` and ordering (step 3, with templates)

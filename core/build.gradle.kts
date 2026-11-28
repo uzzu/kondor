@@ -13,6 +13,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.okio)
+            implementation(libs.kaml)
+            implementation(libs.markdown)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

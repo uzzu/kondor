@@ -1,10 +1,10 @@
-package kondor.compat
+package co.uzzu.kondor.compat
 
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
+import co.uzzu.kondor.testing.assertSoftly
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class TreeDiffTest {
     private val fs = FakeFileSystem()
@@ -26,8 +26,10 @@ class TreeDiffTest {
 
         val diff = TreeDiff.compare(fs, expected, actual)
 
-        assertTrue(diff.isIdentical)
-        assertEquals("identical", diff.summary())
+        assertSoftly {
+            assertTrue(diff.isIdentical)
+            assertEquals("identical", diff.summary())
+        }
     }
 
     @Test
@@ -41,9 +43,11 @@ class TreeDiffTest {
 
         val diff = TreeDiff.compare(fs, expected, actual)
 
-        assertEquals(listOf("index.xml"), diff.missing)
-        assertEquals(listOf("post/b.html"), diff.extra)
-        assertEquals(listOf("index.html"), diff.changed)
+        assertSoftly {
+            assertEquals(listOf("index.xml"), diff.missing)
+            assertEquals(listOf("post/b.html"), diff.extra)
+            assertEquals(listOf("index.html"), diff.changed)
+        }
     }
 
     @Test

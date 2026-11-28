@@ -33,7 +33,7 @@ flowchart LR
 | File system | Okio 3.18.2 | In place |
 | CLI | Clikt 5.2.1 | In place |
 | YAML front matter | kaml 0.104.0 | In place |
-| TOML (config and front matter) | Small custom parser (`kondor.config.Toml`) | In place |
+| TOML (config and front matter) | Small custom parser (`co.uzzu.kondor.config.Toml`) | In place |
 | Markdown | JetBrains markdown 0.7.18 for now; output differs from the reference | Interim |
 
 Shared code lives in `commonMain`. Tests run on the JVM during development; native builds and tests run in CI.

@@ -109,7 +109,7 @@ object Shortcodes {
     private const val OpenArgs = 4
     private const val OpenSelfClose = 5
 
-    private val Open = Regex("""\{\{([<%])\s*(/?)\s*([A-Za-z0-9_./-]+)(.*?)\s*(/?)\s*([>%])}}""", RegexOption.DOT_MATCHES_ALL)
+    private val Open = Regex("""\{\{([<%])\s*(/?)\s*([A-Za-z0-9_./-]+)([\s\S]*?)\s*(/?)\s*([>%])}}""")
 
     fun extract(text: String): ExtractedContent {
         val calls = LinkedHashMap<String, ShortcodeCall>()

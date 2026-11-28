@@ -21,7 +21,7 @@ class Executable(private val set: HtmlTemplateSet, val name: String) {
 class TemplateStore(sources: Map<String, String>) {
     private val sources: Map<String, String> = LinkedHashMap<String, String>().apply {
         putAll(sources)
-        Embedded.templates.forEach { (name, text) -> putIfAbsent(name, text) }
+        Embedded.templates.forEach { (name, text) -> getOrPut(name) { text } }
     }
 
     private val baseof = this.sources.filterKeys { isBaseTemplatePath(it) }

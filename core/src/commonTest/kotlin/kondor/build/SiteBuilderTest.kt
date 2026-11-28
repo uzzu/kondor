@@ -3,9 +3,8 @@ package kondor.build
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.fakefilesystem.FakeFileSystem
+import kondor.testing.assertSoftly
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class SiteBuilderTest {
     private val fs = FakeFileSystem()
@@ -44,22 +43,24 @@ class SiteBuilderTest {
 
         val files = SiteBuilder(fs).build(src, out).files.toSet()
 
-        assertEquals(
-            setOf(
-                "index.html", "index.xml", "404.html", "sitemap.xml",
-                "about.html",
-                "post.html", "post/index.xml", "post/a.html", "post/b.html",
-                "blog/2020/a.html",
-                "tags.html", "tags/index.xml",
-                "tags/android-kotlin.html", "tags/android-kotlin/index.xml",
-                "tags/kotlin.html", "tags/kotlin/index.xml",
-                "categories.html", "categories/index.xml",
-                "images/x.png", "css/s.css",
-            ),
-            files,
-        )
-        val alias = fs.read(out / "blog/2020/a.html") { readUtf8() }
-        assertTrue(alias.contains("""<meta http-equiv="refresh" content="0; url=https://example.com/post/a.html">"""))
+        assertSoftly {
+            assertEquals(
+                setOf(
+                    "index.html", "index.xml", "404.html", "sitemap.xml",
+                    "about.html",
+                    "post.html", "post/index.xml", "post/a.html", "post/b.html",
+                    "blog/2020/a.html",
+                    "tags.html", "tags/index.xml",
+                    "tags/android-kotlin.html", "tags/android-kotlin/index.xml",
+                    "tags/kotlin.html", "tags/kotlin/index.xml",
+                    "categories.html", "categories/index.xml",
+                    "images/x.png", "css/s.css",
+                ),
+                files,
+            )
+            val alias = fs.read(out / "blog/2020/a.html") { readUtf8() }
+            assertTrue(alias.contains("""<meta http-equiv="refresh" content="0; url=https://example.com/post/a.html">"""))
+        }
     }
 
     @Test
@@ -68,10 +69,12 @@ class SiteBuilderTest {
 
         val files = SiteBuilder(fs).build(src, out).files.toSet()
 
-        assertTrue("about/index.html" in files)
-        assertTrue("post/index.html" in files)
-        assertTrue("post/a/index.html" in files)
-        assertTrue("tags/kotlin/index.html" in files)
-        assertTrue("blog/2020/a.html" in files)
+        assertSoftly {
+            assertContains(files, "about/index.html")
+            assertContains(files, "post/index.html")
+            assertContains(files, "post/a/index.html")
+            assertContains(files, "tags/kotlin/index.html")
+            assertContains(files, "blog/2020/a.html")
+        }
     }
 }

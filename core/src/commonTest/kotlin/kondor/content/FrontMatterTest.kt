@@ -1,5 +1,6 @@
 package kondor.content
 
+import kondor.testing.assertSoftly
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -21,21 +22,25 @@ class FrontMatterTest {
             """.trimIndent()
         )
 
-        assertEquals("タイトル", file.frontMatter["title"])
-        assertEquals("12345", file.frontMatter["slug"].toString())
-        assertEquals("2024-12-02T00:00:00+09:00", file.frontMatter["date"])
-        assertEquals("android, kotlin", file.frontMatter["tags"])
-        assertEquals(false, file.frontMatter["draft"])
-        assertEquals(listOf("/blog/a.html"), file.frontMatter["aliases"])
-        assertEquals("body", file.body)
+        assertSoftly {
+            assertEquals("タイトル", file.frontMatter["title"])
+            assertEquals("12345", file.frontMatter["slug"].toString())
+            assertEquals("2024-12-02T00:00:00+09:00", file.frontMatter["date"])
+            assertEquals("android, kotlin", file.frontMatter["tags"])
+            assertEquals(false, file.frontMatter["draft"])
+            assertEquals(listOf("/blog/a.html"), file.frontMatter["aliases"])
+            assertEquals("body", file.body)
+        }
     }
 
     @Test
     fun toml() {
         val file = FrontMatter.split("+++\ntitle = \"About\"\ntype = \"single\"\n+++\n\ntext\n")
 
-        assertEquals(mapOf("title" to "About", "type" to "single"), file.frontMatter)
-        assertEquals("\ntext\n", file.body)
+        assertSoftly {
+            assertEquals(mapOf("title" to "About", "type" to "single"), file.frontMatter)
+            assertEquals("\ntext\n", file.body)
+        }
     }
 
     @Test

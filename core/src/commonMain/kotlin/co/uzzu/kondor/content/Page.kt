@@ -1,6 +1,6 @@
 package co.uzzu.kondor.content
 
-enum class PageKind { HOME, SECTION, PAGE, TAXONOMY, TERM }
+enum class PageKind { HOME, SECTION, PAGE, TAXONOMY, TERM, NOT_FOUND }
 
 /** A page of the site, either backed by a content file or generated (lists, taxonomies). */
 class Page(

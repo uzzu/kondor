@@ -1,0 +1,197 @@
+package co.uzzu.kondor.render
+
+import co.uzzu.kondor.config.SiteConfig
+import co.uzzu.kondor.content.Page
+import co.uzzu.kondor.content.PageKind
+import co.uzzu.kondor.content.Site
+import co.uzzu.kondor.markup.MarkdownRenderer
+import co.uzzu.kondor.template.Params
+import co.uzzu.kondor.template.TemplateFunction
+import co.uzzu.kondor.template.TemplateObject
+import co.uzzu.kondor.time.GoTime
+import co.uzzu.kondor.url.Paths
+
+/** Everything templates can reach while a site is rendered. */
+class RenderSite(
+    val site: Site,
+    val paths: Paths,
+    private val markdown: MarkdownRenderer,
+    val now: GoTime,
+    val templates: TemplateStore,
+) {
+    val config: SiteConfig get() = site.config
+
+    val params: Params = Params(config.params)
+
+    private val objects = HashMap<Page, PageObject>()
+
+    val notFound: Page = Page(PageKind.NOT_FOUND, null, "", mapOf("title" to "404 Page not found"), "")
+
+    /** All pages except the 404 page, in default order. */
+    val allPages: PageList by lazy { PageList(site.pages.map { pageObject(it) }.sortedWith(PageSort.Default)) }
+
+    val regularPages: PageList by lazy {
+        PageList(site.regularPages.map { pageObject(it) }.sortedWith(PageSort.Default))
+    }
+
+    val sections: PageList by lazy { PageList(site.sections.map { pageObject(it) }.sortedWith(PageSort.Default)) }
+
+    private val termsByTaxonomy: Map<String, Map<String, PageObject>> by lazy {
+        site.pages.filter { it.kind == PageKind.TERM }
+            .groupBy { it.taxonomy.orEmpty() }
+            .mapValues { (_, pages) -> pages.associate { it.term.orEmpty() to pageObject(it) } }
+    }
+
+    val language: TemplateObject = SimpleObject.of(
+        "langs.Language",
+        mapOf(
+            "LanguageCode" to config.languageCode,
+            "Lang" to "en",
+            "LanguageName" to "",
+            "LanguageDirection" to "",
+            "Weight" to 0L,
+        ),
+        "en",
+    )
+
+    private val contents = HashMap<Page, PageContent>()
+
+    val siteObject: TemplateObject by lazy { SiteObject(this) }
+
+    fun pageObject(page: Page): PageObject = objects.getOrPut(page) { PageObject(page, this) }
+
+    fun terms(taxonomy: String): Map<String, PageObject> = termsByTaxonomy[taxonomy].orEmpty()
+
+    fun singular(plural: String?): String? = config.taxonomies.entries.firstOrNull { it.value == plural }?.key
+
+    fun typeOf(page: Page): String {
+        page.params["type"]?.toString()?.takeIf { it.isNotEmpty() }?.let { return it }
+        return page.section.ifEmpty { "page" }
+    }
+
+    fun outputFormats(page: Page): List<OutputFormatSpec> = when (page.kind) {
+        PageKind.PAGE, PageKind.NOT_FOUND -> {
+            listOf(OutputFormatSpec.HTML)
+        }
+        else -> {
+            listOf(OutputFormatSpec.HTML, OutputFormatSpec.RSS)
+        }
+    }
+
+    fun permalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.HTML): String =
+        paths.absURL(relPermalink(page, format))
+
+    fun relPermalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.HTML): String {
+        if (page.kind == PageKind.NOT_FOUND) {
+            return "/404.html"
+        }
+        if (format == OutputFormatSpec.RSS) {
+            val dir = paths.relPermalink(page).removeSuffix(".html").removeSuffix("/").removePrefix("/")
+            return if (dir.isEmpty()) { "/index.xml" } else { "/$dir/index.xml" }
+        }
+        return paths.relPermalink(page)
+    }
+
+    fun content(page: PageObject): PageContent = contents.getOrPut(page.page) {
+        ContentPipeline(this, markdown).render(page)
+    }
+}
+
+/** The site as seen by templates (`.Site` and `site`). */
+class SiteObject(private val rs: RenderSite) : TemplateObject {
+    override val typeName: String get() = "*hugolib.Site"
+
+    private val config = rs.config
+
+    private val configObject: TemplateObject by lazy {
+        val raw = Params(config.raw)
+        val services = raw["services"] as? Map<*, *>
+        val disqus = services?.get("disqus") as? Map<*, *>
+        val rss = services?.get("rss") as? Map<*, *>
+        val shortname = disqus?.get("shortname") ?: raw["disqusshortname"] ?: ""
+        val rssLimit = rss?.get("limit") ?: raw["rsslimit"] ?: -1L
+        val privacyDisqus = ((raw["privacy"] as? Map<*, *>)?.get("disqus") as? Map<*, *>)?.get("disable") == true
+        SimpleObject.of(
+            "config.AllProvider",
+            mapOf(
+                "Services" to SimpleObject.of(
+                    "config.Services",
+                    mapOf(
+                        "Disqus" to SimpleObject.of("config.Disqus", mapOf("Shortname" to shortname)),
+                        "RSS" to SimpleObject.of("config.RSS", mapOf("Limit" to rssLimit)),
+                        "GoogleAnalytics" to SimpleObject.of("config.GoogleAnalytics", mapOf("ID" to "")),
+                    ),
+                ),
+                "Privacy" to SimpleObject.of(
+                    "config.Privacy",
+                    mapOf(
+                        "Disqus" to SimpleObject.of("config.DisqusPrivacy", mapOf("Disable" to privacyDisqus)),
+                    ),
+                ),
+            ),
+        )
+    }
+
+    @Suppress("CyclomaticComplexMethod")
+    override fun member(name: String): TemplateFunction? = when (name) {
+        "Title" -> {
+            TemplateFunction { config.title }
+        }
+        "Params" -> {
+            TemplateFunction { rs.params }
+        }
+        "LanguageCode" -> {
+            TemplateFunction { config.languageCode }
+        }
+        "Language" -> {
+            TemplateFunction { rs.language }
+        }
+        "Copyright" -> {
+            TemplateFunction { config.raw.entries.firstOrNull { it.key.lowercase() == "copyright" }?.value ?: "" }
+        }
+        "BaseURL" -> {
+            TemplateFunction { config.baseURL }
+        }
+        "Pages" -> {
+            TemplateFunction { rs.allPages }
+        }
+        "AllPages" -> {
+            TemplateFunction { rs.allPages }
+        }
+        "RegularPages" -> {
+            TemplateFunction { rs.regularPages }
+        }
+        "Sections" -> {
+            TemplateFunction { rs.sections }
+        }
+        "Home" -> {
+            TemplateFunction { rs.pageObject(rs.site.home) }
+        }
+        "Taxonomies" -> {
+            TemplateFunction { taxonomies() }
+        }
+        "Config" -> {
+            TemplateFunction { configObject }
+        }
+        "Data" -> {
+            TemplateFunction { emptyMap<String, Any?>() }
+        }
+        "Menus" -> {
+            TemplateFunction { emptyMap<String, Any?>() }
+        }
+        "IsServer" -> {
+            TemplateFunction { false }
+        }
+        "Lastmod" -> {
+            TemplateFunction { rs.allPages.maxOfOrNull { it.lastmod } ?: ZeroTime }
+        }
+        else -> {
+            null
+        }
+    }
+
+    private fun taxonomies(): Map<String, Any?> =
+        config.taxonomies.values.associateWith { plural -> rs.terms(plural).mapValues { it.value.pages } }
+
+    override fun toString(): String = "Site(${config.title})"
+}

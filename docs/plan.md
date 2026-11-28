@@ -34,6 +34,7 @@ flowchart LR
 | CLI | Clikt 5.2.1 | In place |
 | YAML front matter | kaml 0.104.0 | In place |
 | TOML (config and front matter) | Small custom parser (`co.uzzu.kondor.config.Toml`) | In place |
+| Templates | Port of Go's `text/template` and `html/template` (`co.uzzu.kondor.template`), checked against Go's output | In place |
 | Markdown | JetBrains markdown 0.7.18 for now; output differs from the reference | Interim |
 
 Shared code lives in `commonMain`. Tests run on the JVM during development; native builds and tests run in CI.
@@ -44,6 +45,7 @@ Shared code lives in `commonMain`. Tests run on the JVM during development; nati
 
 | Date | Done |
 | --- | --- |
+| 2026-11-28 | Step 3: template parser, executor and contextual HTML escaping; layout lookup with base templates and blocks; page and site objects; template functions; partials; built-in templates; shortcodes; summaries; feeds with absolute links; sitemap. On the reference site, every file that does not contain Markdown output is identical; the rest differ only where the Markdown renderer does |
 | 2026-11-28 | Step 2: config, front matter, content tree, taxonomies, permalinks, aliases, static files. Every expected file is written at the right path (0 missing, 0 extra); content still uses placeholder templates |
 | 2026-11-28 | Step 1: project scaffold, comparison tests, CI passing on macOS, Linux and Windows |
 
@@ -51,4 +53,7 @@ Shared code lives in `commonMain`. Tests run on the JVM during development; nati
 
 - [ ] Markdown: write a renderer that matches the reference HTML, or adapt an existing library's output
 - [ ] Skip pages with a future `date` or a past `expiryDate`, as the reference does by default
-- [ ] Sitemap: match the reference's `lastmod` and ordering (step 3, with templates)
+- [x] Sitemap: match the reference's `lastmod` and ordering
+- [ ] Syntax highlighting of code blocks, which the reference does while rendering Markdown
+- [ ] Title collation is an approximation of the Unicode Collation Algorithm; check it against more scripts
+- [ ] Template functions: only the ones the reference site uses are implemented so far

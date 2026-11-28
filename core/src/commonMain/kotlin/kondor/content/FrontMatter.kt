@@ -1,0 +1,64 @@
+package kondor.content
+
+import com.charleskorn.kaml.Yaml
+import com.charleskorn.kaml.YamlList
+import com.charleskorn.kaml.YamlMap
+import com.charleskorn.kaml.YamlNode
+import com.charleskorn.kaml.YamlNull
+import com.charleskorn.kaml.YamlScalar
+import com.charleskorn.kaml.YamlTaggedNode
+import kondor.config.Toml
+
+/** A content file split into its front matter and body. */
+data class ContentFile(val frontMatter: Map<String, Any?>, val body: String)
+
+object FrontMatter {
+    fun split(text: String): ContentFile {
+        // Like Hugo, whitespace before the opening delimiter is ignored.
+        val src = text.removePrefix("\uFEFF").replace("\r\n", "\n").trimStart()
+        val delimiter = when {
+            src.startsWith("---\n") -> "---"
+            src.startsWith("+++\n") -> "+++"
+            else -> return ContentFile(emptyMap(), src)
+        }
+        val start = delimiter.length + 1
+        val close = Regex("^" + Regex.escape(delimiter) + "[ \\t]*$", RegexOption.MULTILINE)
+            .find(src, start - 1)?.takeIf { it.range.first >= start - 1 }
+            ?: throw IllegalArgumentException("front matter is not closed with '$delimiter'")
+        val header = if (close.range.first > start) src.substring(start, close.range.first) else ""
+        val bodyStart = (close.range.last + 1).let { if (src.startsWith("\n", it)) it + 1 else it }
+        val frontMatter = when (delimiter) {
+            "---" -> parseYaml(header)
+            else -> Toml.parse(header)
+        }
+        return ContentFile(frontMatter, src.substring(bodyStart))
+    }
+
+    private fun parseYaml(text: String): Map<String, Any?> {
+        if (text.isBlank()) return emptyMap()
+        @Suppress("UNCHECKED_CAST")
+        return (toValue(Yaml.default.parseToYamlNode(text)) as? Map<String, Any?>) ?: emptyMap()
+    }
+
+    private fun toValue(node: YamlNode): Any? = when (node) {
+        is YamlNull -> null
+        is YamlScalar -> scalar(node.content)
+        is YamlList -> node.items.map(::toValue)
+        is YamlMap -> node.entries.entries.associateTo(LinkedHashMap()) { (k, v) -> k.content to toValue(v) }
+        is YamlTaggedNode -> toValue(node.innerNode)
+        else -> node.toString()
+    }
+
+    /** Plain YAML scalars become booleans or numbers when they look like one, as in YAML 1.2's core schema. */
+    private fun scalar(content: String): Any? = when {
+        content == "true" || content == "True" || content == "TRUE" -> true
+        content == "false" || content == "False" || content == "FALSE" -> false
+        content == "~" || content == "null" -> null
+        INT.matches(content) -> content.toLongOrNull() ?: content
+        FLOAT.matches(content) -> content.toDouble()
+        else -> content
+    }
+
+    private val INT = Regex("[-+]?[0-9]+")
+    private val FLOAT = Regex("[-+]?(\\.[0-9]+|[0-9]+(\\.[0-9]*)?)([eE][-+]?[0-9]+)?")
+}

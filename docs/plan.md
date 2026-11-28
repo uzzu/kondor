@@ -22,7 +22,7 @@ flowchart LR
 1. **Foundation**: Kotlin Multiplatform project, CI for macOS/Linux/Windows, output comparison tests.
 2. **Content pipeline**: config, front matter, Markdown, permalinks, aliases, static files.
 3. **Template engine**: template parser and executor, layout lookup, template functions, shortcodes.
-4. **Kotlin-style syntax**: date formats, a new template syntax, a live-reload server.
+4. **Kotlin-style syntax**: date formats, a new template syntax, a live-reload server. See [design/kotlin-syntax.md](design/kotlin-syntax.md).
 
 ## Technology
 

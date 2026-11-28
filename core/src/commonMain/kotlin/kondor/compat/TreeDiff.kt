@@ -30,7 +30,7 @@ data class TreeDiff(
             val expectedFiles = listFiles(fs, expected)
             val actualFiles = listFiles(fs, actual)
             val changed = expectedFiles.keys.intersect(actualFiles.keys)
-                .filter { fs.read(expectedFiles.getValue(it)) { readByteString() } != fs.read(actualFiles.getValue(it)) { readByteString() } }
+                .filter { fs.readBytes(expectedFiles.getValue(it)) != fs.readBytes(actualFiles.getValue(it)) }
                 .sorted()
             return TreeDiff(
                 missing = (expectedFiles.keys - actualFiles.keys).sorted(),
@@ -39,9 +39,13 @@ data class TreeDiff(
             )
         }
 
+        private fun FileSystem.readBytes(path: Path) = read(path) { readByteString() }
+
         /** Path relative to root (always `/`-separated) to the actual path. */
         private fun listFiles(fs: FileSystem, root: Path): Map<String, Path> {
-            if (!fs.exists(root)) return emptyMap()
+            if (!fs.exists(root)) {
+                return emptyMap()
+            }
             return fs.listRecursively(root)
                 .filter { fs.metadata(it).isRegularFile }
                 .associateBy { it.relativeTo(root).segments.joinToString("/") }

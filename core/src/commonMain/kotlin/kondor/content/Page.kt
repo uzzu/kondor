@@ -27,9 +27,15 @@ class Page(
 
     val aliases: List<String>
         get() = when (val a = params["aliases"]) {
-            is List<*> -> a.mapNotNull { it?.toString() }
-            is String -> listOf(a)
-            else -> emptyList()
+            is List<*> -> {
+                a.mapNotNull { it?.toString() }
+            }
+            is String -> {
+                listOf(a)
+            }
+            else -> {
+                emptyList()
+            }
         }
 
     /** File name without extension, e.g. `hello` for `post/hello.md`. */
@@ -38,9 +44,15 @@ class Page(
 
     /** Values of a taxonomy field. A plain string counts as a single term, as in Hugo. */
     fun terms(taxonomy: String): List<String> = when (val v = params[taxonomy]) {
-        is List<*> -> v.mapNotNull { it?.toString() }
-        null -> emptyList()
-        else -> listOf(v.toString())
+        is List<*> -> {
+            v.mapNotNull { it?.toString() }
+        }
+        null -> {
+            emptyList()
+        }
+        else -> {
+            listOf(v.toString())
+        }
     }
 
     override fun toString() = "Page($kind, ${sourcePath ?: "$section/$taxonomy/$term"})"

@@ -29,10 +29,48 @@ class SiteBuilderTest {
               post = "post/:slug"
             """.trimIndent(),
         )
-        write(src / "content/post/2020-a.md", "---\ntitle: A\nslug: a\ntags: android, kotlin\naliases:\n  - /blog/2020/a.html\n---\nHello <!--more--> world")
-        write(src / "content/post/2021-b.md", "---\ntitle: B\ntags: [kotlin]\n---\nB")
-        write(src / "content/post/draft.md", "---\ntitle: D\ndraft: true\n---\nD")
-        write(src / "content/about.md", "+++\ntitle = \"About\"\n+++\nme")
+        write(
+            src / "content/post/2020-a.md",
+            """
+            ---
+            title: A
+            slug: a
+            tags: android, kotlin
+            aliases:
+              - /blog/2020/a.html
+            ---
+            Hello <!--more--> world
+            """.trimIndent(),
+        )
+        write(
+            src / "content/post/2021-b.md",
+            """
+            ---
+            title: B
+            tags: [kotlin]
+            ---
+            B
+            """.trimIndent(),
+        )
+        write(
+            src / "content/post/draft.md",
+            """
+            ---
+            title: D
+            draft: true
+            ---
+            D
+            """.trimIndent(),
+        )
+        write(
+            src / "content/about.md",
+            """
+            +++
+            title = "About"
+            +++
+            me
+            """.trimIndent(),
+        )
         write(src / "static/images/x.png", "png")
         write(src / "themes/t/static/css/s.css", "css")
     }

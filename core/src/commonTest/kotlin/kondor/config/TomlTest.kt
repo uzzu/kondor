@@ -8,24 +8,20 @@ class TomlTest {
     @Test
     fun parsesSiteConfig() {
         val toml = """
-            baseURL = "https://example.com/"
-            title = "Blog"  # trailing comment
-            uglyURLs = true
-            count = 1_000
-            ratio = 0.5
-
-            [params]
-                github = "someone"
-                images = ["images/a.png", 'images/b.png']
-
-            [params.author]
-                name = "Someone"
-
-            [permalinks]
-                post = "post/:slug"
-
-            [markup.goldmark.renderer]
-              unsafe = true
+        baseURL = "https://example.com/"
+        title = "Blog"  # trailing comment
+        uglyURLs = true
+        count = 1_000
+        ratio = 0.5
+        [params]
+            github = "someone"
+            images = ["images/a.png", 'images/b.png']
+        [params.author]
+            name = "Someone"
+        [permalinks]
+            post = "post/:slug"
+        [markup.goldmark.renderer]
+          unsafe = true
         """.trimIndent()
 
         val config = Toml.parse(toml)

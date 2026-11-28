@@ -10,15 +10,15 @@ data class SiteConfig(
     /** section -> pattern, e.g. `post` -> `post/:slug`. */
     val permalinks: Map<String, String> = emptyMap(),
     /** singular -> plural, e.g. `tag` -> `tags`. */
-    val taxonomies: Map<String, String> = DEFAULT_TAXONOMIES,
+    val taxonomies: Map<String, String> = DefaultTaxonomies,
     val params: Map<String, Any?> = emptyMap(),
     val buildDrafts: Boolean = false,
     val markdownUnsafe: Boolean = false,
     val raw: Map<String, Any?> = emptyMap(),
 ) {
     companion object {
-        val DEFAULT_TAXONOMIES = linkedMapOf("tag" to "tags", "category" to "categories")
-        val FILE_NAMES = listOf("hugo.toml", "config.toml")
+        val DefaultTaxonomies = linkedMapOf("tag" to "tags", "category" to "categories")
+        val FileNames = listOf("hugo.toml", "config.toml")
 
         fun fromToml(text: String): SiteConfig = fromMap(Toml.parse(text))
 
@@ -42,7 +42,11 @@ data class SiteConfig(
                 theme = string("theme"),
                 uglyURLs = bool("uglyURLs"),
                 permalinks = table("permalinks").mapValues { it.value.toString() },
-                taxonomies = if ("taxonomies" in m) table("taxonomies").mapValues { it.value.toString() } else DEFAULT_TAXONOMIES,
+                taxonomies = if ("taxonomies" in m) {
+                    table("taxonomies").mapValues { it.value.toString() }
+                } else {
+                    DefaultTaxonomies
+                },
                 params = table("params"),
                 buildDrafts = bool("buildDrafts"),
                 markdownUnsafe = unsafe,

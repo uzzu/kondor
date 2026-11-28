@@ -56,14 +56,19 @@ class SoftAssertions internal constructor() {
 
     internal fun throwIfFailed() {
         when (failures.size) {
-            0 -> return
-            1 -> throw failures.single()
-            else -> throw AssertionError(
-                buildString {
+            0 -> {
+                return
+            }
+            1 -> {
+                throw failures.single()
+            }
+            else -> {
+                val message = buildString {
                     append("${failures.size} assertions failed:")
                     failures.forEachIndexed { i, e -> append("\n${i + 1}) ${e.message}") }
-                },
-            ).also { error -> failures.forEach { error.addSuppressed(it) } }
+                }
+                throw AssertionError(message).also { error -> failures.forEach { error.addSuppressed(it) } }
+            }
         }
     }
 }

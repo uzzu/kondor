@@ -16,7 +16,7 @@ import okio.Path.Companion.toPath
 
 class KondorCommand : CliktCommand(name = "kondor") {
     init {
-        versionOption(Kondor.VERSION, names = setOf("--version", "-v"))
+        versionOption(Kondor.Version, names = setOf("--version", "-v"))
     }
 
     override fun run() = Unit
@@ -28,7 +28,7 @@ class BuildCommand : CliktCommand(name = "build") {
 
     override fun run() {
         val src = source.toPath()
-        val dest = destination?.toPath() ?: (src / "public")
+        val dest = destination?.toPath() ?: src / "public"
         val result = SiteBuilder(FileSystem.SYSTEM).build(src, dest)
         echo("${result.files.size} files written to $dest")
     }
@@ -46,7 +46,9 @@ class CompatDiffCommand : CliktCommand(name = "compat-diff") {
         }
         val diff = TreeDiff.compare(FileSystem.SYSTEM, expected.toPath(), actual.toPath())
         echo(diff.summary())
-        if (!diff.isIdentical) throw ProgramResult(1)
+        if (!diff.isIdentical) {
+            throw ProgramResult(1)
+        }
     }
 }
 

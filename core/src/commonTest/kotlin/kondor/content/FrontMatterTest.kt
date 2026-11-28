@@ -35,7 +35,16 @@ class FrontMatterTest {
 
     @Test
     fun toml() {
-        val file = FrontMatter.split("+++\ntitle = \"About\"\ntype = \"single\"\n+++\n\ntext\n")
+        val file = FrontMatter.split(
+            """
+            +++
+            title = 'About'
+            type = 'single'
+            +++
+
+            text
+            """.trimIndent() + "\n",
+        )
 
         assertSoftly {
             assertEquals(mapOf("title" to "About", "type" to "single"), file.frontMatter)
@@ -45,7 +54,14 @@ class FrontMatterTest {
 
     @Test
     fun ignoresWhitespaceBeforeFrontMatter() {
-        val file = FrontMatter.split(" ---\nslug: x\n---\nbody")
+        val file = FrontMatter.split(
+            """
+             ---
+            slug: x
+            ---
+            body
+            """.trimIndent(),
+        )
 
         assertEquals("x", file.frontMatter["slug"])
     }

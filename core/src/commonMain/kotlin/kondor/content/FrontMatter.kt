@@ -13,52 +13,98 @@ import kondor.config.Toml
 data class ContentFile(val frontMatter: Map<String, Any?>, val body: String)
 
 object FrontMatter {
+    private val IntPattern = Regex("[-+]?[0-9]+")
+    private val FloatPattern = Regex("""[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?""")
+
     fun split(text: String): ContentFile {
         // Like Hugo, whitespace before the opening delimiter is ignored.
         val src = text.removePrefix("\uFEFF").replace("\r\n", "\n").trimStart()
         val delimiter = when {
-            src.startsWith("---\n") -> "---"
-            src.startsWith("+++\n") -> "+++"
-            else -> return ContentFile(emptyMap(), src)
+            src.startsWith("---\n") -> {
+                "---"
+            }
+            src.startsWith("+++\n") -> {
+                "+++"
+            }
+            else -> {
+                return ContentFile(emptyMap(), src)
+            }
         }
         val start = delimiter.length + 1
         val close = Regex("^" + Regex.escape(delimiter) + "[ \\t]*$", RegexOption.MULTILINE)
             .find(src, start - 1)?.takeIf { it.range.first >= start - 1 }
             ?: throw IllegalArgumentException("front matter is not closed with '$delimiter'")
-        val header = if (close.range.first > start) src.substring(start, close.range.first) else ""
-        val bodyStart = (close.range.last + 1).let { if (src.startsWith("\n", it)) it + 1 else it }
+        val header = if (close.range.first > start) {
+            src.substring(start, close.range.first)
+        } else {
+            ""
+        }
+        val afterClose = close.range.last + 1
+        val bodyStart = if (src.startsWith("\n", afterClose)) {
+            afterClose + 1
+        } else {
+            afterClose
+        }
         val frontMatter = when (delimiter) {
-            "---" -> parseYaml(header)
-            else -> Toml.parse(header)
+            "---" -> {
+                parseYaml(header)
+            }
+            else -> {
+                Toml.parse(header)
+            }
         }
         return ContentFile(frontMatter, src.substring(bodyStart))
     }
 
     private fun parseYaml(text: String): Map<String, Any?> {
-        if (text.isBlank()) return emptyMap()
+        if (text.isBlank()) {
+            return emptyMap()
+        }
         @Suppress("UNCHECKED_CAST")
-        return (toValue(Yaml.default.parseToYamlNode(text)) as? Map<String, Any?>) ?: emptyMap()
+        return toValue(Yaml.default.parseToYamlNode(text)) as? Map<String, Any?> ?: emptyMap()
     }
 
     private fun toValue(node: YamlNode): Any? = when (node) {
-        is YamlNull -> null
-        is YamlScalar -> scalar(node.content)
-        is YamlList -> node.items.map(::toValue)
-        is YamlMap -> node.entries.entries.associateTo(LinkedHashMap()) { (k, v) -> k.content to toValue(v) }
-        is YamlTaggedNode -> toValue(node.innerNode)
-        else -> node.toString()
+        is YamlNull -> {
+            null
+        }
+        is YamlScalar -> {
+            scalar(node.content)
+        }
+        is YamlList -> {
+            node.items.map(::toValue)
+        }
+        is YamlMap -> {
+            node.entries.entries.associateTo(LinkedHashMap()) { (k, v) -> k.content to toValue(v) }
+        }
+        is YamlTaggedNode -> {
+            toValue(node.innerNode)
+        }
+        else -> {
+            node.toString()
+        }
     }
 
     /** Plain YAML scalars become booleans or numbers when they look like one, as in YAML 1.2's core schema. */
     private fun scalar(content: String): Any? = when {
-        content == "true" || content == "True" || content == "TRUE" -> true
-        content == "false" || content == "False" || content == "FALSE" -> false
-        content == "~" || content == "null" -> null
-        INT.matches(content) -> content.toLongOrNull() ?: content
-        FLOAT.matches(content) -> content.toDouble()
-        else -> content
+        content == "true" || content == "True" || content == "TRUE" -> {
+            true
+        }
+        content == "false" || content == "False" || content == "FALSE" -> {
+            false
+        }
+        content == "~" || content == "null" -> {
+            null
+        }
+        IntPattern.matches(content) -> {
+            content.toLongOrNull() ?: content
+        }
+        FloatPattern.matches(content) -> {
+            content.toDouble()
+        }
+        else -> {
+            content
+        }
     }
 
-    private val INT = Regex("[-+]?[0-9]+")
-    private val FLOAT = Regex("[-+]?(\\.[0-9]+|[0-9]+(\\.[0-9]*)?)([eE][-+]?[0-9]+)?")
 }

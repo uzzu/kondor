@@ -14,6 +14,7 @@ import co.uzzu.kondor.template.TemplateFunction
 import co.uzzu.kondor.template.TemplateObject
 import co.uzzu.kondor.template.Values
 import co.uzzu.kondor.template.html.HtmlEntities
+import co.uzzu.kondor.time.DatePattern
 import co.uzzu.kondor.time.GoTime
 import co.uzzu.kondor.url.Urls
 
@@ -117,6 +118,7 @@ class Functions(private val rs: RenderSite) {
         "urls" to fn { urlsNamespace },
         "transform" to fn { transformNamespace },
         "strings" to fn { stringsNamespace },
+        "formatPattern" to fn { args -> DatePattern.format(args[1] as GoTime, str(args[0])) },
         "dateFormat" to fn { args -> (args[1] as GoTime).format(str(args[0])) },
     )
 

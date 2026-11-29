@@ -44,10 +44,16 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      # The Kotlin/Native toolchain depends only on the Kotlin version, so other library
+      # updates keep the cache.
+      - name: Read the Kotlin version
+        id: kotlin
+        shell: bash
+        run: echo "version=$(sed -n 's/^kotlin = "\([^"]*\)".*/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ runner.arch }}-kotlin-${{ steps.kotlin.outputs.version }}
       - name: Test and link
         run: ./gradlew jvmTest :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} --console=plain
       - uses: actions/upload-artifact@v4

@@ -89,6 +89,8 @@ Details:
 
 ### Files
 
+> Superseded by [step 5](content-syntax.md#1-choosing-the-syntax): the syntax is chosen by a `syntax` setting in the site config and `theme.toml`, and `.kt.html` names are removed.
+
 A layout uses the new syntax when its name has `.kt` before the extension: `layouts/_default/single.kt.html`, `layouts/partials/header.kt.html`. It takes the place of `single.html` in the layout lookup, and wins over a `single.html` in the same directory. A new-syntax layout can call a compatibility partial and the other way round.
 
 ### How it is built

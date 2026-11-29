@@ -14,15 +14,18 @@ flowchart LR
     S2["2. Content pipeline"]
     S3["3. Template engine"]
     S4["4. Kotlin-style syntax"]
+    S5["5. Kotlin-style content"]
     S1 -- "CI passes on 3 OSes" --> S2
     S2 -- "Every page is written" --> S3
     S3 -- "Output matches the reference" --> S4
+    S4 -- "Both syntaxes build the same HTML" --> S5
 ```
 
 1. **Foundation**: Kotlin Multiplatform project, CI for macOS/Linux/Windows, output comparison tests.
 2. **Content pipeline**: config, front matter, Markdown, permalinks, aliases, static files.
 3. **Template engine**: template parser and executor, layout lookup, template functions, shortcodes.
 4. **Kotlin-style syntax**: date formats, a new template syntax, a live-reload server. See [design/kotlin-syntax.md](design/kotlin-syntax.md).
+5. **Kotlin-style content**: a `syntax` setting per site and theme in place of `.kt.html` names, and shortcode calls and templates in the new syntax, so that content needs no syntax specific to the reference. See [design/content-syntax.md](design/content-syntax.md).
 
 ## Technology
 

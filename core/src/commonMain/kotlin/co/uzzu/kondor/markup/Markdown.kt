@@ -1,6 +1,6 @@
 package co.uzzu.kondor.markup
 
-import co.uzzu.kondor.markup.goldmark.Goldmark
+import co.uzzu.kondor.markup.kondormark.Goldmark
 
 /** Converts Markdown to HTML. */
 fun interface MarkdownRenderer {

@@ -39,7 +39,7 @@ flowchart LR
 | TOML (config and front matter) | Small custom parser (`co.uzzu.kondor.config.Toml`) | In place |
 | Templates | Port of Go's `text/template` and `html/template` (`co.uzzu.kondor.template`), checked against Go's output | In place |
 | Development server | Ktor 3.6.1 (CIO engine) | In place |
-| Markdown | Port of goldmark 1.7.8 with Hugo's extensions and renderers (`co.uzzu.kondor.markup.goldmark`), checked against Hugo's output | In place |
+| Markdown | Port of goldmark 1.7.8 with Hugo's extensions and renderers (`co.uzzu.kondor.markup.kondormark`), checked against Hugo's output | In place |
 
 Shared code lives in `commonMain`. Tests run on the JVM during development; native builds and tests run in CI.
 

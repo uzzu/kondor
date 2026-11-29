@@ -81,10 +81,11 @@ Details:
 - Expressions follow Kotlin: `==`, `!=`, `<`, `<=`, `&&`, `||`, `!`, `?:`, `?.`, `in`, `+ - * / %`, `..` and `until`, `[index]`, string and number literals, calls with parentheses, and lambdas for collections (`posts.filter { it.draft == false }`, `posts.sortedBy { p -> p.title }`). `if`, `when` and `for` with expression branches work too: `${ if (page.draft) "draft" else "" }`.
 - Names are camelCase and map to the same page and site objects as compatibility layouts: `page.title`, `site.regularPages`, `post.date.year`, `page.params["key"]`. Inside a layout, `page` is the page being rendered, `site` the site, and `context` the value passed to a partial or block.
 - Collections get Kotlin's names: `size`, `isEmpty()`, `isNotEmpty()`, `take`, `drop`, `first()`, `last()`, `firstOrNull()`, `filter`, `map`, `sortedBy`, `sortedByDescending`, `reversed()`, `groupBy`, `distinct()`, `contains`, `joinToString`. Strings get `length`, `uppercase()`, `lowercase()`, `trim()`, `replace`, `startsWith`, `endsWith`, `contains`, `take`, `plainify()`.
-- Every template function is available as a function call: `absURL("x")`, `urlize(tag)`, `partial("footer.html", page)`, `safeHTML(s)`.
+- Every template function is available as a function call: `absURL("x")`, `urlize(tag)`, `partial("footer.html", page)`, `safeHTML(s)`. It can also be called as a member, with the receiver as its last argument: `tag.urlize()`, `page.summary.plainify()`. `partial("footer.html")` without a context passes the layout's own `context`.
 - `extends("baseof")` marks a layout that only fills the blocks of its base template, which is found the same way as for compatibility layouts.
 - Comments are Kotlin comments inside `${ }`: `${ /* note */ }` prints nothing.
-- A `${ … }` statement that stands alone on its lines leaves no blank line behind. Braces in template text inside a body must balance; a lone brace is written as `${"{"}`.
+- A `${ … }` statement that stands alone on its lines leaves no blank line behind, and neither do the line breaks right after a body's `{` and before its `}`. A body on one line keeps its spaces: `${ if (x) { a } }` prints ` a `. Braces in template text inside a body must balance; a lone brace is written as `${"{"}`.
+- Unknown names are reported when the layout is loaded; reading a member of `null` is an error unless `?.` is used.
 
 ### Files
 

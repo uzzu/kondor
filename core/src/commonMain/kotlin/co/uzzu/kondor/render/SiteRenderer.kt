@@ -21,7 +21,7 @@ class SiteRenderer(
     val renderSite = RenderSite(site, paths, markdown, now, templates)
 
     init {
-        templates.initialize(Functions(renderSite).all())
+        templates.initialize(Functions(renderSite).all()) { renderSite.siteObject }
     }
 
     /** Renders [page] in [format], or returns null when no layout matches. */

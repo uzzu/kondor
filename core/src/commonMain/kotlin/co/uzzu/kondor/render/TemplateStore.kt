@@ -5,6 +5,7 @@ import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.TemplateFunction
 import co.uzzu.kondor.template.TemplateSignal
 import co.uzzu.kondor.template.html.HtmlTemplateSet
+import co.uzzu.kondor.template.kotlin.KotlinTemplates
 
 /** Raised by the `return` function of a partial to hand back its value. */
 class ReturnSignal(val value: Any?) : TemplateSignal("return")
@@ -17,16 +18,30 @@ class Executable(private val set: HtmlTemplateSet, val name: String) {
 /**
  * All layout templates of a site: the theme's, the site's (which win on conflict) and the built-in ones.
  * Templates that only `define` blocks are combined with the matching `baseof` template when looked up.
+ * Layouts named `*.kt.html` use the Kotlin-style syntax; they are compiled and stored under the name without `.kt`.
  */
-class TemplateStore(sources: Map<String, String>) {
-    private val sources: Map<String, String> = LinkedHashMap<String, String>().apply {
-        putAll(sources)
-        Embedded.templates.forEach { (name, text) -> getOrPut(name) { text } }
+class TemplateStore(sources: Map<String, String>, embedded: Boolean = true) {
+    private data class Source(val text: String, val kotlin: Boolean, val extendsBase: Boolean)
+
+    private val kotlinTemplates = KotlinTemplates()
+
+    private val sources: Map<String, Source> = LinkedHashMap<String, Source>().apply {
+        for ((name, text) in sources) {
+            if (isKotlinLayout(name)) {
+                val compiled = kotlinTemplates.compile(name, text)
+                put(canonicalName(name), Source(compiled.text, kotlin = true, extendsBase = compiled.extendsBase))
+            } else {
+                getOrPut(name) { Source(text, kotlin = false, extendsBase = false) }
+            }
+        }
+        if (embedded) {
+            Embedded.templates.forEach { (name, text) -> getOrPut(name) { Source(text, kotlin = false, extendsBase = false) } }
+        }
     }
 
     private val baseof = this.sources.filterKeys { isBaseTemplatePath(it) }
-    private val needsBaseof = this.sources.filter { (name, text) ->
-        name !in baseof && !noBaseNeeded(name) && needsBaseTemplate(text)
+    private val needsBaseof = this.sources.filter { (name, source) ->
+        name !in baseof && !noBaseNeeded(name) && (source.extendsBase || !source.kotlin && needsBaseTemplate(source.text))
     }
     private val plain = this.sources.filterKeys { it !in baseof && it !in needsBaseof }
 
@@ -34,13 +49,23 @@ class TemplateStore(sources: Map<String, String>) {
     private lateinit var main: HtmlTemplateSet
     private val combined = HashMap<Pair<String, String?>, Executable>()
 
-    fun initialize(functions: Map<String, TemplateFunction>) {
-        this.functions = functions
+    /** Prepares the templates; [site] gives the value of `site` in Kotlin-style layouts. */
+    fun initialize(functions: Map<String, TemplateFunction>, site: () -> Any? = { null }) {
+        val evaluator = KotlinEvaluator(kotlinTemplates, { main.functions }, site)
+        this.functions = functions + (KotlinTemplates.FunctionName to evaluator.function)
         main = newSet()
     }
 
     private fun newSet(): HtmlTemplateSet = HtmlTemplateSet(functions).also { set ->
-        plain.forEach { (name, text) -> set.parse(name, text) }
+        plain.forEach { (name, source) -> set.parse(name, source) }
+    }
+
+    private fun HtmlTemplateSet.parse(name: String, source: Source) {
+        if (source.kotlin) {
+            parse(name, source.text, KotlinTemplates.LeftDelim, KotlinTemplates.RightDelim)
+        } else {
+            parse(name, source.text)
+        }
     }
 
     fun has(name: String): Boolean = name in plain || name in needsBaseof
@@ -83,6 +108,18 @@ class TemplateStore(sources: Map<String, String>) {
         private const val CommentClose = "*/}}"
         private const val TrimCommentClose = "*/ -}}"
         private val DefineAtStart = Regex("""^\{\{-?\s*define""")
+
+        /** True for layouts in the Kotlin-style syntax, whose file names have `.kt` before the extension. */
+        fun isKotlinLayout(name: String): Boolean = name.substringAfterLast('/').contains(".kt.")
+
+        /** The name a layout is looked up by: `_default/single.kt.html` is `_default/single.html`. */
+        fun canonicalName(name: String): String {
+            if (!isKotlinLayout(name)) {
+                return name
+            }
+            val i = name.lastIndexOf(".kt.")
+            return name.substring(0, i) + name.substring(i + ".kt".length)
+        }
 
         fun isBaseTemplatePath(name: String): Boolean = name.substringAfterLast('/').contains("baseof")
 

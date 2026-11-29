@@ -25,7 +25,7 @@ flowchart LR
 2. **Content pipeline**: config, front matter, Markdown, permalinks, aliases, static files.
 3. **Template engine**: template parser and executor, layout lookup, template functions, shortcodes.
 4. **Kotlin-style syntax**: date formats, a new template syntax, a live-reload server. See [design/kotlin-syntax.md](design/kotlin-syntax.md).
-5. **Kotlin-style content**: shortcode calls and shortcode templates in the new syntax, so that content needs no syntax specific to the reference. See [design/content-syntax.md](design/content-syntax.md).
+5. **Kotlin-style content**: a `syntax` setting per site and theme in place of `.kt.html` names, and shortcode calls and templates in the new syntax, so that content needs no syntax specific to the reference. See [design/content-syntax.md](design/content-syntax.md).
 
 ## Technology
 

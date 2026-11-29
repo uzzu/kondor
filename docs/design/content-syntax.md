@@ -4,7 +4,7 @@ Status: proposal · Last updated: 2026-11-29
 
 Step 4 gave layouts a Kotlin-style syntax. Content files still need the reference generator's own syntax wherever they call a shortcode. Step 5 lets an article be written without it, so that a site can leave the compatibility syntax behind entirely.
 
-The compatibility syntax keeps working unchanged. Both kinds of content file can be used in the same site.
+The goal is for the Kotlin-style syntax to replace the compatibility syntax, not to sit beside it. So the syntax is chosen by a setting, not by the file name: files keep their usual names (`.md`, `.html`), and step 4's `.kt.html` names go away.
 
 ## What is specific to the reference generator in content today
 
@@ -18,13 +18,28 @@ The compatibility syntax keeps working unchanged. Both kinds of content file can
 
 Front matter (YAML or TOML) and Markdown itself are not specific to the reference generator and stay as they are.
 
-## 1. Files
+## 1. Choosing the syntax
 
-A content file uses the new syntax when its name has `.kt` before the extension: `content/post/hot-coroutines.kt.md`. The `.kt` is dropped wherever the file name is used, so `hot-coroutines.kt.md` and `hot-coroutines.md` are the same page and get the same URL. Having both in one directory is an error.
+The site's config and each theme's `theme.toml` say which syntax their files use:
 
-In a `.kt.md` file, `{{< >}}` and `{{% %}}` are plain text. One file never mixes the two syntaxes.
+```toml
+syntax = "kotlin"   # or "go", the compatibility syntax
+```
 
-Only files that call shortcodes need to be renamed. A `.md` file without shortcodes is the same in both syntaxes.
+| Setting in | Applies to |
+| --- | --- |
+| Site config (`config.toml`, `hugo.toml`, …) | The site's `content/` and `layouts/` |
+| A theme's `theme.toml` | That theme's `layouts/` |
+
+- Without the key, the syntax is `go`, so existing sites and themes build as before. Once the compatibility syntax is retired, the default becomes `kotlin`.
+- Files keep their usual names: `content/post/hot-coroutines.md`, `layouts/_default/single.html`, `layouts/shortcodes/gist.html`.
+- A site and its theme can use different syntaxes, so a site can switch before its theme does, or the other way round. A site layout that overrides a theme layout is read in the site's syntax. Calls between them work in both directions: a Kotlin-style layout can call a compatibility partial, and content in either syntax can call a shortcode written in either syntax.
+- Within one site or one theme there is one syntax. Switching a theme means converting all its layouts at once (basics has 15).
+- In `kotlin` content, `{{< >}}` and `{{% %}}` are plain text. Because a forgotten call would otherwise be printed silently, kondor warns about each one it finds outside code, with its line and column.
+
+### What changes from step 4
+
+Step 4 chose the syntax by the file name: `single.kt.html` was Kotlin-style and won over `single.html`. That rule is removed, and `.kt.html` files are no longer recognised. Nothing outside kondor's own tests uses them yet, since no release has been published. The step 4 test theme moves to `syntax = "kotlin"` with plain `.html` names.
 
 ## 2. Shortcode calls
 
@@ -48,7 +63,7 @@ Rules:
 - Calls can be nested inside a body.
 - `${ }` is not interpreted inside code spans, fenced code blocks or indented code blocks. Kotlin code such as `println("${x}")` in a code block stays as it is, without escaping. (The reference generator does process shortcodes inside code blocks, which is why it needs `{{</* */>}}`.)
 - Outside code, a literal `${` is written as `${"$"}{`, as in layouts.
-- An unknown shortcode or a bad argument is reported with the line and column in the `.kt.md` file.
+- An unknown shortcode or a bad argument is reported with the line and column in the content file.
 
 Content can only call shortcodes. Other expressions, such as `${page.title}`, are not allowed in content: logic belongs in layouts and shortcodes, and content stays readable as plain Markdown.
 
@@ -58,7 +73,7 @@ Content can only call shortcodes. Other expressions, such as `${page.title}`, ar
 
 ## 4. Shortcode templates in the new syntax
 
-A shortcode can be written as `layouts/shortcodes/<name>.kt.html`. It wins over `<name>.html` in the same directory, as for layouts. Inside it:
+In a site or theme with `syntax = "kotlin"`, `layouts/shortcodes/<name>.html` is written in the Kotlin-style syntax. Inside it:
 
 | Name | Value |
 | --- | --- |
@@ -73,25 +88,29 @@ A shortcode can be written as `layouts/shortcodes/<name>.kt.html`. It wins over 
 <script src="https://gist.github.com/${args[0]}/${args[1]}.js${ if (args.size == 3) "?file=" + args[2] else "" }"></script>
 ```
 
-Either kind of content file can call either kind of shortcode template. The built-in shortcodes stay available.
+The built-in shortcodes stay available to both syntaxes.
 
 ## 5. Moving an existing site
 
 For a site like the reference site:
 
-1. Rename each file that calls a shortcode from `.md` to `.kt.md` and rewrite its calls: `{{< gist uzzu c9311e… >}}` becomes `${ gist("uzzu", "c9311e…") }`.
-2. Build and compare with the output from before the change. Nothing should differ.
+1. Add `syntax = "kotlin"` to the site config. The theme keeps its own setting.
+2. Rewrite each shortcode call: `{{< gist uzzu c9311e… >}}` becomes `${ gist("uzzu", "c9311e…") }`. The warning from section 1 lists any that are left.
+3. Check that no `${` outside code was meant as text. On the reference site there is none: its only `${` is inside a code block.
+4. Build and compare with the output from before the change. Nothing should differ.
 
 On the reference site this is 2 files and 2 calls, so it is done by hand. A converter command can be added later if a larger site needs one.
 
 ## Done when
 
-- A test site with the same articles written in both syntaxes builds the same HTML from each, including nested calls and bodies.
-- On the reference site, converting the 2 articles leaves the output unchanged.
+- A test site written in both syntaxes, content and layouts, builds the same HTML from each, including nested calls and bodies.
+- A site and a theme with different `syntax` settings build together.
+- On the reference site, setting `syntax = "kotlin"` and converting the 2 articles leaves the output unchanged.
 - `${` inside code spans and code blocks is left as written.
-- A shortcode written as `.kt.html` and as `.html` produces the same output.
+- `.kt.html` handling is removed and the step 4 tests pass with the setting instead.
 
 ## Open questions
 
-- [ ] File name (`.kt.md`) or a front matter key to choose the syntax. Proposed: the file name, as for layouts, so that editors and tools can tell the files apart.
+- [x] File name or setting to choose the syntax: a setting in the site config and `theme.toml`; files keep `.md` and `.html` (decided 2026-11-29).
+- [ ] Whether a page's front matter may override the site's syntax during a move. Proposed: no, to keep one syntax per site.
 - [ ] Whether content should allow expressions other than shortcode calls. Proposed: no.

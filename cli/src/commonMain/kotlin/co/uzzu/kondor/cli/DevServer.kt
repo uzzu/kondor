@@ -2,6 +2,8 @@ package co.uzzu.kondor.cli
 
 import co.uzzu.kondor.build.BuildOptions
 import co.uzzu.kondor.build.SiteBuilder
+import co.uzzu.kondor.io.deleteRecursively
+import co.uzzu.kondor.io.readBytes
 import co.uzzu.kondor.serve.LiveReload
 import co.uzzu.kondor.serve.SourceWatcher
 import co.uzzu.kondor.time.GoTime
@@ -23,8 +25,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
-import okio.FileSystem
-import okio.Path
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
 import kotlin.time.Clock
 
 /**
@@ -98,7 +100,7 @@ class DevServer(
     /** Builds into a new directory, so that pages being served never mix two builds. */
     private fun rebuild() {
         val number = builds.value + 1
-        val destination = work / "build-$number"
+        val destination = Path(work, "build-$number")
         try {
             val now = Clock.System.now()
             val options = BuildOptions(GoTime(now.epochSeconds, now.nanosecondsOfSecond), baseURL = baseURL)
@@ -138,14 +140,14 @@ class DevServer(
             file != null -> {
                 file to HttpStatusCode.OK
             }
-            fs.exists(root / "404.html") -> {
-                root / "404.html" to HttpStatusCode.NotFound
+            fs.exists(Path(root, "404.html")) -> {
+                Path(root, "404.html") to HttpStatusCode.NotFound
             }
             else -> {
                 return call.respondBytes("404 page not found".encodeToByteArray(), status = HttpStatusCode.NotFound)
             }
         }
-        val bytes = fs.read(path) { readByteArray() }
+        val bytes = fs.readBytes(path)
         val name = path.name
         val body = if (LiveReload.isHtml(name)) { LiveReload.inject(bytes.decodeToString()).encodeToByteArray() } else { bytes }
         call.response.cacheControl(CacheControl.NoCache(null))

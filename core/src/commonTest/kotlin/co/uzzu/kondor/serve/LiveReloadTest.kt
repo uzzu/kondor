@@ -1,7 +1,11 @@
 package co.uzzu.kondor.serve
 
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
+import co.uzzu.kondor.io.deleteRecursively
+import co.uzzu.kondor.io.writeText
+import co.uzzu.kondor.testing.createTempDir
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,13 +13,19 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LiveReloadTest {
-    private val fs = FakeFileSystem()
-    private val root = "/out".toPath()
+    private val fs = SystemFileSystem
+    private val tmp = createTempDir()
+
+    private val root = Path(tmp, "out")
+
+    @AfterTest
+    fun tearDown() {
+        fs.deleteRecursively(tmp)
+    }
 
     private fun write(rel: String, text: String) {
-        val path = root / rel
-        path.parent?.let { fs.createDirectories(it) }
-        fs.write(path) { writeUtf8(text) }
+        val path = Path(root, rel)
+        fs.writeText(path, text)
     }
 
     @Test
@@ -31,11 +41,11 @@ class LiveReloadTest {
         write("css/s.css", "css")
         write("tags/café/index.html", "tag")
 
-        assertEquals(root / "index.html", LiveReload.resolve(fs, root, "/"))
-        assertEquals(root / "post/a/index.html", LiveReload.resolve(fs, root, "/post/a/?x=1"))
-        assertEquals(root / "post/a/index.html", LiveReload.resolve(fs, root, "/post/a"))
-        assertEquals(root / "css/s.css", LiveReload.resolve(fs, root, "/css/s.css"))
-        assertEquals(root / "tags/café/index.html", LiveReload.resolve(fs, root, "/tags/caf%C3%A9/"))
+        assertEquals(Path(root, "index.html"), LiveReload.resolve(fs, root, "/"))
+        assertEquals(Path(root, "post", "a", "index.html"), LiveReload.resolve(fs, root, "/post/a/?x=1"))
+        assertEquals(Path(root, "post", "a", "index.html"), LiveReload.resolve(fs, root, "/post/a"))
+        assertEquals(Path(root, "css", "s.css"), LiveReload.resolve(fs, root, "/css/s.css"))
+        assertEquals(Path(root, "tags", "café", "index.html"), LiveReload.resolve(fs, root, "/tags/caf%C3%A9/"))
         assertNull(LiveReload.resolve(fs, root, "/missing.html"))
         assertNull(LiveReload.resolve(fs, root, "/../out/index.html"))
         assertEquals("text/css; charset=utf-8", LiveReload.contentType("s.css"))
@@ -45,7 +55,7 @@ class LiveReloadTest {
     @Test
     fun watcherNoticesChanges() {
         write("content/a.md", "a")
-        val watcher = SourceWatcher(fs, listOf(root / "content", root / "config.toml"))
+        val watcher = SourceWatcher(fs, listOf(Path(root, "content"), Path(root, "config.toml")))
 
         assertFalse(watcher.changed())
         write("content/a.md", "changed")
@@ -53,7 +63,7 @@ class LiveReloadTest {
         assertFalse(watcher.changed())
         write("config.toml", "x = 1")
         assertTrue(watcher.changed())
-        fs.delete(root / "content/a.md")
+        fs.delete(Path(root, "content/a.md"))
         assertTrue(watcher.changed())
     }
 }

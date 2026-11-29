@@ -38,7 +38,6 @@ kotlin {
             dependencies {
                 api(libs.kotlinx.io)
                 implementation(libs.kaml)
-                implementation(libs.markdown)
             }
         }
         commonTest.dependencies {

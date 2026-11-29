@@ -7,7 +7,7 @@ import co.uzzu.kondor.config.Toml
 import co.uzzu.kondor.content.Page
 import co.uzzu.kondor.content.PageKind
 import co.uzzu.kondor.content.Site
-import co.uzzu.kondor.markup.GfmMarkdownRenderer
+import co.uzzu.kondor.markup.HugoMarkdownRenderer
 import co.uzzu.kondor.markup.MarkdownRenderer
 import co.uzzu.kondor.render.AbsURLReplacer
 import co.uzzu.kondor.render.LayoutSource
@@ -39,7 +39,8 @@ data class BuildOptions(
 
 class SiteBuilder(
     private val fs: FileSystem = SystemFileSystem,
-    private val markdown: MarkdownRenderer = GfmMarkdownRenderer(),
+    /** Null renders Markdown as Hugo does, with the site's `unsafe` setting. */
+    private val markdown: MarkdownRenderer? = null,
 ) {
     fun build(source: Path, destination: Path, options: BuildOptions = BuildOptions(GoTime.Zero)): BuildResult {
         val config = loadConfig(source, options)
@@ -51,7 +52,7 @@ class SiteBuilder(
         themeDir?.let { dir ->
             layoutsIn(Path(dir, "layouts"), themeSyntax(dir)).forEach { (name, layout) -> layouts.getOrPut(name) { layout } }
         }
-        val renderer = SiteRenderer(site, paths, markdown, options.now, layouts)
+        val renderer = SiteRenderer(site, paths, markdown ?: HugoMarkdownRenderer(config.markdownUnsafe), options.now, layouts)
         val written = mutableListOf<String>()
 
         fun write(rel: String, text: String?) {

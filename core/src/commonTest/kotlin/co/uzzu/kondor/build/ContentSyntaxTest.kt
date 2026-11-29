@@ -37,6 +37,10 @@ class ContentSyntaxTest {
             baseURL = "https://example.com/"
             title = "Example"
             ${syntax?.let { "syntax = \"$it\"" }.orEmpty()}
+
+            # Shortcode output passed through markdownify is raw HTML, which Hugo drops unless this is on.
+            [markup.goldmark.renderer]
+            unsafe = true
             """,
         )
         files.forEach { (name, text) -> write(Path(root, name), text) }
@@ -155,7 +159,11 @@ class ContentSyntaxTest {
                 "themes/t/theme.toml" to "name = \"T\"",
             ) + GoSite.filterKeys { it.startsWith("layouts/") }.mapKeys { "themes/t/${it.key}" },
         )
-        write(Path(root, "config.toml"), "baseURL = \"https://example.com/\"\ntitle = \"Example\"\ntheme = \"t\"\nsyntax = \"kotlin\"")
+        write(
+            Path(root, "config.toml"),
+            "baseURL = \"https://example.com/\"\ntitle = \"Example\"\ntheme = \"t\"\nsyntax = \"kotlin\"\n" +
+                "[markup.goldmark.renderer]\nunsafe = true",
+        )
         site(Path(tmp, "go"), null, GoSite)
         assertEquals(page(Path(tmp, "go")), page(root))
     }

@@ -55,6 +55,7 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-host
       - name: Test and link
+        shell: bash
         run: ./gradlew jvmTest :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} -Pkotlin.native.enableKlibsCrossCompilation=false --parallel --no-build-cache --console=plain
       - name: TEMP konan size
         if: always()

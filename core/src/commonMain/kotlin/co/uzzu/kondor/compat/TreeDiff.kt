@@ -1,7 +1,9 @@
 package co.uzzu.kondor.compat
 
-import okio.FileSystem
-import okio.Path
+import co.uzzu.kondor.io.listFilesRecursively
+import co.uzzu.kondor.io.readBytes
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
 
 /**
  * Result of comparing two directory trees file by file.
@@ -27,28 +29,16 @@ data class TreeDiff(
 
     companion object {
         fun compare(fs: FileSystem, expected: Path, actual: Path): TreeDiff {
-            val expectedFiles = listFiles(fs, expected)
-            val actualFiles = listFiles(fs, actual)
-            val changed = expectedFiles.keys.intersect(actualFiles.keys)
-                .filter { fs.readBytes(expectedFiles.getValue(it)) != fs.readBytes(actualFiles.getValue(it)) }
+            val expectedFiles = fs.listFilesRecursively(expected).toSet()
+            val actualFiles = fs.listFilesRecursively(actual).toSet()
+            val changed = expectedFiles.intersect(actualFiles)
+                .filter { !fs.readBytes(Path(expected, it)).contentEquals(fs.readBytes(Path(actual, it))) }
                 .sorted()
             return TreeDiff(
-                missing = (expectedFiles.keys - actualFiles.keys).sorted(),
-                extra = (actualFiles.keys - expectedFiles.keys).sorted(),
+                missing = expectedFiles.filter { it !in actualFiles }.sorted(),
+                extra = actualFiles.filter { it !in expectedFiles }.sorted(),
                 changed = changed,
             )
-        }
-
-        private fun FileSystem.readBytes(path: Path) = read(path) { readByteString() }
-
-        /** Path relative to root (always `/`-separated) to the actual path. */
-        private fun listFiles(fs: FileSystem, root: Path): Map<String, Path> {
-            if (!fs.exists(root)) {
-                return emptyMap()
-            }
-            return fs.listRecursively(root)
-                .filter { fs.metadata(it).isRegularFile }
-                .associateBy { it.relativeTo(root).segments.joinToString("/") }
         }
     }
 }

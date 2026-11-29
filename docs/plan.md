@@ -1,6 +1,6 @@
 # kondor plan
 
-Last updated: 2026-11-28 · uzzu
+Last updated: 2026-11-29 · uzzu
 
 kondor is a static site generator written in Kotlin/Native, inspired by Hugo.
 
@@ -35,6 +35,7 @@ flowchart LR
 | YAML front matter | kaml 0.104.0 | In place |
 | TOML (config and front matter) | Small custom parser (`co.uzzu.kondor.config.Toml`) | In place |
 | Templates | Port of Go's `text/template` and `html/template` (`co.uzzu.kondor.template`), checked against Go's output | In place |
+| Development server | Ktor 3.6.1 (CIO engine) | In place |
 | Markdown | JetBrains markdown 0.7.18 for now; output differs from the reference | Interim |
 
 Shared code lives in `commonMain`. Tests run on the JVM during development; native builds and tests run in CI.

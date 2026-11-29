@@ -1,6 +1,6 @@
 # Step 4: Kotlin-style syntax
 
-Status: agreed · Last updated: 2026-11-29
+Status: implemented · Last updated: 2026-11-29
 
 Step 4 adds a second way to write layouts and date formats. The compatibility mode from step 3 stays as it is: existing layouts keep building with the same output, and both kinds of layout can be used in the same site.
 
@@ -97,10 +97,11 @@ A `.kt.html` file is compiled into an ordinary Go template: text stays text, con
 
 ## 3. `kondor serve`
 
-- `kondor serve` builds the site into memory, serves it on `http://localhost:1313`, and rebuilds when a file in `content/`, `layouts/`, `static/`, `themes/` or the config changes.
+- `kondor serve` builds the site into a temporary directory, serves it on `http://127.0.0.1:1313` (`--port`, `--bind`), and rebuilds when a file in `content/`, `layouts/`, `static/`, `themes/`, `data/`, `i18n/`, `assets/` or the config changes. Each build goes to a new directory, so a page is never served half old and half new, and a failed build keeps the previous one online.
+- While serving, `baseURL` is replaced with the server's address, so that absolute links stay on the local site.
 - Changes are found by polling file modification times twice a second, which works the same way on macOS, Linux and Windows without native file-watching APIs.
 - After a rebuild, open pages reload through a small script injected into HTML responses that listens on a server-sent events endpoint. The script is only added while serving, never to `kondor build` output.
-- The HTTP server needs a native-capable library; Ktor's CIO engine is the first candidate, to be checked on all three targets before it is adopted.
+- The HTTP server is Ktor 3.6.1 with its CIO engine, which is published for all three native targets.
 
 ## Done when
 

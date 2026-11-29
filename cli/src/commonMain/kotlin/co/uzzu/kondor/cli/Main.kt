@@ -59,5 +59,5 @@ class CompatDiffCommand : CliktCommand(name = "compat-diff") {
 }
 
 fun main(args: Array<String>) = KondorCommand()
-    .subcommands(BuildCommand(), CompatDiffCommand())
+    .subcommands(BuildCommand(), ServeCommand(), CompatDiffCommand())
     .main(args)

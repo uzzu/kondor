@@ -25,6 +25,8 @@ data class BuildOptions(
     val now: GoTime,
     /** Content of the generator meta tag added to the home page; null adds none. */
     val generator: String? = "kondor ${Kondor.Version}",
+    /** Replaces the `baseURL` of the configuration, as the development server does. */
+    val baseURL: String? = null,
 )
 
 class SiteBuilder(
@@ -32,7 +34,7 @@ class SiteBuilder(
     private val markdown: MarkdownRenderer = GfmMarkdownRenderer(),
 ) {
     fun build(source: Path, destination: Path, options: BuildOptions = BuildOptions(GoTime.Zero)): BuildResult {
-        val config = loadConfig(source)
+        val config = loadConfig(source, options)
         val site = Site.load(fs, source / "content", config)
         val paths = Paths(config)
         val layouts = LinkedHashMap<String, String>()
@@ -86,6 +88,11 @@ class SiteBuilder(
             return SiteRenderer.injectGenerator(text, generator)
         }
         return text
+    }
+
+    private fun loadConfig(source: Path, options: BuildOptions): SiteConfig {
+        val config = loadConfig(source)
+        return options.baseURL?.let { config.copy(baseURL = it) } ?: config
     }
 
     private fun loadConfig(source: Path): SiteConfig {

@@ -49,7 +49,7 @@ class SiteBuilder(
         // The site's layouts win over the theme's. Each is read in its own syntax.
         val layouts = LinkedHashMap(layoutsIn(Path(source, "layouts"), config.syntax))
         themeDir?.let { dir ->
-            layoutsIn(Path(dir, "layouts"), themeSyntax(dir)).forEach { (name, layout) -> layouts.putIfAbsent(name, layout) }
+            layoutsIn(Path(dir, "layouts"), themeSyntax(dir)).forEach { (name, layout) -> layouts.getOrPut(name) { layout } }
         }
         val renderer = SiteRenderer(site, paths, markdown, options.now, layouts)
         val written = mutableListOf<String>()

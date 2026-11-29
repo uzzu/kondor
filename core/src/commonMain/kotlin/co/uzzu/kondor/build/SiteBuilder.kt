@@ -4,7 +4,6 @@ import co.uzzu.kondor.Kondor
 import co.uzzu.kondor.config.SiteConfig
 import co.uzzu.kondor.config.Syntax
 import co.uzzu.kondor.config.Toml
-import co.uzzu.kondor.io.Files
 import co.uzzu.kondor.content.Page
 import co.uzzu.kondor.content.PageKind
 import co.uzzu.kondor.content.Site
@@ -17,6 +16,8 @@ import co.uzzu.kondor.render.SiteRenderer
 import co.uzzu.kondor.time.GoTime
 import co.uzzu.kondor.url.OutputFormat
 import co.uzzu.kondor.url.Paths
+import okio.FileSystem
+import okio.Path
 
 /** The files written, and warnings about the sources that did not stop the build. */
 data class BuildResult(val files: List<String>, val warnings: List<String> = emptyList())
@@ -32,19 +33,20 @@ data class BuildOptions(
 )
 
 class SiteBuilder(
-    private val files: Files,
+    private val fs: FileSystem,
     private val markdown: MarkdownRenderer = GfmMarkdownRenderer(),
 ) {
-    /** Builds the site in the directory [source] into the directory [destination]. */
-    fun build(source: String, destination: String, options: BuildOptions = BuildOptions(GoTime.Zero)): BuildResult {
+    fun build(source: Path, destination: Path, options: BuildOptions = BuildOptions(GoTime.Zero)): BuildResult {
         val config = loadConfig(source, options)
-        val site = Site.load(files, "$source/content", config)
+        val site = Site.load(fs, source / "content", config)
         val paths = Paths(config)
-        val themeDir = config.theme?.let { "$source/themes/$it" }
+        val layouts = LinkedHashMap<String, LayoutSource>()
         // The site's layouts win over the theme's. Each is read in its own syntax.
-        val siteLayouts = layoutsIn("$source/layouts", config.syntax)
-        val themeLayouts = themeDir?.let { layoutsIn("$it/layouts", themeSyntax(it)) }.orEmpty()
-        val layouts = siteLayouts + themeLayouts.filterKeys { it !in siteLayouts }
+        addLayouts(source / "layouts", config.syntax, layouts)
+        config.theme?.let { theme ->
+            val dir = source / "themes" / theme
+            addLayouts(dir / "layouts", themeSyntax(dir), layouts)
+        }
         val renderer = SiteRenderer(site, paths, markdown, options.now, layouts)
         val written = mutableListOf<String>()
 
@@ -52,13 +54,15 @@ class SiteBuilder(
             if (text == null) {
                 return
             }
-            files.writeText("$destination/$rel", text)
+            val path = destination / rel
+            path.parent?.let { fs.createDirectories(it) }
+            fs.write(path) { writeUtf8(text) }
             written += rel
         }
 
         // Static files: the theme's first, then the site's, which win on conflict.
-        themeDir?.let { written += copyTree("$it/static", destination) }
-        written += copyTree("$source/static", destination)
+        config.theme?.let { copyTree(source / "themes" / it / "static", destination, written) }
+        copyTree(source / "static", destination, written)
 
         for (page in site.pages) {
             for (output in paths.outputs(page)) {
@@ -92,36 +96,66 @@ class SiteBuilder(
         return text
     }
 
-    private fun loadConfig(source: String, options: BuildOptions): SiteConfig {
+    private fun loadConfig(source: Path, options: BuildOptions): SiteConfig {
         val config = loadConfig(source)
         return options.baseURL?.let { config.copy(baseURL = it) } ?: config
     }
 
-    private fun loadConfig(source: String): SiteConfig {
-        val name = SiteConfig.FileNames.firstOrNull { files.exists("$source/$it") }
+    private fun loadConfig(source: Path): SiteConfig {
+        val file = SiteConfig.FileNames.map { source / it }.firstOrNull { fs.exists(it) }
             ?: throw IllegalArgumentException("no ${SiteConfig.FileNames.joinToString(" or ")} in $source")
-        return SiteConfig.fromToml(files.readText("$source/$name"), name)
+        return SiteConfig.fromToml(fs.read(file) { readUtf8() }, file.name)
     }
 
     /** The syntax a theme's `theme.toml` declares; `go` without the file or the key. */
-    private fun themeSyntax(themeDir: String): Syntax {
-        val file = "$themeDir/$ThemeFile"
-        if (!files.exists(file)) {
+    private fun themeSyntax(themeDir: Path): Syntax {
+        val file = themeDir / ThemeFile
+        if (!fs.exists(file)) {
             return Syntax.Go
         }
-        val values = Toml.parse(files.readText(file)).mapKeys { it.key.lowercase() }
-        return Syntax.of(values[Syntax.Key], "${themeDir.substringAfterLast('/')}/$ThemeFile")
+        val values = Toml.parse(fs.read(file) { readUtf8() }).mapKeys { it.key.lowercase() }
+        return Syntax.of(values[Syntax.Key], "${themeDir.name}/$ThemeFile")
     }
 
-    /** The layouts under [dir], written in [syntax], keyed by their `/`-separated relative paths. */
-    private fun layoutsIn(dir: String, syntax: Syntax): Map<String, LayoutSource> =
-        files.listFiles(dir)
-            .filter { rel -> rel.split('/').none { it.startsWith(".") } }
-            .associateWith { rel -> LayoutSource(files.readText("$dir/$rel").removePrefix("\uFEFF"), syntax) }
+    /** Adds the layouts under [dir], written in [syntax], whose names are not taken yet. */
+    private fun addLayouts(dir: Path, syntax: Syntax, into: MutableMap<String, LayoutSource>) {
+        val layer = LinkedHashMap<String, String>()
+        readTree(dir, layer)
+        layer.forEach { (name, text) -> into.getOrPut(name) { LayoutSource(text, syntax) } }
+    }
 
-    /** Copies every file under [from] to the same place under [to]; returns their relative paths. */
-    private fun copyTree(from: String, to: String): List<String> =
-        files.listFiles(from).onEach { rel -> files.copy("$from/$rel", "$to/$rel") }
+    /** Reads every file under [dir] into [into], keyed by its `/`-separated relative path, keeping existing keys. */
+    private fun readTree(dir: Path, into: MutableMap<String, String>) {
+        if (!fs.exists(dir)) {
+            return
+        }
+        for (file in fs.listRecursively(dir).toList().sorted()) {
+            if (!fs.metadata(file).isRegularFile) {
+                continue
+            }
+            val rel = file.relativeTo(dir).segments
+            if (rel.any { it.startsWith(".") }) {
+                continue
+            }
+            into.getOrPut(rel.joinToString("/")) { fs.read(file) { readUtf8() }.removePrefix("﻿") }
+        }
+    }
+
+    private fun copyTree(from: Path, to: Path, written: MutableList<String>) {
+        if (!fs.exists(from)) {
+            return
+        }
+        for (file in fs.listRecursively(from)) {
+            if (!fs.metadata(file).isRegularFile) {
+                continue
+            }
+            val rel = file.relativeTo(from)
+            val target = to / rel
+            target.parent?.let { fs.createDirectories(it) }
+            fs.copy(file, target)
+            written += rel.segments.joinToString("/")
+        }
+    }
 
     private companion object {
         const val ThemeFile = "theme.toml"

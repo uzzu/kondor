@@ -1,8 +1,8 @@
 package co.uzzu.kondor.serve
 
 import co.uzzu.kondor.config.SiteConfig
-import co.uzzu.kondor.io.FileStamp
-import co.uzzu.kondor.io.Files
+import okio.FileSystem
+import okio.Path
 
 /** What the development server adds to pages and how it maps requests to built files. */
 object LiveReload {
@@ -56,16 +56,16 @@ object LiveReload {
      * Finds the built file for the URL path [requestPath] under [root]: a directory serves its `index.html`.
      * Returns null for paths that leave [root] or do not exist.
      */
-    fun resolve(files: Files, root: String, requestPath: String): String? {
+    fun resolve(fs: FileSystem, root: Path, requestPath: String): Path? {
         val segments = decode(requestPath.substringBefore('?').substringBefore('#'))
             .split('/')
             .filter { it.isNotEmpty() && it != "." }
         if (segments.any { it == ".." || it.contains('\\') }) {
             return null
         }
-        val target = (listOf(root) + segments).joinToString("/")
-        val file = if (files.isDirectory(target)) { "$target/index.html" } else { target }
-        return file.takeIf { files.stamp(it) != null }
+        val target = segments.fold(root) { p, s -> p / s }
+        val file = if (fs.metadataOrNull(target)?.isDirectory == true) { target / "index.html" } else { target }
+        return file.takeIf { fs.metadataOrNull(it)?.isRegularFile == true }
     }
 
     /** Decodes `%xx` escapes as UTF-8. */
@@ -90,13 +90,13 @@ object LiveReload {
     }
 
     /** The files and directories a site is built from, which the server watches for changes. */
-    fun watchedRoots(source: String): List<String> =
-        (listOf("content", "layouts", "static", "themes", "data", "i18n", "assets") + SiteConfig.FileNames)
-            .map { "$source/$it" }
+    fun watchedRoots(source: Path): List<Path> =
+        listOf("content", "layouts", "static", "themes", "data", "i18n", "assets").map { source / it } +
+            SiteConfig.FileNames.map { source / it }
 }
 
 /** Notices changes to the sources of a site by comparing modification times and sizes. */
-class SourceWatcher(private val files: Files, private val roots: List<String>) {
+class SourceWatcher(private val fs: FileSystem, private val roots: List<Path>) {
     private var last = snapshot()
 
     /** True when a file was added, removed or modified since the previous call. */
@@ -107,14 +107,21 @@ class SourceWatcher(private val files: Files, private val roots: List<String>) {
         return result
     }
 
-    private fun snapshot(): Map<String, FileStamp> {
-        val stamps = HashMap<String, FileStamp>()
+    private fun snapshot(): Map<Path, Pair<Long?, Long?>> {
+        val files = HashMap<Path, Pair<Long?, Long?>>()
         for (root in roots) {
-            files.stamp(root)?.let { stamps[root] = it }
-            for (rel in files.listFiles(root)) {
-                files.stamp("$root/$rel")?.let { stamps["$root/$rel"] = it }
+            val metadata = fs.metadataOrNull(root) ?: continue
+            if (metadata.isRegularFile) {
+                files[root] = metadata.lastModifiedAtMillis to metadata.size
+                continue
+            }
+            for (file in fs.listRecursively(root)) {
+                val m = fs.metadataOrNull(file) ?: continue
+                if (m.isRegularFile) {
+                    files[file] = m.lastModifiedAtMillis to m.size
+                }
             }
         }
-        return stamps
+        return files
     }
 }

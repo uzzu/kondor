@@ -1,9 +1,10 @@
 package co.uzzu.kondor.content
 
 import co.uzzu.kondor.config.SiteConfig
-import co.uzzu.kondor.io.Files
 import co.uzzu.kondor.render.Text
 import co.uzzu.kondor.url.Urls
+import okio.FileSystem
+import okio.Path
 
 /** All pages of a site, with list pages (home, sections, taxonomies) already populated. */
 data class Site(val config: SiteConfig, val pages: List<Page>) {
@@ -15,12 +16,12 @@ data class Site(val config: SiteConfig, val pages: List<Page>) {
         private val ContentExtensions = setOf("md", "markdown", "html", "htm")
 
         /** Reads every content file under [contentDir] and builds the page tree. */
-        fun load(files: Files, contentDir: String, config: SiteConfig): Site {
+        fun load(fs: FileSystem, contentDir: Path, config: SiteConfig): Site {
             val listFrontMatter = mutableMapOf<String, ContentFile>()
             val regular = mutableListOf<Page>()
-            for (segments in contentFiles(files, contentDir)) {
+            for (segments in contentFiles(fs, contentDir)) {
                 val rel = segments.joinToString("/")
-                val file = FrontMatter.split(files.readText("$contentDir/$rel"))
+                val file = FrontMatter.split(fs.read(contentDir / rel) { readUtf8() })
                 if (segments.last().substringBeforeLast('.') == "_index") {
                     listFrontMatter[segments.dropLast(1).joinToString("/")] = file
                     continue
@@ -34,11 +35,18 @@ data class Site(val config: SiteConfig, val pages: List<Page>) {
             return SiteAssembler(config, regular, listFrontMatter).assemble()
         }
 
-        private fun contentFiles(files: Files, contentDir: String): List<List<String>> =
-            files.listFiles(contentDir)
-                .map { it.split('/') }
+        private fun contentFiles(fs: FileSystem, contentDir: Path): List<List<String>> {
+            if (!fs.exists(contentDir)) {
+                return emptyList()
+            }
+            return fs.listRecursively(contentDir)
+                .filter { fs.metadata(it).isRegularFile }
+                .map { it.relativeTo(contentDir).segments }
                 .filter { segments -> segments.none { it.startsWith(".") } }
                 .filter { it.last().substringAfterLast('.', "").lowercase() in ContentExtensions }
+                .sortedBy { it.joinToString("/") }
+                .toList()
+        }
     }
 }
 

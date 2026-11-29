@@ -4,7 +4,9 @@ package co.uzzu.kondor.build
 
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.testing.assertSoftly
-import co.uzzu.kondor.testing.MemoryFiles
+import okio.Path
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -12,40 +14,41 @@ import kotlin.test.assertTrue
 
 /** Content and shortcode templates written in the Kotlin-style syntax, chosen by the `syntax` setting. */
 class ContentSyntaxTest {
-    private val fs = MemoryFiles()
+    private val fs = FakeFileSystem()
 
-    private fun write(path: String, text: String) {
-        fs.writeText(path, text.trimIndent())
+    private fun write(path: Path, text: String) {
+        path.parent?.let { fs.createDirectories(it) }
+        fs.write(path) { writeUtf8(text.trimIndent()) }
     }
 
-    private fun site(root: String, syntax: String?, files: Map<String, String>) {
+    private fun site(root: Path, syntax: String?, files: Map<String, String>) {
         write(
-            "$root/config.toml",
+            root / "config.toml",
             """
             baseURL = "https://example.com/"
             title = "Example"
             ${syntax?.let { "syntax = \"$it\"" }.orEmpty()}
             """,
         )
-        files.forEach { (name, text) -> write("$root/$name", text) }
+        files.forEach { (name, text) -> write(root / name, text) }
     }
 
-    private fun build(root: String): Pair<Map<String, String>, List<String>> {
-        val out = "$root/public"
+    private fun build(root: Path): Pair<Map<String, String>, List<String>> {
+        val out = root / "public"
         val result = SiteBuilder(fs).build(root, out)
-        val pages = result.files.filter { it.endsWith(".html") }.associateWith { fs.readText("$out/$it") }
+        val pages = result.files.filter { it.endsWith(".html") }.associateWith { fs.read(out / it) { readUtf8() } }
         return pages to result.warnings
     }
 
-    private fun page(root: String, rel: String = "post/a/index.html"): String = build(root).first.getValue(rel)
+    private fun page(root: Path, rel: String = "post/a/index.html"): String = build(root).first.getValue(rel)
 
     @Test
     fun bothSyntaxesBuildTheSameContent() {
-        site("/go", null, GoSite)
-        site("/kotlin", "kotlin", KotlinSite)
+        site("/go".toPath(), null, GoSite)
+        site("/kotlin".toPath(), "kotlin", KotlinSite)
 
-        val (go, _) = build("/go")
-        val (kotlin, warnings) = build("/kotlin")
+        val (go, _) = build("/go".toPath())
+        val (kotlin, warnings) = build("/kotlin".toPath())
 
         val html = kotlin.getValue("post/a/index.html")
         assertSoftly {
@@ -60,7 +63,7 @@ class ContentSyntaxTest {
     @Test
     fun codeIsLeftAsWritten() {
         site(
-            "/code",
+            "/code".toPath(),
             "kotlin",
             KotlinLayouts + mapOf(
                 "content/post/a.md" to """
@@ -79,7 +82,7 @@ class ContentSyntaxTest {
                 """,
             ),
         )
-        val html = page("/code")
+        val html = page("/code".toPath())
         assertSoftly {
             assertTrue(html.contains("""<code>println(&quot;${'$'}{x}&quot;)</code>""") || html.contains("""<code>println("${'$'}{x}")</code>"""), html)
             assertTrue(html.contains("""${'$'}{y}"""), html)
@@ -92,7 +95,7 @@ class ContentSyntaxTest {
     @Test
     fun compatibilityCallsAreReported() {
         site(
-            "/warn",
+            "/warn".toPath(),
             "kotlin",
             KotlinLayouts + mapOf(
                 "content/post/a.md" to """
@@ -105,7 +108,7 @@ class ContentSyntaxTest {
                 """,
             ),
         )
-        val (pages, warnings) = build("/warn")
+        val (pages, warnings) = build("/warn".toPath())
         assertSoftly {
             assertEquals(1, warnings.size, warnings.toString())
             assertTrue(warnings.first().startsWith("content/post/a.md:4:1: {{< … is plain text"), warnings.toString())
@@ -116,7 +119,7 @@ class ContentSyntaxTest {
     @Test
     fun onlyShortcodeCallsAreAllowed() {
         fun failure(body: String): String {
-            val root = "/err${body.hashCode()}"
+            val root = "/err${body.hashCode()}".toPath()
             site(root, "kotlin", KotlinLayouts + mapOf("content/post/a.md" to "---\ntitle: A\n---\n$body"))
             return assertFailsWith<TemplateException> { build(root) }.message!!
         }
@@ -134,7 +137,7 @@ class ContentSyntaxTest {
 
     @Test
     fun aKotlinSiteCanUseAThemeInTheCompatibilitySyntax() {
-        val root = "/mixed"
+        val root = "/mixed".toPath()
         site(
             root,
             "kotlin",
@@ -143,15 +146,15 @@ class ContentSyntaxTest {
                 "themes/t/theme.toml" to "name = \"T\"",
             ) + GoSite.filterKeys { it.startsWith("layouts/") }.mapKeys { "themes/t/${it.key}" },
         )
-        write("$root/config.toml", "baseURL = \"https://example.com/\"\ntitle = \"Example\"\ntheme = \"t\"\nsyntax = \"kotlin\"")
-        site("/go", null, GoSite)
-        assertEquals(page("/go"), page(root))
+        write(root / "config.toml", "baseURL = \"https://example.com/\"\ntitle = \"Example\"\ntheme = \"t\"\nsyntax = \"kotlin\"")
+        site("/go".toPath(), null, GoSite)
+        assertEquals(page("/go".toPath()), page(root))
     }
 
     @Test
     fun anUnknownSyntaxIsAnError() {
-        site("/bad", "groovy", KotlinLayouts)
-        val e = assertFailsWith<IllegalArgumentException> { build("/bad") }
+        site("/bad".toPath(), "groovy", KotlinLayouts)
+        val e = assertFailsWith<IllegalArgumentException> { build("/bad".toPath()) }
         assertEquals("config.toml: syntax must be \"go\" or \"kotlin\", not \"groovy\"", e.message)
     }
 

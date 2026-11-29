@@ -36,13 +36,14 @@ kotlin {
         commonMain {
             kotlin.srcDir(generateBuildInfo)
             dependencies {
-                implementation(libs.okio)
+                api(libs.okio)
                 implementation(libs.kaml)
                 implementation(libs.markdown)
             }
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.okio.fakefilesystem)
         }
     }
 }

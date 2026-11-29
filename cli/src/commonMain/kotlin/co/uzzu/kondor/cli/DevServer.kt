@@ -2,7 +2,6 @@ package co.uzzu.kondor.cli
 
 import co.uzzu.kondor.build.BuildOptions
 import co.uzzu.kondor.build.SiteBuilder
-import co.uzzu.kondor.io.Files
 import co.uzzu.kondor.serve.LiveReload
 import co.uzzu.kondor.serve.SourceWatcher
 import co.uzzu.kondor.time.GoTime
@@ -24,6 +23,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
+import okio.FileSystem
+import okio.Path
 import kotlin.time.Clock
 
 /**
@@ -31,18 +32,18 @@ import kotlin.time.Clock
  * With [port] 0 the system picks a free port; [port] then reports it after [start].
  */
 class DevServer(
-    private val files: Files,
-    private val source: String,
-    private val work: String,
+    private val fs: FileSystem,
+    private val source: Path,
+    private val work: Path,
     private val host: String = "127.0.0.1",
     port: Int = 0,
     private val log: (message: String, error: Boolean) -> Unit = { _, _ -> },
 ) {
     private val requestedPort = port
     private val builds = MutableStateFlow(0)
-    private var current: String? = null
+    private var current: Path? = null
     private var server: EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration>? = null
-    private val watcher = SourceWatcher(files, LiveReload.watchedRoots(source))
+    private val watcher = SourceWatcher(fs, LiveReload.watchedRoots(source))
 
     /** The number of the build being served; it goes up by one with each successful build. */
     val build: StateFlow<Int> get() = builds
@@ -54,7 +55,7 @@ class DevServer(
 
     /** Starts listening, then builds the site once. */
     fun start() {
-        files.deleteRecursively(work)
+        fs.deleteRecursively(work)
         val s = embeddedServer(CIO, port = requestedPort, host = host) {
             routing {
                 get(LiveReload.EventsPath) {
@@ -74,7 +75,7 @@ class DevServer(
     fun stop() {
         server?.stop(StopGraceMillis, StopTimeoutMillis)
         server = null
-        files.deleteRecursively(work)
+        fs.deleteRecursively(work)
     }
 
     /** Rebuilds when a source changed since the last check; returns true when it did. */
@@ -97,19 +98,19 @@ class DevServer(
     /** Builds into a new directory, so that pages being served never mix two builds. */
     private fun rebuild() {
         val number = builds.value + 1
-        val destination = "$work/build-$number"
+        val destination = work / "build-$number"
         try {
             val now = Clock.System.now()
             val options = BuildOptions(GoTime(now.epochSeconds, now.nanosecondsOfSecond), baseURL = baseURL)
-            val result = SiteBuilder(files).build(source, destination, options)
+            val result = SiteBuilder(fs).build(source, destination, options)
             val previous = current
             current = destination
             builds.value = number
-            previous?.let { files.deleteRecursively(it) }
+            previous?.let { fs.deleteRecursively(it) }
             result.warnings.forEach { log("warning: $it", true) }
             log("Built ${result.files.size} files", false)
         } catch (e: RuntimeException) {
-            files.deleteRecursively(destination)
+            fs.deleteRecursively(destination)
             log("Build failed: ${e.message}", true)
         }
     }
@@ -132,20 +133,20 @@ class DevServer(
 
     private suspend fun respondFile(call: ApplicationCall) {
         val root = current ?: return call.respondBytes(ByteArray(0), status = HttpStatusCode.ServiceUnavailable)
-        val file = LiveReload.resolve(files, root, call.request.local.uri)
+        val file = LiveReload.resolve(fs, root, call.request.local.uri)
         val (path, status) = when {
             file != null -> {
                 file to HttpStatusCode.OK
             }
-            files.exists("$root/404.html") -> {
-                "$root/404.html" to HttpStatusCode.NotFound
+            fs.exists(root / "404.html") -> {
+                root / "404.html" to HttpStatusCode.NotFound
             }
             else -> {
                 return call.respondBytes("404 page not found".encodeToByteArray(), status = HttpStatusCode.NotFound)
             }
         }
-        val bytes = files.readBytes(path)
-        val name = path.substringAfterLast('/')
+        val bytes = fs.read(path) { readByteArray() }
+        val name = path.name
         val body = if (LiveReload.isHtml(name)) { LiveReload.inject(bytes.decodeToString()).encodeToByteArray() } else { bytes }
         call.response.cacheControl(CacheControl.NoCache(null))
         call.respondBytes(body, ContentType.parse(LiveReload.contentType(name)), status)

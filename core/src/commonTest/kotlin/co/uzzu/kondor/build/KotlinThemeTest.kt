@@ -2,22 +2,25 @@
 
 package co.uzzu.kondor.build
 
-import co.uzzu.kondor.testing.MemoryFiles
+import okio.Path
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** The same theme written in both template syntaxes builds the same pages. */
 class KotlinThemeTest {
-    private val fs = MemoryFiles()
+    private val fs = FakeFileSystem()
 
-    private fun write(path: String, text: String) {
-        fs.writeText(path, text.trimIndent())
+    private fun write(path: Path, text: String) {
+        path.parent?.let { fs.createDirectories(it) }
+        fs.write(path) { writeUtf8(text.trimIndent()) }
     }
 
-    private fun site(root: String, theme: String, layouts: Map<String, String>) {
+    private fun site(root: Path, theme: String, layouts: Map<String, String>) {
         write(
-            "$root/config.toml",
+            root / "config.toml",
             """
             baseURL = "https://example.com/"
             languageCode = "en-us"
@@ -26,7 +29,7 @@ class KotlinThemeTest {
             """,
         )
         write(
-            "$root/content/post/a.md",
+            root / "content/post/a.md",
             """
             ---
             title: First
@@ -37,7 +40,7 @@ class KotlinThemeTest {
             """,
         )
         write(
-            "$root/content/post/b.md",
+            root / "content/post/b.md",
             """
             ---
             title: Second
@@ -47,7 +50,7 @@ class KotlinThemeTest {
             """,
         )
         write(
-            "$root/content/about.md",
+            root / "content/about.md",
             """
             +++
             title = "About"
@@ -55,17 +58,17 @@ class KotlinThemeTest {
             Me.
             """,
         )
-        layouts.forEach { (name, text) -> write("$root/themes/$theme/layouts/$name", text) }
+        layouts.forEach { (name, text) -> write(root / "themes" / theme / "layouts" / name, text) }
         if (theme == "kotlin") {
-            write("$root/themes/$theme/theme.toml", "name = \"Kotlin\"\nsyntax = \"kotlin\"\n")
+            write(root / "themes" / theme / "theme.toml", "name = \"Kotlin\"\nsyntax = \"kotlin\"\n")
         }
     }
 
-    private fun build(root: String): Map<String, String> {
-        val out = "$root/public"
+    private fun build(root: Path): Map<String, String> {
+        val out = root / "public"
         val files = SiteBuilder(fs).build(root, out).files
         return files.filter { it.endsWith(".html") || it.endsWith(".xml") }.associateWith { rel ->
-            fs.readText("$out/$rel")
+            fs.read(out / rel) { readUtf8() }
         }
     }
 
@@ -75,11 +78,11 @@ class KotlinThemeTest {
 
     @Test
     fun bothSyntaxesBuildTheSamePages() {
-        site("/compat", "compat", Compat)
-        site("/kotlin", "kotlin", Kotlin)
+        site("/compat".toPath(), "compat", Compat)
+        site("/kotlin".toPath(), "kotlin", Kotlin)
 
-        val compat = build("/compat")
-        val kotlin = build("/kotlin")
+        val compat = build("/compat".toPath())
+        val kotlin = build("/kotlin".toPath())
 
         assertEquals(compat.keys, kotlin.keys)
         for ((rel, html) in compat) {

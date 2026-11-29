@@ -70,4 +70,13 @@ class FrontMatterTest {
     fun noFrontMatter() {
         assertEquals(ContentFile(emptyMap(), "just text"), FrontMatter.split("just text"))
     }
+
+    @Test
+    fun bodyLine() {
+        assertSoftly {
+            assertEquals(4, FrontMatter.split(listOf("---", "title: A", "---", "Hello").joinToString("\n")).bodyLine)
+            assertEquals(5, FrontMatter.split(listOf("", "", "+++", "+++", "Hello").joinToString("\n")).bodyLine)
+            assertEquals(1, FrontMatter.split("Hello\n").bodyLine)
+        }
+    }
 }

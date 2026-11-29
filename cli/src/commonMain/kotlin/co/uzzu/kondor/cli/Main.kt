@@ -36,6 +36,7 @@ class BuildCommand : CliktCommand(name = "build") {
         val now = Clock.System.now()
         val options = BuildOptions(GoTime(now.epochSeconds, now.nanosecondsOfSecond))
         val result = SiteBuilder(FileSystem.SYSTEM).build(src, dest, generator?.let { options.copy(generator = it) } ?: options)
+        result.warnings.forEach { echo("warning: $it", err = true) }
         echo("${result.files.size} files written to $dest")
     }
 }

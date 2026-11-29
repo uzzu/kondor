@@ -49,6 +49,7 @@ Shared code lives in `commonMain`. Tests run on the JVM during development; nati
 
 | Date | Done |
 | --- | --- |
+| 2026-11-29 | Step 5: `syntax` setting in the site config and `theme.toml` in place of `.kt.html` names; shortcode calls `${ name(args) { body } }` in content, left alone inside code; shortcode templates with `args`, `inner`, `parent`, `ordinal`, `name`; `markdownify`; warnings for leftover `{{< >}}`. On the reference site, switching to `syntax = "kotlin"` and rewriting its 2 calls leaves the output unchanged |
 | 2026-11-28 | Step 3: template parser, executor and contextual HTML escaping; layout lookup with base templates and blocks; page and site objects; template functions; partials; built-in templates; shortcodes; summaries; feeds with absolute links; sitemap. On the reference site, every file that does not contain Markdown output is identical; the rest differ only where the Markdown renderer does |
 | 2026-11-28 | Step 2: config, front matter, content tree, taxonomies, permalinks, aliases, static files. Every expected file is written at the right path (0 missing, 0 extra); content still uses placeholder templates |
 | 2026-11-28 | Step 1: project scaffold, comparison tests, CI passing on macOS, Linux and Windows |

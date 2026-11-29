@@ -15,7 +15,7 @@ class SiteRenderer(
     paths: Paths,
     markdown: MarkdownRenderer,
     now: GoTime,
-    layouts: Map<String, String>,
+    layouts: Map<String, LayoutSource>,
 ) {
     private val templates = TemplateStore(layouts)
     val renderSite = RenderSite(site, paths, markdown, now, templates)

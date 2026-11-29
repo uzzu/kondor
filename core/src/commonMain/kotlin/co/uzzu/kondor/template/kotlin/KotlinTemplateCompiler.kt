@@ -49,6 +49,9 @@ class KotlinTemplates {
 
     private inner class Compiler(private val name: String, private val source: String) {
         private val out = StringBuilder()
+        private val isShortcode = name.startsWith(ShortcodePrefix)
+
+        private fun isGlobal(name: String): Boolean = name in GlobalNames || isShortcode && name in ShortcodeNames
 
         fun compile(nodes: List<Node>): CompiledLayout {
             val extends = nodes.firstOrNull { it !is Text || it.text.isNotBlank() } is ExtendsNode
@@ -138,7 +141,7 @@ class KotlinTemplates {
         private fun checkNames(expr: Expr, scope: Set<String>) {
             when (expr) {
                 is Name -> {
-                    if (expr.name !in scope && expr.name !in GlobalNames) {
+                    if (expr.name !in scope && !isGlobal(expr.name)) {
                         throw TemplateException("$name:${Positions.location(source, expr.pos)}: unknown name '${expr.name}'")
                     }
                 }
@@ -203,6 +206,11 @@ class KotlinTemplates {
 
         /** The values every layout can use by name. */
         val GlobalNames = setOf("page", "site", "context")
+
+        /** The values shortcode templates can also use by name. */
+        val ShortcodeNames = setOf("args", "inner", "parent", "ordinal", "name")
+
+        private const val ShortcodePrefix = "shortcodes/"
 
         private fun variable(name: String) = "\$k_$name"
 

@@ -36,10 +36,10 @@ class DevServerTest {
 
     @BeforeTest
     fun setUp() {
-        write("config.toml", "baseURL = \"https://example.com/\"\ntitle = \"Example\"\n")
+        write("config.toml", "baseURL = \"https://example.com/\"\ntitle = \"Example\"\nsyntax = \"kotlin\"\n")
         write("content/post/a.md", "---\ntitle: First\n---\nHello\n")
-        write("layouts/_default/single.kt.html", "<html><body><h1>\${page.title}</h1>\${page.content}</body></html>")
-        write("layouts/_default/list.html", "<html><body>{{ .Title }}</body></html>")
+        write("layouts/_default/single.html", "<html><body><h1>\${page.title}</h1>\${page.content}</body></html>")
+        write("layouts/_default/list.html", "<html><body>\${page.title}</body></html>")
         write("layouts/404.html", "<html><body>gone</body></html>")
         write("static/s.css", "body {}")
         server = DevServer(fs, source, root / "work")
@@ -92,7 +92,7 @@ class DevServerTest {
 
     @Test
     fun keepsServingTheLastGoodBuild() = runBlocking {
-        write("layouts/_default/single.kt.html", "<html><body>\${nope}</body></html>")
+        write("layouts/_default/single.html", "<html><body>\${nope}</body></html>")
         assertTrue(server.rebuildIfChanged())
 
         assertEquals(1, server.build.value)

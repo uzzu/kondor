@@ -107,6 +107,7 @@ class DevServer(
             current = destination
             builds.value = number
             previous?.let { fs.deleteRecursively(it) }
+            result.warnings.forEach { log("warning: $it", true) }
             log("Built ${result.files.size} files", false)
         } catch (e: RuntimeException) {
             fs.deleteRecursively(destination)

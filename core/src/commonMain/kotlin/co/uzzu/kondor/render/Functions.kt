@@ -101,6 +101,7 @@ class Functions(private val rs: RenderSite) {
         "relURL" to fn { args -> relURL(str(args[0])) },
         "urlize" to fn { args -> Urls.urlize(str(args[0])) },
         "plainify" to fn { args -> Text.stripHTML(str(args[0])) },
+        "markdownify" to fn { args -> SafeHTML(rs.markdownify(str(args[0]))) },
         "htmlUnescape" to fn { args -> HtmlEntities.unescape(str(args[0])) },
         "htmlEscape" to fn { args -> htmlEscape(str(args[0])) },
         "trim" to fn { args -> str(args[0]).trim { it in str(args[1]) } },

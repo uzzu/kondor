@@ -27,7 +27,7 @@ data class Site(val config: SiteConfig, val pages: List<Page>) {
                     continue
                 }
                 val section = if (segments.size > 1) { segments.first() } else { "" }
-                val page = Page(PageKind.PAGE, rel, section, file.frontMatter, file.body)
+                val page = Page(PageKind.PAGE, rel, section, file.frontMatter, file.body, bodyLine = file.bodyLine)
                 if (!page.draft || config.buildDrafts) {
                     regular += page
                 }
@@ -106,7 +106,7 @@ private class SiteAssembler(
         params["title"] = defaultTitle
         file?.frontMatter?.let { params.putAll(it) }
         val sourcePath = file?.let { "$key/_index.md".removePrefix("/") }
-        return Page(kind, sourcePath, section, params, file?.body.orEmpty(), taxonomy, term)
+        return Page(kind, sourcePath, section, params, file?.body.orEmpty(), taxonomy, term, file?.bodyLine ?: 1)
     }
 
 }

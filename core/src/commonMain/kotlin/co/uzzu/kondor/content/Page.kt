@@ -15,6 +15,8 @@ class Page(
     val taxonomy: String? = null,
     /** Term key for TERM pages, already urlized. */
     val term: String? = null,
+    /** Line of the content file where [body] starts. */
+    val bodyLine: Int = 1,
 ) {
     /** Members of a list page. */
     val pages: MutableList<Page> = mutableListOf()

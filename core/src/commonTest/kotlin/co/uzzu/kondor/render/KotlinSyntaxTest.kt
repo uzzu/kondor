@@ -2,6 +2,7 @@
 
 package co.uzzu.kondor.render
 
+import co.uzzu.kondor.config.Syntax
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.TemplateFunction
 import kotlin.test.Test
@@ -11,7 +12,7 @@ import kotlin.test.assertTrue
 
 class KotlinSyntaxTest {
     private fun render(source: String, data: Any? = Data, others: Map<String, String> = emptyMap()): String {
-        val store = TemplateStore(mapOf("t.kt.html" to source) + others, embedded = false)
+        val store = TemplateStore(layouts(mapOf("t.kt.html" to source) + others), embedded = false)
         val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
         store.initialize(Functions + ("partial" to partial)) { mapOf("Title" to "Site") }
         return store.lookup(listOf("t.html"), listOf("baseof.html"))!!.execute(data)
@@ -147,7 +148,7 @@ class KotlinSyntaxTest {
     fun kotlinBaseTemplate() {
         val base = "<html>\${ block(\"main\") { default } }</html>"
         val overlay = "{{ define \"main\" }}<p>{{ .name }}</p>{{ end }}"
-        val store = TemplateStore(mapOf("baseof.kt.html" to base, "t.html" to overlay), embedded = false)
+        val store = TemplateStore(layouts(mapOf("baseof.kt.html" to base, "t.html" to overlay)), embedded = false)
         store.initialize(Functions)
         assertEquals("<html><p>n</p></html>", store.lookup(listOf("t.html"), listOf("baseof.html"))!!.execute(mapOf("name" to "n")))
     }
@@ -155,15 +156,24 @@ class KotlinSyntaxTest {
     @Test
     fun errorsPointAtTheSource() {
         val unknown = assertFailsWith<TemplateException> { render("a\n  \${nope}") }
-        assertTrue(unknown.message!!.startsWith("t.kt.html:2:5: unknown name 'nope'"), unknown.message)
+        assertTrue(unknown.message!!.startsWith("t.html:2:5: unknown name 'nope'"), unknown.message)
         val unclosed = assertFailsWith<TemplateException> { render("\${ if (true) {\n<p>") }
         assertTrue(unclosed.message!!.contains("never closed"), unclosed.message)
         val runtime = assertFailsWith<TemplateException> { render("\${context.missing.name}", mapOf("x" to 1)) }
-        assertTrue(runtime.message!!.startsWith("t.kt.html:1:18:"), runtime.message)
+        assertTrue(runtime.message!!.startsWith("t.html:1:18:"), runtime.message)
     }
 
     private companion object {
         val Data = mapOf("name" to "n")
         val Functions = mapOf("lower" to TemplateFunction { it[0].toString().lowercase() })
+
+        /** Layouts for the tests: a name with `.kt` before its extension is in the Kotlin-style syntax. */
+        fun layouts(sources: Map<String, String>): Map<String, LayoutSource> = sources.entries.associate { (name, text) ->
+            if (".kt." in name) {
+                name.replace(".kt.", ".") to LayoutSource(text, Syntax.Kotlin)
+            } else {
+                name to LayoutSource(text)
+            }
+        }
     }
 }

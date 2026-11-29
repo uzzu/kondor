@@ -59,6 +59,9 @@ class KotlinThemeTest {
             """,
         )
         layouts.forEach { (name, text) -> write(root / "themes" / theme / "layouts" / name, text) }
+        if (theme == "kotlin") {
+            write(root / "themes" / theme / "theme.toml", "name = \"Kotlin\"\nsyntax = \"kotlin\"\n")
+        }
     }
 
     private fun build(root: Path): Map<String, String> {
@@ -141,7 +144,7 @@ class KotlinThemeTest {
         )
 
         val Kotlin = mapOf(
-            "_default/baseof.kt.html" to """
+            "_default/baseof.html" to """
                 <!DOCTYPE html>
                 <html lang="${'$'}{site.languageCode}">
                 <head><title>${'$'}{ block("title") {${'$'}{site.title}} }</title></head>
@@ -151,10 +154,10 @@ class KotlinThemeTest {
                 </body>
                 </html>
             """,
-            "partials/header.kt.html" to """
+            "partials/header.html" to """
                 <header><a href="${'$'}{relURL("/")}">${'$'}{site.title}</a>${'$'}{ if (page.isHome) { (home)} }</header>
             """,
-            "_default/single.kt.html" to """
+            "_default/single.html" to """
                 ${'$'}{ extends("baseof") }
                 ${'$'}{ block("title") {${'$'}{page.title} | ${'$'}{site.title}} }
                 ${'$'}{ block("main") {
@@ -168,7 +171,7 @@ class KotlinThemeTest {
                 </article>
                 } }
             """,
-            "_default/list.kt.html" to """
+            "_default/list.html" to """
                 ${'$'}{ extends("baseof") }
                 ${'$'}{ block("main") {
                 <h1>${'$'}{page.title}</h1>
@@ -180,7 +183,7 @@ class KotlinThemeTest {
                 ${'$'}{ if (page.pages.size > 1) {<p>${'$'}{page.pages.size} pages</p>} else {<p>few</p>} }
                 } }
             """,
-            "index.kt.html" to """
+            "index.html" to """
                 ${'$'}{ extends("baseof") }
                 ${'$'}{ block("main") {
                 <ul>
@@ -190,7 +193,7 @@ class KotlinThemeTest {
                 </ul>
                 } }
             """,
-            "404.kt.html" to """
+            "404.html" to """
                 ${'$'}{ extends("baseof") }
                 ${'$'}{ block("main") {<p>not found</p>} }
             """,

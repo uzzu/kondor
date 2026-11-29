@@ -2,22 +2,25 @@ package co.uzzu.kondor.build
 
 import co.uzzu.kondor.Kondor
 import co.uzzu.kondor.config.SiteConfig
+import co.uzzu.kondor.config.Syntax
+import co.uzzu.kondor.config.Toml
 import co.uzzu.kondor.content.Page
 import co.uzzu.kondor.content.PageKind
 import co.uzzu.kondor.content.Site
 import co.uzzu.kondor.markup.GfmMarkdownRenderer
 import co.uzzu.kondor.markup.MarkdownRenderer
 import co.uzzu.kondor.render.AbsURLReplacer
+import co.uzzu.kondor.render.LayoutSource
 import co.uzzu.kondor.render.OutputFormatSpec
 import co.uzzu.kondor.render.SiteRenderer
-import co.uzzu.kondor.render.TemplateStore
 import co.uzzu.kondor.time.GoTime
 import co.uzzu.kondor.url.OutputFormat
 import co.uzzu.kondor.url.Paths
 import okio.FileSystem
 import okio.Path
 
-data class BuildResult(val files: List<String>)
+/** The files written, and warnings about the sources that did not stop the build. */
+data class BuildResult(val files: List<String>, val warnings: List<String> = emptyList())
 
 /** Options that do not come from the site configuration. */
 data class BuildOptions(
@@ -37,10 +40,13 @@ class SiteBuilder(
         val config = loadConfig(source, options)
         val site = Site.load(fs, source / "content", config)
         val paths = Paths(config)
-        val layouts = LinkedHashMap<String, String>()
-        // The site's layouts win over the theme's.
-        addLayouts(source / "layouts", layouts)
-        config.theme?.let { addLayouts(source / "themes" / it / "layouts", layouts) }
+        val layouts = LinkedHashMap<String, LayoutSource>()
+        // The site's layouts win over the theme's. Each is read in its own syntax.
+        addLayouts(source / "layouts", config.syntax, layouts)
+        config.theme?.let { theme ->
+            val dir = source / "themes" / theme
+            addLayouts(dir / "layouts", themeSyntax(dir), layouts)
+        }
         val renderer = SiteRenderer(site, paths, markdown, options.now, layouts)
         val written = mutableListOf<String>()
 
@@ -69,7 +75,7 @@ class SiteBuilder(
         }
         write("sitemap.xml", renderer.renderSitemap())
         write("404.html", renderer.renderNotFound())
-        return BuildResult(written.distinct())
+        return BuildResult(written.distinct(), renderer.renderSite.warnings.toList())
     }
 
     private fun postProcess(
@@ -98,26 +104,24 @@ class SiteBuilder(
     private fun loadConfig(source: Path): SiteConfig {
         val file = SiteConfig.FileNames.map { source / it }.firstOrNull { fs.exists(it) }
             ?: throw IllegalArgumentException("no ${SiteConfig.FileNames.joinToString(" or ")} in $source")
-        return SiteConfig.fromToml(fs.read(file) { readUtf8() })
+        return SiteConfig.fromToml(fs.read(file) { readUtf8() }, file.name)
     }
 
-    /**
-     * Adds the layouts under [dir] whose lookup name is not taken yet. In one directory a `.kt.html` layout wins
-     * over the `.html` layout of the same name.
-     */
-    private fun addLayouts(dir: Path, into: MutableMap<String, String>) {
+    /** The syntax a theme's `theme.toml` declares; `go` without the file or the key. */
+    private fun themeSyntax(themeDir: Path): Syntax {
+        val file = themeDir / ThemeFile
+        if (!fs.exists(file)) {
+            return Syntax.Go
+        }
+        val values = Toml.parse(fs.read(file) { readUtf8() }).mapKeys { it.key.lowercase() }
+        return Syntax.of(values[Syntax.Key], "${themeDir.name}/$ThemeFile")
+    }
+
+    /** Adds the layouts under [dir], written in [syntax], whose names are not taken yet. */
+    private fun addLayouts(dir: Path, syntax: Syntax, into: MutableMap<String, LayoutSource>) {
         val layer = LinkedHashMap<String, String>()
         readTree(dir, layer)
-        val taken = into.keys.map { TemplateStore.canonicalName(it) }.toSet()
-        val chosen = LinkedHashMap<String, String>()
-        for (name in layer.keys) {
-            val canonical = TemplateStore.canonicalName(name)
-            val wins = TemplateStore.isKotlinLayout(name) || canonical !in chosen
-            if (canonical !in taken && wins) {
-                chosen[canonical] = name
-            }
-        }
-        chosen.values.forEach { into[it] = layer.getValue(it) }
+        layer.forEach { (name, text) -> into.getOrPut(name) { LayoutSource(text, syntax) } }
     }
 
     /** Reads every file under [dir] into [into], keyed by its `/`-separated relative path, keeping existing keys. */
@@ -151,5 +155,9 @@ class SiteBuilder(
             fs.copy(file, target)
             written += rel.segments.joinToString("/")
         }
+    }
+
+    private companion object {
+        const val ThemeFile = "theme.toml"
     }
 }

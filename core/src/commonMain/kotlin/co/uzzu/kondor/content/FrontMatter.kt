@@ -10,7 +10,12 @@ import com.charleskorn.kaml.YamlTaggedNode
 import co.uzzu.kondor.config.Toml
 
 /** A content file split into its front matter and body. */
-data class ContentFile(val frontMatter: Map<String, Any?>, val body: String)
+data class ContentFile(
+    val frontMatter: Map<String, Any?>,
+    val body: String,
+    /** Line of the file where [body] starts, counted from 1. */
+    val bodyLine: Int = 1,
+)
 
 object FrontMatter {
     private val IntPattern = Regex("[-+]?[0-9]+")
@@ -18,7 +23,9 @@ object FrontMatter {
 
     fun split(text: String): ContentFile {
         // Like Hugo, whitespace before the opening delimiter is ignored.
-        val src = text.removePrefix("\uFEFF").replace("\r\n", "\n").trimStart()
+        val normalized = text.removePrefix("\uFEFF").replace("\r\n", "\n")
+        val src = normalized.trimStart()
+        val leadingLines = normalized.substring(0, normalized.length - src.length).count { it == '\n' }
         val delimiter = when {
             src.startsWith("---\n") -> {
                 "---"
@@ -27,7 +34,7 @@ object FrontMatter {
                 "+++"
             }
             else -> {
-                return ContentFile(emptyMap(), src)
+                return ContentFile(emptyMap(), src, leadingLines + 1)
             }
         }
         val start = delimiter.length + 1
@@ -53,7 +60,8 @@ object FrontMatter {
                 Toml.parse(header)
             }
         }
-        return ContentFile(frontMatter, src.substring(bodyStart))
+        val bodyLine = leadingLines + src.substring(0, bodyStart).count { it == '\n' } + 1
+        return ContentFile(frontMatter, src.substring(bodyStart), bodyLine)
     }
 
     private fun parseYaml(text: String): Map<String, Any?> {

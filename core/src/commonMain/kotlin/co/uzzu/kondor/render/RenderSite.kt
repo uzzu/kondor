@@ -25,6 +25,9 @@ class RenderSite(
 
     private val objects = HashMap<Page, PageObject>()
 
+    /** Problems found while rendering that do not stop the build, such as leftover compatibility shortcodes. */
+    val warnings: MutableList<String> = mutableListOf()
+
     val notFound: Page = Page(PageKind.NOT_FOUND, null, "", mapOf("title" to "404 Page not found"), "")
 
     /** All pages except the 404 page, in default order. */
@@ -94,6 +97,14 @@ class RenderSite(
 
     fun content(page: PageObject): PageContent = contents.getOrPut(page.page) {
         ContentPipeline(this, markdown).render(page)
+    }
+
+    /** Renders [text] as Markdown; a single paragraph comes back without its `<p>`, as the reference does. */
+    fun markdownify(text: String): String {
+        val html = markdown.render(text).trim()
+        val wrapped = html.startsWith("<p>") && html.endsWith("</p>")
+        val inner = html.removePrefix("<p>").removeSuffix("</p>")
+        return if (wrapped && "<p>" !in inner) { inner } else { html }
     }
 }
 

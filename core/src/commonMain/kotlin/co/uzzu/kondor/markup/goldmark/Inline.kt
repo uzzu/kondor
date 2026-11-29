@@ -277,15 +277,17 @@ internal object AutoLinkParser : InlineParser {
 }
 
 private const val TagName = "([A-Za-z][A-Za-z0-9-]*)"
-private const val SpaceOrOneNewline = """(?:[ \t]|(?:\r\n|\n){0,1})"""
+// goldmark repeats `(?:[ \t]|(?:\r\n|\n){0,1})`; a repeated group that can match nothing makes Kotlin/Native's
+// regex engine recurse without end, so the same language is written with alternatives that cannot.
+private const val SpacesOrNewlines = """(?:[ \t]|\r\n|\n)*"""
 internal const val AttributePattern =
     """(?:[\r\n \t]+[a-zA-Z_:][a-zA-Z0-9:._-]*(?:[\r\n \t]*=[\r\n \t]*(?:[^"'=<>`\x00-\x20]+|'[^']*'|"[^"]*"))?)"""
 
 internal object RawHtmlParser : InlineParser {
     override val triggers = "<"
 
-    private val openTag = Regex("^<$TagName$AttributePattern*$SpaceOrOneNewline*/?>")
-    private val closeTag = Regex("^</$TagName$SpaceOrOneNewline*>")
+    private val openTag = Regex("^<$TagName$AttributePattern*$SpacesOrNewlines/?>")
+    private val closeTag = Regex("^</$TagName$SpacesOrNewlines>")
 
     override fun parse(parent: Node, block: Reader, pc: Context): Node? {
         val line = block.peekLine() ?: return null

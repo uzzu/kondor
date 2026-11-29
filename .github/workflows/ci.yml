@@ -45,19 +45,17 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       # The Kotlin/Native toolchain depends only on the Kotlin version, so other library
-      # updates keep the cache. The downloaded archives are already extracted; leave them out.
+      # updates keep the cache.
       - name: Read the Kotlin version
         id: kotlin
         shell: bash
         run: echo "version=$(sed -n 's/^kotlin = "\([^"]*\)".*/\1/p' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
-          path: |
-            ~/.konan
-            !~/.konan/dependencies/cache
-          key: konan-${{ runner.os }}-${{ runner.arch }}-kotlin-${{ steps.kotlin.outputs.version }}
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-host
       - name: Test and link
-        run: ./gradlew jvmTest :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} --console=plain
+        run: ./gradlew jvmTest :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} -Pkotlin.native.enableKlibsCrossCompilation=false --parallel --no-build-cache --console=plain
       - name: TEMP konan size
         if: always()
         shell: bash

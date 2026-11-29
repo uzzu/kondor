@@ -1,8 +1,12 @@
 package co.uzzu.kondor.serve
 
 import co.uzzu.kondor.config.SiteConfig
-import okio.FileSystem
-import okio.Path
+import co.uzzu.kondor.io.isDirectory
+import co.uzzu.kondor.io.isRegularFile
+import co.uzzu.kondor.io.listFilesRecursively
+import co.uzzu.kondor.io.readBytes
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
 
 /** What the development server adds to pages and how it maps requests to built files. */
 object LiveReload {
@@ -63,9 +67,9 @@ object LiveReload {
         if (segments.any { it == ".." || it.contains('\\') }) {
             return null
         }
-        val target = segments.fold(root) { p, s -> p / s }
-        val file = if (fs.metadataOrNull(target)?.isDirectory == true) { target / "index.html" } else { target }
-        return file.takeIf { fs.metadataOrNull(it)?.isRegularFile == true }
+        val target = Path(root, *segments.toTypedArray())
+        val file = if (fs.isDirectory(target)) { Path(target, "index.html") } else { target }
+        return file.takeIf { fs.isRegularFile(it) }
     }
 
     /** Decodes `%xx` escapes as UTF-8. */
@@ -91,11 +95,16 @@ object LiveReload {
 
     /** The files and directories a site is built from, which the server watches for changes. */
     fun watchedRoots(source: Path): List<Path> =
-        listOf("content", "layouts", "static", "themes", "data", "i18n", "assets").map { source / it } +
-            SiteConfig.FileNames.map { source / it }
+        buildList {
+            addAll(listOf("content", "layouts", "static", "themes", "data", "i18n", "assets"))
+            addAll(SiteConfig.FileNames)
+        }.map { Path(source, it) }
 }
 
-/** Notices changes to the sources of a site by comparing modification times and sizes. */
+/**
+ * Notices changes to the sources of a site by comparing the contents of their files.
+ * kotlinx-io does not report modification times, so the contents are compared instead.
+ */
 class SourceWatcher(private val fs: FileSystem, private val roots: List<Path>) {
     private var last = snapshot()
 
@@ -107,19 +116,15 @@ class SourceWatcher(private val fs: FileSystem, private val roots: List<Path>) {
         return result
     }
 
-    private fun snapshot(): Map<Path, Pair<Long?, Long?>> {
-        val files = HashMap<Path, Pair<Long?, Long?>>()
+    /** Each file's path and a hash of its contents. */
+    private fun snapshot(): Map<String, Int> {
+        val files = HashMap<String, Int>()
         for (root in roots) {
-            val metadata = fs.metadataOrNull(root) ?: continue
-            if (metadata.isRegularFile) {
-                files[root] = metadata.lastModifiedAtMillis to metadata.size
-                continue
+            if (fs.isRegularFile(root)) {
+                files[root.toString()] = fs.readBytes(root).contentHashCode()
             }
-            for (file in fs.listRecursively(root)) {
-                val m = fs.metadataOrNull(file) ?: continue
-                if (m.isRegularFile) {
-                    files[file] = m.lastModifiedAtMillis to m.size
-                }
+            for (rel in fs.listFilesRecursively(root)) {
+                files["$root/$rel"] = fs.readBytes(Path(root, rel)).contentHashCode()
             }
         }
         return files

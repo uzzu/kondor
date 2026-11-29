@@ -122,8 +122,32 @@ class KotlinEvaluator(
                 "page" -> {
                     page()
                 }
+                in KotlinTemplates.ShortcodeNames -> {
+                    shortcodeValue(e)
+                }
                 else -> {
                     fail(e, "unknown name '${e.name}'")
+                }
+            }
+        }
+
+        private fun shortcodeValue(e: Name): Any? {
+            val shortcode = root as? ShortcodeObject ?: fail(e, "'${e.name}' is only available in shortcode templates")
+            return when (e.name) {
+                "args" -> {
+                    shortcode.args
+                }
+                "inner" -> {
+                    shortcode.innerHTML
+                }
+                "parent" -> {
+                    shortcode.parentShortcode
+                }
+                "ordinal" -> {
+                    shortcode.ordinal.toLong()
+                }
+                else -> {
+                    shortcode.name
                 }
             }
         }
@@ -223,6 +247,9 @@ class KotlinEvaluator(
                 }
                 is Map<*, *> -> {
                     target[key.toString()] ?: target[key]
+                }
+                is ShortcodeArgs -> {
+                    target[key]
                 }
                 is String, is SafeContent -> {
                     Functions.str(target)[(key as Number).toInt()].toString()

@@ -1,5 +1,6 @@
 package co.uzzu.kondor.render
 
+import co.uzzu.kondor.config.Syntax
 import co.uzzu.kondor.markup.MarkdownRenderer
 import co.uzzu.kondor.template.SafeHTML
 import co.uzzu.kondor.template.TemplateException
@@ -13,7 +14,7 @@ import co.uzzu.kondor.template.TemplateObject
 class ContentPipeline(private val rs: RenderSite, private val markdown: MarkdownRenderer) {
     fun render(page: PageObject): PageContent {
         val source = page.page.body
-        val replaced = Shortcodes.extract(source)
+        val replaced = extract(page, source, 0)
         val (body, hasDivider) = replaceDivider(replaced.text)
         val html = markdown.render(body)
         val expanded = expandTokens(html) { token ->
@@ -31,13 +32,25 @@ class ContentPipeline(private val rs: RenderSite, private val markdown: Markdown
 
     private fun renderShortcode(call: ShortcodeCall, page: PageObject, parent: ShortcodeObject?): String {
         val inner = call.inner?.let { innerText ->
-            val nested = Shortcodes.extract(innerText)
+            val nested = extract(page, innerText, call.innerOffset)
             expandTokens(nested.text) { token ->
                 renderShortcode(nested.calls.getValue(token), page, null)
             }
         }
         val obj = ShortcodeObject(call, page, rs, inner, parent)
         return rs.templates.shortcode(call.name, obj)
+    }
+
+    /** Replaces the shortcode calls in [text], which starts at [offset] in the page body, with tokens. */
+    private fun extract(page: PageObject, text: String, offset: Int): ExtractedContent = when (rs.config.syntax) {
+        Syntax.Go -> {
+            Shortcodes.extract(text)
+        }
+        Syntax.Kotlin -> {
+            val p = page.page
+            val file = "content/" + (p.sourcePath ?: "")
+            KotlinContent(file, p.body, p.bodyLine) { rs.warnings += it }.extract(text, offset)
+        }
     }
 
     private fun replaceDivider(text: String): Pair<String, Boolean> {
@@ -93,6 +106,8 @@ data class ShortcodeCall(
     val named: Map<String, Any?>,
     val inner: String?,
     val ordinal: Int,
+    /** Offset of [inner] in the page body, for positions in messages about it. */
+    val innerOffset: Int = 0,
 ) {
     val isNamed: Boolean get() = named.isNotEmpty()
 }
@@ -237,6 +252,16 @@ class ShortcodeObject(
 ) : TemplateObject {
     override val typeName: String get() = "*hugolib.ShortcodeWithPage"
 
+    /** The arguments, as `args` in shortcode templates in the Kotlin-style syntax. */
+    val args: ShortcodeArgs get() = ShortcodeArgs(call.positional, call.named)
+
+    /** The body, already rendered as far as nested calls go, or null without one. */
+    val innerHTML: SafeHTML? get() = inner?.let { SafeHTML(it) }
+
+    val parentShortcode: ShortcodeObject? get() = parent
+    val ordinal: Int get() = call.ordinal
+    val name: String get() = call.name
+
     override fun member(name: String): TemplateFunction? = when (name) {
         "Get" -> {
             TemplateFunction { args -> get(args[0]) }
@@ -276,6 +301,45 @@ class ShortcodeObject(
         }
         else -> {
             call.named[key.toString()]
+        }
+    }
+}
+
+/** The arguments of a shortcode call: `args[0]`, `args["file"]`, `args.size`, `args.isNamed`. */
+class ShortcodeArgs(private val positional: List<Any?>, private val named: Map<String, Any?>) {
+    val isNamed: Boolean get() = named.isNotEmpty()
+
+    /** The argument at a position or with a name; null when there is none, as with `.Get`. */
+    operator fun get(key: Any?): Any? = when (key) {
+        is Number -> {
+            positional.getOrNull(key.toInt())
+        }
+        else -> {
+            named[key.toString()]
+        }
+    }
+
+    internal fun member(name: String, args: List<Any?>): Any? = when (name) {
+        "size" -> {
+            (if (isNamed) { named.size } else { positional.size }).toLong()
+        }
+        "isNamed" -> {
+            isNamed
+        }
+        "isEmpty" -> {
+            positional.isEmpty() && named.isEmpty()
+        }
+        "isNotEmpty" -> {
+            positional.isNotEmpty() || named.isNotEmpty()
+        }
+        "get", "getOrNull" -> {
+            get(args.firstOrNull())
+        }
+        "keys" -> {
+            named.keys.toList()
+        }
+        else -> {
+            KotlinMembers.Unknown
         }
     }
 }

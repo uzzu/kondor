@@ -34,10 +34,19 @@ internal object KotlinMembers {
                 if (name == "format" && args.size == 1) { DatePattern.format(target, args[0].toString()) } else { Unknown }
             }
             else -> {
-                iterable(target)?.let { list(it, name, args, lambda) } ?: Unknown
+                other(target, name, args, lambda)
             }
         }
         return rewrap(target, result)
+    }
+
+    private fun other(target: Any, name: String, args: List<Any?>, lambda: LambdaValue?): Any? = when (target) {
+        is ShortcodeArgs -> {
+            target.member(name, args)
+        }
+        else -> {
+            iterable(target)?.let { list(it, name, args, lambda) } ?: Unknown
+        }
     }
 
     /** Lists of pages stay page lists, so that their own members (`byTitle`, `groupByDate`, ...) keep working. */

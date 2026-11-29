@@ -1,5 +1,6 @@
 package co.uzzu.kondor.render
 
+import co.uzzu.kondor.config.Syntax
 import co.uzzu.kondor.template.SafeHTML
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.TemplateFunction
@@ -10,6 +11,9 @@ import co.uzzu.kondor.template.kotlin.KotlinTemplates
 /** Raised by the `return` function of a partial to hand back its value. */
 class ReturnSignal(val value: Any?) : TemplateSignal("return")
 
+/** The text of a layout file and the syntax it is written in. */
+data class LayoutSource(val text: String, val syntax: Syntax = Syntax.Go)
+
 /** A template ready to run: the set it lives in and its name there. */
 class Executable(private val set: HtmlTemplateSet, val name: String) {
     fun execute(data: Any?): String = set.execute(name, data)
@@ -18,20 +22,20 @@ class Executable(private val set: HtmlTemplateSet, val name: String) {
 /**
  * All layout templates of a site: the theme's, the site's (which win on conflict) and the built-in ones.
  * Templates that only `define` blocks are combined with the matching `baseof` template when looked up.
- * Layouts named `*.kt.html` use the Kotlin-style syntax; they are compiled and stored under the name without `.kt`.
+ * Layouts in the Kotlin-style syntax are compiled to Go templates first.
  */
-class TemplateStore(sources: Map<String, String>, embedded: Boolean = true) {
+class TemplateStore(sources: Map<String, LayoutSource>, embedded: Boolean = true) {
     private data class Source(val text: String, val kotlin: Boolean, val extendsBase: Boolean)
 
     private val kotlinTemplates = KotlinTemplates()
 
     private val sources: Map<String, Source> = LinkedHashMap<String, Source>().apply {
-        for ((name, text) in sources) {
-            if (isKotlinLayout(name)) {
-                val compiled = kotlinTemplates.compile(name, text)
-                put(canonicalName(name), Source(compiled.text, kotlin = true, extendsBase = compiled.extendsBase))
+        for ((name, layout) in sources) {
+            if (layout.syntax == Syntax.Kotlin) {
+                val compiled = kotlinTemplates.compile(name, layout.text)
+                put(name, Source(compiled.text, kotlin = true, extendsBase = compiled.extendsBase))
             } else {
-                getOrPut(name) { Source(text, kotlin = false, extendsBase = false) }
+                put(name, Source(layout.text, kotlin = false, extendsBase = false))
             }
         }
         if (embedded) {
@@ -108,18 +112,6 @@ class TemplateStore(sources: Map<String, String>, embedded: Boolean = true) {
         private const val CommentClose = "*/}}"
         private const val TrimCommentClose = "*/ -}}"
         private val DefineAtStart = Regex("""^\{\{-?\s*define""")
-
-        /** True for layouts in the Kotlin-style syntax, whose file names have `.kt` before the extension. */
-        fun isKotlinLayout(name: String): Boolean = name.substringAfterLast('/').contains(".kt.")
-
-        /** The name a layout is looked up by: `_default/single.kt.html` is `_default/single.html`. */
-        fun canonicalName(name: String): String {
-            if (!isKotlinLayout(name)) {
-                return name
-            }
-            val i = name.lastIndexOf(".kt.")
-            return name.substring(0, i) + name.substring(i + ".kt".length)
-        }
 
         fun isBaseTemplatePath(name: String): Boolean = name.substringAfterLast('/').contains("baseof")
 

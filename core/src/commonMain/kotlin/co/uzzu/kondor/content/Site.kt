@@ -3,8 +3,10 @@ package co.uzzu.kondor.content
 import co.uzzu.kondor.config.SiteConfig
 import co.uzzu.kondor.render.Text
 import co.uzzu.kondor.url.Urls
-import okio.FileSystem
-import okio.Path
+import co.uzzu.kondor.io.listFilesRecursively
+import co.uzzu.kondor.io.readText
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
 
 /** All pages of a site, with list pages (home, sections, taxonomies) already populated. */
 data class Site(val config: SiteConfig, val pages: List<Page>) {
@@ -21,32 +23,25 @@ data class Site(val config: SiteConfig, val pages: List<Page>) {
             val regular = mutableListOf<Page>()
             for (segments in contentFiles(fs, contentDir)) {
                 val rel = segments.joinToString("/")
-                val file = FrontMatter.split(fs.read(contentDir / rel) { readUtf8() })
+                val file = FrontMatter.split(fs.readText(Path(contentDir, rel)))
                 if (segments.last().substringBeforeLast('.') == "_index") {
                     listFrontMatter[segments.dropLast(1).joinToString("/")] = file
                     continue
                 }
                 val section = if (segments.size > 1) { segments.first() } else { "" }
-                val page = Page(PageKind.PAGE, rel, section, file.frontMatter, file.body)
+                val page = Page(PageKind.PAGE, rel, section, file.frontMatter, file.body, bodyLine = file.bodyLine)
                 if (!page.draft || config.buildDrafts) {
-                    regular += page
+                    regular.add(page)
                 }
             }
             return SiteAssembler(config, regular, listFrontMatter).assemble()
         }
 
-        private fun contentFiles(fs: FileSystem, contentDir: Path): List<List<String>> {
-            if (!fs.exists(contentDir)) {
-                return emptyList()
-            }
-            return fs.listRecursively(contentDir)
-                .filter { fs.metadata(it).isRegularFile }
-                .map { it.relativeTo(contentDir).segments }
+        private fun contentFiles(fs: FileSystem, contentDir: Path): List<List<String>> =
+            fs.listFilesRecursively(contentDir)
+                .map { it.split('/') }
                 .filter { segments -> segments.none { it.startsWith(".") } }
                 .filter { it.last().substringAfterLast('.', "").lowercase() in ContentExtensions }
-                .sortedBy { it.joinToString("/") }
-                .toList()
-        }
     }
 }
 
@@ -106,7 +101,7 @@ private class SiteAssembler(
         params["title"] = defaultTitle
         file?.frontMatter?.let { params.putAll(it) }
         val sourcePath = file?.let { "$key/_index.md".removePrefix("/") }
-        return Page(kind, sourcePath, section, params, file?.body.orEmpty(), taxonomy, term)
+        return Page(kind, sourcePath, section, params, file?.body.orEmpty(), taxonomy, term, file?.bodyLine ?: 1)
     }
 
 }

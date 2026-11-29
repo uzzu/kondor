@@ -1,6 +1,6 @@
 # Step 5: Kotlin-style syntax in content
 
-Status: proposal · Last updated: 2026-11-29
+Status: implemented · Last updated: 2026-11-29
 
 Step 4 gave layouts a Kotlin-style syntax. Content files still need the reference generator's own syntax wherever they call a shortcode. Step 5 lets an article be written without it, so that a site can leave the compatibility syntax behind entirely.
 
@@ -61,7 +61,7 @@ Rules:
 - A body in braces after the call is the shortcode's inner text. It is passed to the shortcode as written. The shortcode renders it with `inner.markdownify()` when it should be Markdown. This one form replaces both `{{< >}}` and `{{% %}}`.
 - The shortcode's output is inserted as HTML and is not processed as Markdown again.
 - Calls can be nested inside a body.
-- `${ }` is not interpreted inside code spans, fenced code blocks or indented code blocks. Kotlin code such as `println("${x}")` in a code block stays as it is, without escaping. (The reference generator does process shortcodes inside code blocks, which is why it needs `{{</* */>}}`.)
+- `${ }` is not interpreted inside code spans, fenced code blocks or indented code blocks. Kotlin code such as `println("${x}")` in a code block stays as it is, without escaping. (The reference generator does process shortcodes inside code blocks, which is why it needs `{{</* */>}}`.) A line indented by four spaces or a tab after a blank line counts as an indented code block, also inside a list item, so a call in a list item is indented by fewer than four spaces.
 - Outside code, a literal `${` is written as `${"$"}{`, as in layouts.
 - An unknown shortcode or a bad argument is reported with the line and column in the content file.
 
@@ -112,5 +112,5 @@ On the reference site this is 2 files and 2 calls, so it is done by hand. A conv
 ## Open questions
 
 - [x] File name or setting to choose the syntax: a setting in the site config and `theme.toml`; files keep `.md` and `.html` (decided 2026-11-29).
-- [ ] Whether a page's front matter may override the site's syntax during a move. Proposed: no, to keep one syntax per site.
-- [ ] Whether content should allow expressions other than shortcode calls. Proposed: no.
+- [x] Whether a page's front matter may override the site's syntax during a move: no, one syntax per site (2026-11-29).
+- [x] Whether content should allow expressions other than shortcode calls: no (2026-11-29).

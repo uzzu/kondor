@@ -1,20 +1,30 @@
 package co.uzzu.kondor.compat
 
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
+import co.uzzu.kondor.io.deleteRecursively
+import co.uzzu.kondor.io.writeText
+import co.uzzu.kondor.testing.createTempDir
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlin.test.AfterTest
 import co.uzzu.kondor.testing.assertSoftly
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class TreeDiffTest {
-    private val fs = FakeFileSystem()
-    private val expected = "/expected".toPath()
-    private val actual = "/actual".toPath()
+    private val fs = SystemFileSystem
+    private val tmp = createTempDir()
 
-    private fun write(root: okio.Path, rel: String, text: String) {
-        val path = root / rel
-        path.parent?.let { fs.createDirectories(it) }
-        fs.write(path) { writeUtf8(text) }
+    private val expected = Path(tmp, "expected")
+    private val actual = Path(tmp, "actual")
+
+    @AfterTest
+    fun tearDown() {
+        fs.deleteRecursively(tmp)
+    }
+
+    private fun write(root: Path, rel: String, text: String) {
+        val path = Path(root, rel)
+        fs.writeText(path, text)
     }
 
     @Test

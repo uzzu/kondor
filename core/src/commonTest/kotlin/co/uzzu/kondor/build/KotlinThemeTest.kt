@@ -2,25 +2,34 @@
 
 package co.uzzu.kondor.build
 
-import okio.Path
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
+import co.uzzu.kondor.io.deleteRecursively
+import co.uzzu.kondor.io.readText
+import co.uzzu.kondor.io.writeText
+import co.uzzu.kondor.testing.createTempDir
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /** The same theme written in both template syntaxes builds the same pages. */
 class KotlinThemeTest {
-    private val fs = FakeFileSystem()
+    private val fs = SystemFileSystem
+    private val tmp = createTempDir()
+
+    @AfterTest
+    fun tearDown() {
+        fs.deleteRecursively(tmp)
+    }
 
     private fun write(path: Path, text: String) {
-        path.parent?.let { fs.createDirectories(it) }
-        fs.write(path) { writeUtf8(text.trimIndent()) }
+        fs.writeText(path, text.trimIndent())
     }
 
     private fun site(root: Path, theme: String, layouts: Map<String, String>) {
         write(
-            root / "config.toml",
+            Path(root, "config.toml"),
             """
             baseURL = "https://example.com/"
             languageCode = "en-us"
@@ -29,7 +38,7 @@ class KotlinThemeTest {
             """,
         )
         write(
-            root / "content/post/a.md",
+            Path(root, "content/post/a.md"),
             """
             ---
             title: First
@@ -40,7 +49,7 @@ class KotlinThemeTest {
             """,
         )
         write(
-            root / "content/post/b.md",
+            Path(root, "content/post/b.md"),
             """
             ---
             title: Second
@@ -50,7 +59,7 @@ class KotlinThemeTest {
             """,
         )
         write(
-            root / "content/about.md",
+            Path(root, "content/about.md"),
             """
             +++
             title = "About"
@@ -58,14 +67,17 @@ class KotlinThemeTest {
             Me.
             """,
         )
-        layouts.forEach { (name, text) -> write(root / "themes" / theme / "layouts" / name, text) }
+        layouts.forEach { (name, text) -> write(Path(root, "themes", theme, "layouts", name), text) }
+        if (theme == "kotlin") {
+            write(Path(root, "themes", theme, "theme.toml"), "name = \"Kotlin\"\nsyntax = \"kotlin\"\n")
+        }
     }
 
     private fun build(root: Path): Map<String, String> {
-        val out = root / "public"
+        val out = Path(root, "public")
         val files = SiteBuilder(fs).build(root, out).files
         return files.filter { it.endsWith(".html") || it.endsWith(".xml") }.associateWith { rel ->
-            fs.read(out / rel) { readUtf8() }
+            fs.readText(Path(out, rel))
         }
     }
 
@@ -75,11 +87,11 @@ class KotlinThemeTest {
 
     @Test
     fun bothSyntaxesBuildTheSamePages() {
-        site("/compat".toPath(), "compat", Compat)
-        site("/kotlin".toPath(), "kotlin", Kotlin)
+        site(Path(tmp, "compat"), "compat", Compat)
+        site(Path(tmp, "kotlin"), "kotlin", Kotlin)
 
-        val compat = build("/compat".toPath())
-        val kotlin = build("/kotlin".toPath())
+        val compat = build(Path(tmp, "compat"))
+        val kotlin = build(Path(tmp, "kotlin"))
 
         assertEquals(compat.keys, kotlin.keys)
         for ((rel, html) in compat) {
@@ -141,7 +153,7 @@ class KotlinThemeTest {
         )
 
         val Kotlin = mapOf(
-            "_default/baseof.kt.html" to """
+            "_default/baseof.html" to """
                 <!DOCTYPE html>
                 <html lang="${'$'}{site.languageCode}">
                 <head><title>${'$'}{ block("title") {${'$'}{site.title}} }</title></head>
@@ -151,10 +163,10 @@ class KotlinThemeTest {
                 </body>
                 </html>
             """,
-            "partials/header.kt.html" to """
+            "partials/header.html" to """
                 <header><a href="${'$'}{relURL("/")}">${'$'}{site.title}</a>${'$'}{ if (page.isHome) { (home)} }</header>
             """,
-            "_default/single.kt.html" to """
+            "_default/single.html" to """
                 ${'$'}{ extends("baseof") }
                 ${'$'}{ block("title") {${'$'}{page.title} | ${'$'}{site.title}} }
                 ${'$'}{ block("main") {
@@ -168,7 +180,7 @@ class KotlinThemeTest {
                 </article>
                 } }
             """,
-            "_default/list.kt.html" to """
+            "_default/list.html" to """
                 ${'$'}{ extends("baseof") }
                 ${'$'}{ block("main") {
                 <h1>${'$'}{page.title}</h1>
@@ -180,7 +192,7 @@ class KotlinThemeTest {
                 ${'$'}{ if (page.pages.size > 1) {<p>${'$'}{page.pages.size} pages</p>} else {<p>few</p>} }
                 } }
             """,
-            "index.kt.html" to """
+            "index.html" to """
                 ${'$'}{ extends("baseof") }
                 ${'$'}{ block("main") {
                 <ul>
@@ -190,7 +202,7 @@ class KotlinThemeTest {
                 </ul>
                 } }
             """,
-            "404.kt.html" to """
+            "404.html" to """
                 ${'$'}{ extends("baseof") }
                 ${'$'}{ block("main") {<p>not found</p>} }
             """,

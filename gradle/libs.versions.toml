@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.4.21"
-okio = "3.18.2"
+kotlinx-io = "0.9.3"
 clikt = "5.2.1"
 kaml = "0.104.0"
 markdown = "0.7.18"
@@ -10,8 +10,7 @@ detekt = "1.23.8"
 detektKotlin = "2.0.21"
 
 [libraries]
-okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
-okio-fakefilesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
+kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 kaml = { module = "com.charleskorn.kaml:kaml", version.ref = "kaml" }
 markdown = { module = "org.jetbrains:markdown", version.ref = "markdown" }
 clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }

@@ -1,5 +1,32 @@
 package co.uzzu.kondor.config
 
+/** The template syntax of a site's or theme's files. */
+enum class Syntax {
+    /** The compatibility syntax: Go templates in layouts and `{{< >}}` shortcodes in content. */
+    Go,
+
+    /** The Kotlin-style syntax: `${ }` in layouts and content. */
+    Kotlin,
+    ;
+
+    companion object {
+        const val Key = "syntax"
+
+        /** Reads the `syntax` value of a config file; [file] names it in the error. */
+        fun of(value: Any?, file: String): Syntax = when (value?.toString()) {
+            null, "go" -> {
+                Go
+            }
+            "kotlin" -> {
+                Kotlin
+            }
+            else -> {
+                throw IllegalArgumentException("""$file: syntax must be "go" or "kotlin", not "$value"""")
+            }
+        }
+    }
+}
+
 /** Site configuration read from `config.toml` / `hugo.toml`. Unknown keys are kept in [raw]. */
 data class SiteConfig(
     val baseURL: String = "",
@@ -14,15 +41,17 @@ data class SiteConfig(
     val params: Map<String, Any?> = emptyMap(),
     val buildDrafts: Boolean = false,
     val markdownUnsafe: Boolean = false,
+    /** The syntax of the site's content and layouts. */
+    val syntax: Syntax = Syntax.Go,
     val raw: Map<String, Any?> = emptyMap(),
 ) {
     companion object {
         val DefaultTaxonomies = linkedMapOf("tag" to "tags", "category" to "categories")
         val FileNames = listOf("hugo.toml", "config.toml")
 
-        fun fromToml(text: String): SiteConfig = fromMap(Toml.parse(text))
+        fun fromToml(text: String, file: String = "config.toml"): SiteConfig = fromMap(Toml.parse(text), file)
 
-        fun fromMap(map: Map<String, Any?>): SiteConfig {
+        fun fromMap(map: Map<String, Any?>, file: String = "config.toml"): SiteConfig {
             // Hugo treats top-level keys case-insensitively.
             val m = map.mapKeys { it.key.lowercase() }
             fun string(key: String) = m[key.lowercase()]?.toString()
@@ -50,6 +79,7 @@ data class SiteConfig(
                 params = table("params"),
                 buildDrafts = bool("buildDrafts"),
                 markdownUnsafe = unsafe,
+                syntax = Syntax.of(m[Syntax.Key], file),
                 raw = map,
             )
         }

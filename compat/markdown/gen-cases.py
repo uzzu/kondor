@@ -81,7 +81,7 @@ os.makedirs(dest, exist_ok=True)
 for f in os.listdir(dest):
     if f.startswith('HugoCases'):
         os.remove(os.path.join(dest, f))
-per = 5
+per = 60
 names = []
 for n in range(0, len(rows), per):
     obj = f'HugoCases{n // per + 1:03d}'

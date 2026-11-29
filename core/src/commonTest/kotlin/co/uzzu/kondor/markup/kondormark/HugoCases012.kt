@@ -6,29 +6,311 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases012 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
-            "spec 56 (Thematic breaks)",
-            " *-*\n",
-            "<p><em>-</em></p>\n",
+            "extra 10",
+            "1. First step.\n\n   ~~~\n   aaa\n   ---\n   bbb\n   ~~~\n\n2. few other steps.\n",
+            "<ol>\n<li>\n<p>First step.</p>\n<pre tabindex=\"0\"><code>aaa\n---\nbbb\n</code></pre></li>\n<li>\n<p>few other steps.</p>\n</li>\n</ol>\n",
         ),
         HugoCase(
-            "spec 57 (Thematic breaks)",
-            "- foo\n***\n- bar\n",
-            "<ul>\n<li>foo</li>\n</ul>\n<hr>\n<ul>\n<li>bar</li>\n</ul>\n",
+            "extra 11: delimiters between ascii punctuations should be parsed",
+            "`{%`_name_`%}`\n",
+            "<p><code>{%</code><em>name</em><code>%}</code></p>\n",
         ),
         HugoCase(
-            "spec 58 (Thematic breaks)",
-            "Foo\n***\nbar\n",
-            "<p>Foo</p>\n<hr>\n<p>bar</p>\n",
+            "extra 12: the alt attribute of img should be escaped",
+            "![\"](quot.jpg)\n!['](apos.jpg)\n![<](lt.jpg)\n![>](gt.jpg)\n![&](amp.jpg) \n",
+            "<p><img src=\"quot.jpg\" alt=\"&quot;\">\n<img src=\"apos.jpg\" alt=\"&rsquo;\">\n<img src=\"lt.jpg\" alt=\"&lt;\">\n<img src=\"gt.jpg\" alt=\"&gt;\">\n<img src=\"amp.jpg\" alt=\"&amp;\"></p>\n",
         ),
         HugoCase(
-            "spec 59 (Thematic breaks)",
-            "Foo\n---\nbar\n",
-            "<h2 id=\"foo\">Foo</h2>\n<p>bar</p>\n",
+            "extra 13: fenced code block starting with tab inside list",
+            "* foo\n  ```Makefile\n  foo\n  \tfoo\n  ```\n",
+            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\t<span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
         ),
         HugoCase(
-            "spec 60 (Thematic breaks)",
-            "* Foo\n* * *\n* Bar\n",
-            "<ul>\n<li>Foo</li>\n</ul>\n<hr>\n<ul>\n<li>Bar</li>\n</ul>\n",
+            "extra 14: fenced code block inside list, mismatched tab start",
+            "* foo\n  ```Makefile\n  foo\n \tfoo\n  ```\n",
+            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>  <span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 15: fenced code block inside nested list",
+            "* foo\n  -  bar\n     ```Makefile\n     foo\n     \tfoo\n     ```\n",
+            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\t<span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 16: indented code block starting with a tab.",
+            "* foo\n   \n      foo\n      \tfoo\n\n",
+            "<ul>\n<li>\n<p>foo</p>\n<pre><code>foo\n\tfoo\n</code></pre>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 17: fenced code block in list, empty line, spaces on start",
+            "* foo\n  ```Makefile\n  foo\n  \n  foo\n  ```\n",
+            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 18: fenced code block in list, empty line, no spaces on start",
+            "* foo\n  ```Makefile\n  foo\n\n  foo\n  ```\n",
+            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 19: fenced code block inside nested list, empty line, spaces on start",
+            "* foo\n  -  bar\n     ```Makefile\n     foo\n\n     foo\n     ```\n",
+            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 20: fenced code block inside nested list, empty line, no space on start",
+            "* foo\n  -  bar\n     ```Makefile\n     foo\n\n     foo\n     ```\n",
+            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 21: Fenced code block within list can start with tab",
+            "- List\n\n    ```\n    A\n    \tB\n    C\n    ```\n",
+            "<ul>\n<li>\n<p>List</p>\n<pre tabindex=\"0\"><code>A\n\tB\nC\n</code></pre></li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 22: Indented code block within list can start with tab",
+            "- List\n\n      A\n      \tB\n      C\n\na\n",
+            "<ul>\n<li>\n<p>List</p>\n<pre><code>A\n\tB\nC\n</code></pre>\n</li>\n</ul>\n<p>a</p>\n",
+        ),
+        HugoCase(
+            "extra 23: Emphasis corner case(yuin/goldmark#245)",
+            "a* b c d *e*\n",
+            "<p>a* b c d <em>e</em></p>\n",
+        ),
+        HugoCase(
+            "extra 24: HTML block tags can contain trailing spaces",
+            "<aaa >\n",
+            "<aaa >\n",
+            "<!-- raw HTML omitted -->\n",
+        ),
+        HugoCase(
+            "extra 25: Indented code blocks can start with tab",
+            "\t\tx\n",
+            "<pre><code>\tx\n</code></pre>\n",
+        ),
+        HugoCase(
+            "extra 26: NUL bytes must be replaced with U+FFFD",
+            "hello\\x00world\n\n<?\\x00\n",
+            "<p>hello\\x00world</p>\n<?\\x00\n",
+            "<p>hello\\x00world</p>\n<!-- raw HTML omitted -->\n",
+        ),
+        HugoCase(
+            "extra 27: Newlines in code spans must be preserved as a space",
+            "`\\n`\n\n`x\\n`\n\n`\\nx`\n",
+            "<p><code>\\n</code></p>\n<p><code>x\\n</code></p>\n<p><code>\\nx</code></p>\n",
+        ),
+        HugoCase(
+            "extra 28: Single # is a heading level 1",
+            "#\n",
+            "<h1 id=\"heading\"></h1>\n",
+        ),
+        HugoCase(
+            "extra 29: An empty list item cannot interrupt a paragraph",
+            "x\n*\n",
+            "<p>x\n*</p>\n",
+        ),
+        HugoCase(
+            "extra 30: A link reference definition followed by a single quote without closer",
+            "[x]\n\n[x]: <>\n'\n",
+            "<p><a href=\"\">x</a></p>\n<p>'</p>\n",
+        ),
+        HugoCase(
+            "extra 31: A link reference definition followed by a double quote without closer",
+            "[x]\n\n[x]: <>\n\"\n",
+            "<p><a href=\"\">x</a></p>\n<p>&quot;</p>\n",
+        ),
+        HugoCase(
+            "extra 32: Hex character entities must be limited to 6 characters",
+            "&#x0000041;\n",
+            "<p>&amp;#x0000041;</p>\n",
+        ),
+        HugoCase(
+            "extra 33: \\x01 should be escaped all the time",
+            "[x](\\x01)\n",
+            "<p><a href=\"%5Cx01\">x</a></p>\n",
+        ),
+        HugoCase(
+            "extra 34: A form feed should not be treated as a space",
+            "x \\f\n",
+            "<p>x \\f</p>\n",
+        ),
+        HugoCase(
+            "extra 35: A link reference definition can contain a new line",
+            "This is a [test][foo\nbar] 1...2..3...\n\n[foo bar]: /\n",
+            "<p>This is a <a href=\"/\">test</a> 1&hellip;2..3&hellip;</p>\n",
+        ),
+        HugoCase(
+            "extra 36: Emphasis and links",
+            "_a[b_c_](d)\n",
+            "<p>_a<a href=\"d\">b_c_</a></p>\n",
+        ),
+        HugoCase(
+            "extra 37: Tabs and spaces",
+            "\\t\\t x\\n\n",
+            "<p>\\t\\t x\\n</p>\n",
+        ),
+        HugoCase(
+            "extra 38: Decimal HTML entity literals should allow 7 digits",
+            "&#7654321;\n",
+            "<p>�</p>\n",
+        ),
+        HugoCase(
+            "extra 39: Decimal HTML entities should not be interpreted as octal when starting with a 0",
+            "&#0100;\n",
+            "<p>d</p>\n",
+        ),
+        HugoCase(
+            "extra 40: Invalid HTML tag names",
+            "<1>\n\n<a:>\n\n<a\\f>\n\n< p>\n",
+            "<p>&lt;1&gt;</p>\n<p>&lt;a:&gt;</p>\n<p>&lt;a\\f&gt;</p>\n<p>&lt; p&gt;</p>\n",
+        ),
+        HugoCase(
+            "extra 41: Link references can not contain spaces after link label",
+            "[x]\n:>\n\n[o] :x\n",
+            "<p>[x]\n:&gt;</p>\n<p>[o] :x</p>\n",
+        ),
+        HugoCase(
+            "extra 42: Unclosed link reference titles can interrupt link references",
+            "[r]:\n<>\n'\n\n[o]:\nx\n'\n",
+            "<p>'</p>\n<p>'</p>\n",
+        ),
+        HugoCase(
+            "extra 43: A link containing an image containing a link should disable the outer link",
+            "[ ![ [b](c) ](x) ](y)\n",
+            "<p>[ <img src=\"x\" alt=\" b \"> ](y)</p>\n",
+        ),
+        HugoCase(
+            "extra 44: An empty list item(with trailing spaces) cannot interrupt a paragraph",
+            "a\n*  \n",
+            "<p>a\n*</p>\n",
+        ),
+        HugoCase(
+            "extra 45: Multiple empty list items",
+            "-\n\n-\n",
+            "<ul>\n<li></li>\n<li></li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 46: Vertical tab should not be treated as spaces",
+            "\\v\n",
+            "<p>\\v</p>\n",
+        ),
+        HugoCase(
+            "extra 47: Escape back slashes should not be treated as hard line breaks",
+            "\\\\\\\\\na\n",
+            "<p>\\\\\na</p>\n",
+        ),
+        HugoCase(
+            "extra 48: Multiple paragraphs in tight list",
+            "- a\n  >\n  b\n",
+            "<ul>\n<li>a\n<blockquote>\n</blockquote>\nb</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 49: A list item that is indented up to 3 spaces after an empty list item",
+            "1.\n\n   1. b\n\n-\n\n  - b\n",
+            "<ol>\n<li></li>\n<li>\n<p>b</p>\n</li>\n</ol>\n<ul>\n<li></li>\n<li>\n<p>b</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 50: Spaces before a visible hard linebreak should be preserved",
+            "a \\\nb\n",
+            "<p>a <br>\nb</p>\n",
+        ),
+        HugoCase(
+            "extra 51: Empty line in a fenced code block under list items",
+            "* This is a list item\n    ```\n    This is a test\n\n    This line will be dropped.\n    This line will be displayed.\n    ```\n",
+            "<ul>\n<li>This is a list item\n<pre tabindex=\"0\"><code>This is a test\n\nThis line will be dropped.\nThis line will be displayed.\n</code></pre></li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 52: windows-style newline and HTMLs",
+            "<a \\r\\nhref='link'>link</a>\n\n<video autoplay muted loop>\\r\\n<source src=\\\"https://example.com/example.mp4\\\" type=\\\"video/mp4\\\">\\r\\nYour browser does not support the video tag.\\r\\n</video>\n",
+            "<p>&lt;a \\r\\nhref=&lsquo;link&rsquo;&gt;link</a></p>\n<p><video autoplay muted loop>\\r\\n&lt;source src=&quot;https://example.com/example.mp4&quot; type=&quot;video/mp4&quot;&gt;\\r\\nYour browser does not support the video tag.\\r\\n</video></p>\n",
+            "<p>&lt;a \\r\\nhref=&lsquo;link&rsquo;&gt;link<!-- raw HTML omitted --></p>\n<p><!-- raw HTML omitted -->\\r\\n&lt;source src=&quot;https://example.com/example.mp4&quot; type=&quot;video/mp4&quot;&gt;\\r\\nYour browser does not support the video tag.\\r\\n<!-- raw HTML omitted --></p>\n",
+        ),
+        HugoCase(
+            "extra 53: HTML comment without trailing new lines",
+            "<!--\n-->\n",
+            "<!--\n-->\n",
+            "<!-- raw HTML omitted -->\n<!-- raw HTML omitted -->\n",
+        ),
+        HugoCase(
+            "extra 54: Escaped characters followed by a null character",
+            "\\\\\\x00\\\"\n",
+            "<p>\\\\x00&quot;</p>\n",
+        ),
+        HugoCase(
+            "extra 55: inline HTML comment",
+            "a <!-- b --> c\n\na <!-- b -->\n",
+            "<p>a <!-- b --> c</p>\n<p>a <!-- b --></p>\n",
+            "<p>a <!-- raw HTML omitted --> c</p>\n<p>a <!-- raw HTML omitted --></p>\n",
+        ),
+        HugoCase(
+            "extra 56: An empty list followed by blockquote",
+            "1.\n> This is a quote.\n",
+            "<ol>\n<li></li>\n</ol>\n<blockquote>\n<p>This is a quote.</p>\n</blockquote>\n",
+        ),
+        HugoCase(
+            "extra 57: Tabbed fenced code block within a list",
+            "1.\n\t```\n\t```\n",
+            "<ol>\n<li>\n<pre tabindex=\"0\"><code></code></pre></li>\n</ol>\n",
+        ),
+        HugoCase(
+            "extra 58: HTML end tag without trailing new lines",
+            "<pre>\n</pre>\n",
+            "<pre>\n</pre>\n",
+            "<!-- raw HTML omitted -->\n<!-- raw HTML omitted -->\n",
+        ),
+        HugoCase(
+            "extra 59: Raw HTML tag with one new line",
+            "<img src=./.assets/logo.svg\n/>\n",
+            "<p><img src=./.assets/logo.svg\n/></p>\n",
+            "<p><!-- raw HTML omitted --></p>\n",
+        ),
+        HugoCase(
+            "extra 60: Raw HTML tag with multiple new lines",
+            "<img src=./.assets/logo.svg\n\n/>\n",
+            "<p>&lt;img src=./.assets/logo.svg</p>\n<p>/&gt;</p>\n",
+        ),
+        HugoCase(
+            "extra 61: Image alt with a new line",
+            "![alt\ntext](logo.png)\n",
+            "<p><img src=\"logo.png\" alt=\"alt\ntext\"></p>\n",
+        ),
+        HugoCase(
+            "extra 62: Image alt with an escaped character",
+            "![\\`alt](https://example.com/img.png)\n",
+            "<p><img src=\"https://example.com/img.png\" alt=\"`alt\"></p>\n",
+        ),
+        HugoCase(
+            "extra 63: Emphasis in link label",
+            "[*[a]*](b)\n",
+            "<p><a href=\"b\"><em>[a]</em></a></p>\n",
+        ),
+        HugoCase(
+            "extra 64: Nested list under an empty list item",
+            "- \n  - foo\n",
+            "<ul>\n<li>\n<ul>\n<li>foo</li>\n</ul>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "extra 65: Nested fenced code block with tab",
+            ">  ```\n>\t0\n>  ```\n",
+            "<blockquote>\n<pre tabindex=\"0\"><code> 0\n</code></pre></blockquote>\n",
+        ),
+        HugoCase(
+            "extra 66: EOF should be rendered as a newline with an unclosed block(w/ TAB)",
+            ">  ```\n>\t0\n",
+            "<blockquote>\n<pre tabindex=\"0\"><code> 0\n</code></pre></blockquote>\n",
+        ),
+        HugoCase(
+            "extra 67: EOF should be rendered as a newline with an unclosed block",
+            ">  ```\n>   0\n",
+            "<blockquote>\n<pre tabindex=\"0\"><code> 0\n</code></pre></blockquote>\n",
+        ),
+        HugoCase(
+            "table 1",
+            "| foo | bar |\n| --- | --- |\n| baz | bim |\n",
+            "<table>\n  <thead>\n      <tr>\n          <th>foo</th>\n          <th>bar</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>baz</td>\n          <td>bim</td>\n      </tr>\n  </tbody>\n</table>\n",
+        ),
+        HugoCase(
+            "table 2",
+            "| abc | defghi |\n:-: | -----------:\nbar | baz\n",
+            "<table>\n  <thead>\n      <tr>\n          <th style=\"text-align: center\">abc</th>\n          <th style=\"text-align: right\">defghi</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td style=\"text-align: center\">bar</td>\n          <td style=\"text-align: right\">baz</td>\n      </tr>\n  </tbody>\n</table>\n",
         ),
     )
 }

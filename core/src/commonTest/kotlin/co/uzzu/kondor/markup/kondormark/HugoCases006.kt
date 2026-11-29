@@ -6,29 +6,307 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases006 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
-            "spec 26 (Entity and numeric character references)",
-            "&#35; &#1234; &#992; &#0;\n",
-            "<p># Ӓ Ϡ �</p>\n",
+            "spec 302 (Lists)",
+            "1. foo\n2. bar\n3) baz\n",
+            "<ol>\n<li>foo</li>\n<li>bar</li>\n</ol>\n<ol start=\"3\">\n<li>baz</li>\n</ol>\n",
         ),
         HugoCase(
-            "spec 27 (Entity and numeric character references)",
-            "&#X22; &#XD06; &#xcab;\n",
-            "<p>&quot; ആ ಫ</p>\n",
+            "spec 303 (Lists)",
+            "Foo\n- bar\n- baz\n",
+            "<p>Foo</p>\n<ul>\n<li>bar</li>\n<li>baz</li>\n</ul>\n",
         ),
         HugoCase(
-            "spec 28 (Entity and numeric character references)",
-            "&nbsp &x; &#; &#x;\n&#87654321;\n&#abcdef0;\n&ThisIsNotDefined; &hi?;\n",
-            "<p>&amp;nbsp &amp;x; &amp;#; &amp;#x;\n&amp;#87654321;\n&amp;#abcdef0;\n&amp;ThisIsNotDefined; &amp;hi?;</p>\n",
+            "spec 304 (Lists)",
+            "The number of windows in my house is\n14.  The number of doors is 6.\n",
+            "<p>The number of windows in my house is\n14.  The number of doors is 6.</p>\n",
         ),
         HugoCase(
-            "spec 29 (Entity and numeric character references)",
-            "&copy\n",
-            "<p>&amp;copy</p>\n",
+            "spec 305 (Lists)",
+            "The number of windows in my house is\n1.  The number of doors is 6.\n",
+            "<p>The number of windows in my house is</p>\n<ol>\n<li>The number of doors is 6.</li>\n</ol>\n",
         ),
         HugoCase(
-            "spec 30 (Entity and numeric character references)",
-            "&MadeUpEntity;\n",
-            "<p>&amp;MadeUpEntity;</p>\n",
+            "spec 306 (Lists)",
+            "- foo\n\n- bar\n\n\n- baz\n",
+            "<ul>\n<li>\n<p>foo</p>\n</li>\n<li>\n<p>bar</p>\n</li>\n<li>\n<p>baz</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 307 (Lists)",
+            "- foo\n  - bar\n    - baz\n\n\n      bim\n",
+            "<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li>\n<p>baz</p>\n<p>bim</p>\n</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 308 (Lists)",
+            "- foo\n- bar\n\n<!-- -->\n\n- baz\n- bim\n",
+            "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<!-- -->\n<ul>\n<li>baz</li>\n<li>bim</li>\n</ul>\n",
+            "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<!-- raw HTML omitted -->\n<ul>\n<li>baz</li>\n<li>bim</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 309 (Lists)",
+            "-   foo\n\n    notcode\n\n-   foo\n\n<!-- -->\n\n    code\n",
+            "<ul>\n<li>\n<p>foo</p>\n<p>notcode</p>\n</li>\n<li>\n<p>foo</p>\n</li>\n</ul>\n<!-- -->\n<pre><code>code\n</code></pre>\n",
+            "<ul>\n<li>\n<p>foo</p>\n<p>notcode</p>\n</li>\n<li>\n<p>foo</p>\n</li>\n</ul>\n<!-- raw HTML omitted -->\n<pre><code>code\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 310 (Lists)",
+            "- a\n - b\n  - c\n   - d\n  - e\n - f\n- g\n",
+            "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d</li>\n<li>e</li>\n<li>f</li>\n<li>g</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 311 (Lists)",
+            "1. a\n\n  2. b\n\n   3. c\n",
+            "<ol>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>c</p>\n</li>\n</ol>\n",
+        ),
+        HugoCase(
+            "spec 312 (Lists)",
+            "- a\n - b\n  - c\n   - d\n    - e\n",
+            "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d\n- e</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 313 (Lists)",
+            "1. a\n\n  2. b\n\n    3. c\n",
+            "<ol>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n</ol>\n<pre><code>3. c\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 314 (Lists)",
+            "- a\n- b\n\n- c\n",
+            "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>c</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 315 (Lists)",
+            "* a\n*\n\n* c\n",
+            "<ul>\n<li>\n<p>a</p>\n</li>\n<li></li>\n<li>\n<p>c</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 316 (Lists)",
+            "- a\n- b\n\n  c\n- d\n",
+            "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n<li>\n<p>d</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 317 (Lists)",
+            "- a\n- b\n\n  [ref]: /url\n- d\n",
+            "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>d</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 318 (Lists)",
+            "- a\n- ```\n  b\n\n\n  ```\n- c\n",
+            "<ul>\n<li>a</li>\n<li>\n<pre tabindex=\"0\"><code>b\n</code></pre></li>\n<li>c</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 319 (Lists)",
+            "- a\n  - b\n\n    c\n- d\n",
+            "<ul>\n<li>a\n<ul>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n</ul>\n</li>\n<li>d</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 320 (Lists)",
+            "* a\n  > b\n  >\n* c\n",
+            "<ul>\n<li>a\n<blockquote>\n<p>b</p>\n</blockquote>\n</li>\n<li>c</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 321 (Lists)",
+            "- a\n  > b\n  ```\n  c\n  ```\n- d\n",
+            "<ul>\n<li>a\n<blockquote>\n<p>b</p>\n</blockquote>\n<pre tabindex=\"0\"><code>c\n</code></pre></li>\n<li>d</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 322 (Lists)",
+            "- a\n",
+            "<ul>\n<li>a</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 323 (Lists)",
+            "- a\n  - b\n",
+            "<ul>\n<li>a\n<ul>\n<li>b</li>\n</ul>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 324 (Lists)",
+            "1. ```\n   foo\n   ```\n\n   bar\n",
+            "<ol>\n<li>\n<pre tabindex=\"0\"><code>foo\n</code></pre><p>bar</p>\n</li>\n</ol>\n",
+        ),
+        HugoCase(
+            "spec 325 (Lists)",
+            "* foo\n  * bar\n\n  baz\n",
+            "<ul>\n<li>\n<p>foo</p>\n<ul>\n<li>bar</li>\n</ul>\n<p>baz</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 326 (Lists)",
+            "- a\n  - b\n  - c\n\n- d\n  - e\n  - f\n",
+            "<ul>\n<li>\n<p>a</p>\n<ul>\n<li>b</li>\n<li>c</li>\n</ul>\n</li>\n<li>\n<p>d</p>\n<ul>\n<li>e</li>\n<li>f</li>\n</ul>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 327 (Inlines)",
+            "`hi`lo`\n",
+            "<p><code>hi</code>lo`</p>\n",
+        ),
+        HugoCase(
+            "spec 328 (Code spans)",
+            "`foo`\n",
+            "<p><code>foo</code></p>\n",
+        ),
+        HugoCase(
+            "spec 329 (Code spans)",
+            "`` foo ` bar ``\n",
+            "<p><code>foo ` bar</code></p>\n",
+        ),
+        HugoCase(
+            "spec 330 (Code spans)",
+            "` `` `\n",
+            "<p><code>``</code></p>\n",
+        ),
+        HugoCase(
+            "spec 331 (Code spans)",
+            "`  ``  `\n",
+            "<p><code> `` </code></p>\n",
+        ),
+        HugoCase(
+            "spec 332 (Code spans)",
+            "` a`\n",
+            "<p><code> a</code></p>\n",
+        ),
+        HugoCase(
+            "spec 333 (Code spans)",
+            "` b `\n",
+            "<p><code> b </code></p>\n",
+        ),
+        HugoCase(
+            "spec 334 (Code spans)",
+            "` `\n`  `\n",
+            "<p><code> </code>\n<code>  </code></p>\n",
+        ),
+        HugoCase(
+            "spec 335 (Code spans)",
+            "``\nfoo\nbar  \nbaz\n``\n",
+            "<p><code>foo bar   baz</code></p>\n",
+        ),
+        HugoCase(
+            "spec 336 (Code spans)",
+            "``\nfoo \n``\n",
+            "<p><code>foo </code></p>\n",
+        ),
+        HugoCase(
+            "spec 337 (Code spans)",
+            "`foo   bar \nbaz`\n",
+            "<p><code>foo   bar  baz</code></p>\n",
+        ),
+        HugoCase(
+            "spec 338 (Code spans)",
+            "`foo\\`bar`\n",
+            "<p><code>foo\\</code>bar`</p>\n",
+        ),
+        HugoCase(
+            "spec 339 (Code spans)",
+            "``foo`bar``\n",
+            "<p><code>foo`bar</code></p>\n",
+        ),
+        HugoCase(
+            "spec 340 (Code spans)",
+            "` foo `` bar `\n",
+            "<p><code>foo `` bar</code></p>\n",
+        ),
+        HugoCase(
+            "spec 341 (Code spans)",
+            "*foo`*`\n",
+            "<p>*foo<code>*</code></p>\n",
+        ),
+        HugoCase(
+            "spec 342 (Code spans)",
+            "[not a `link](/foo`)\n",
+            "<p>[not a <code>link](/foo</code>)</p>\n",
+        ),
+        HugoCase(
+            "spec 343 (Code spans)",
+            "`<a href=\"`\">`\n",
+            "<p><code>&lt;a href=&quot;</code>&quot;&gt;`</p>\n",
+        ),
+        HugoCase(
+            "spec 344 (Code spans)",
+            "<a href=\"`\">`\n",
+            "<p><a href=\"`\">`</p>\n",
+            "<p><!-- raw HTML omitted -->`</p>\n",
+        ),
+        HugoCase(
+            "spec 345 (Code spans)",
+            "`<https://foo.bar.`baz>`\n",
+            "<p><code>&lt;https://foo.bar.</code>baz&gt;`</p>\n",
+        ),
+        HugoCase(
+            "spec 346 (Code spans)",
+            "<https://foo.bar.`baz>`\n",
+            "<p><a href=\"https://foo.bar.%60baz\">https://foo.bar.`baz</a>`</p>\n",
+        ),
+        HugoCase(
+            "spec 347 (Code spans)",
+            "```foo``\n",
+            "<p>```foo``</p>\n",
+        ),
+        HugoCase(
+            "spec 348 (Code spans)",
+            "`foo\n",
+            "<p>`foo</p>\n",
+        ),
+        HugoCase(
+            "spec 349 (Code spans)",
+            "`foo``bar``\n",
+            "<p>`foo<code>bar</code></p>\n",
+        ),
+        HugoCase(
+            "spec 350 (Emphasis and strong emphasis)",
+            "*foo bar*\n",
+            "<p><em>foo bar</em></p>\n",
+        ),
+        HugoCase(
+            "spec 351 (Emphasis and strong emphasis)",
+            "a * foo bar*\n",
+            "<p>a * foo bar*</p>\n",
+        ),
+        HugoCase(
+            "spec 352 (Emphasis and strong emphasis)",
+            "a*\"foo\"*\n",
+            "<p>a*&ldquo;foo&rdquo;*</p>\n",
+        ),
+        HugoCase(
+            "spec 353 (Emphasis and strong emphasis)",
+            "* a *\n",
+            "<p>* a *</p>\n",
+        ),
+        HugoCase(
+            "spec 354 (Emphasis and strong emphasis)",
+            "*\$*alpha.\n\n*£*bravo.\n\n*€*charlie.\n",
+            "<p>*\$*alpha.</p>\n<p>*£*bravo.</p>\n<p>*€*charlie.</p>\n",
+        ),
+        HugoCase(
+            "spec 355 (Emphasis and strong emphasis)",
+            "foo*bar*\n",
+            "<p>foo<em>bar</em></p>\n",
+        ),
+        HugoCase(
+            "spec 356 (Emphasis and strong emphasis)",
+            "5*6*78\n",
+            "<p>5<em>6</em>78</p>\n",
+        ),
+        HugoCase(
+            "spec 357 (Emphasis and strong emphasis)",
+            "_foo bar_\n",
+            "<p><em>foo bar</em></p>\n",
+        ),
+        HugoCase(
+            "spec 358 (Emphasis and strong emphasis)",
+            "_ foo bar_\n",
+            "<p>_ foo bar_</p>\n",
+        ),
+        HugoCase(
+            "spec 359 (Emphasis and strong emphasis)",
+            "a_\"foo\"_\n",
+            "<p>a_&ldquo;foo&rdquo;_</p>\n",
+        ),
+        HugoCase(
+            "spec 360 (Emphasis and strong emphasis)",
+            "foo_bar_\n",
+            "<p>foo_bar_</p>\n",
+        ),
+        HugoCase(
+            "spec 361 (Emphasis and strong emphasis)",
+            "5_6_78\n",
+            "<p>5_6_78</p>\n",
         ),
     )
 }

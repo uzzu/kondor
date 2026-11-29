@@ -6,29 +6,304 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases013 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
-            "spec 61 (Thematic breaks)",
-            "- Foo\n- * * *\n",
-            "<ul>\n<li>Foo</li>\n<li>\n<hr>\n</li>\n</ul>\n",
+            "table 3",
+            "| f\\|oo  |\n| ------ |\n| b `\\|` az |\n| b **\\|** im |\n",
+            "<table>\n  <thead>\n      <tr>\n          <th>f|oo</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>b <code>|</code> az</td>\n      </tr>\n      <tr>\n          <td>b <strong>|</strong> im</td>\n      </tr>\n  </tbody>\n</table>\n",
         ),
         HugoCase(
-            "spec 62 (ATX headings)",
-            "# foo\n## foo\n### foo\n#### foo\n##### foo\n###### foo\n",
-            "<h1 id=\"foo\">foo</h1>\n<h2 id=\"foo-1\">foo</h2>\n<h3 id=\"foo-2\">foo</h3>\n<h4 id=\"foo-3\">foo</h4>\n<h5 id=\"foo-4\">foo</h5>\n<h6 id=\"foo-5\">foo</h6>\n",
+            "table 4",
+            "| abc | def |\n| --- | --- |\n| bar | baz |\n> bar\n",
+            "<table>\n  <thead>\n      <tr>\n          <th>abc</th>\n          <th>def</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>bar</td>\n          <td>baz</td>\n      </tr>\n  </tbody>\n</table>\n<blockquote>\n<p>bar</p>\n</blockquote>\n",
         ),
         HugoCase(
-            "spec 63 (ATX headings)",
-            "####### foo\n",
-            "<p>####### foo</p>\n",
+            "table 5",
+            "| abc | def |\n| --- | --- |\n| bar | baz |\nbar\n\nbar\n",
+            "<table>\n  <thead>\n      <tr>\n          <th>abc</th>\n          <th>def</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>bar</td>\n          <td>baz</td>\n      </tr>\n      <tr>\n          <td>bar</td>\n          <td></td>\n      </tr>\n  </tbody>\n</table>\n<p>bar</p>\n",
         ),
         HugoCase(
-            "spec 64 (ATX headings)",
-            "#5 bolt\n\n#hashtag\n",
-            "<p>#5 bolt</p>\n<p>#hashtag</p>\n",
+            "table 6",
+            "| abc | def |\n| --- |\n| bar |\n",
+            "<p>| abc | def |\n| &mdash; |\n| bar |</p>\n",
         ),
         HugoCase(
-            "spec 65 (ATX headings)",
-            "\\## foo\n",
-            "<p>## foo</p>\n",
+            "table 7",
+            "| abc | def |\n| --- | --- |\n| bar |\n| bar | baz | boo |\n",
+            "<table>\n  <thead>\n      <tr>\n          <th>abc</th>\n          <th>def</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>bar</td>\n          <td></td>\n      </tr>\n      <tr>\n          <td>bar</td>\n          <td>baz</td>\n      </tr>\n  </tbody>\n</table>\n",
+        ),
+        HugoCase(
+            "table 8",
+            "| abc | def |\n| --- | --- |\n",
+            "<table>\n  <thead>\n      <tr>\n          <th>abc</th>\n          <th>def</th>\n      </tr>\n  </thead>\n  <tbody>\n  </tbody>\n</table>\n",
+        ),
+        HugoCase(
+            "table 9",
+            "Foo|Bar\n---|---\n`Yoyo`|Dyne\n",
+            "<table>\n  <thead>\n      <tr>\n          <th>Foo</th>\n          <th>Bar</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td><code>Yoyo</code></td>\n          <td>Dyne</td>\n      </tr>\n  </tbody>\n</table>\n",
+        ),
+        HugoCase(
+            "table 10",
+            "foo|bar\n---|---\n`\\` | second column\n",
+            "<table>\n  <thead>\n      <tr>\n          <th>foo</th>\n          <th>bar</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td><code>\\</code></td>\n          <td>second column</td>\n      </tr>\n  </tbody>\n</table>\n",
+        ),
+        HugoCase(
+            "table 11: Tables can interrupt paragraph",
+            "**xxx**\n| hello |   hi  |\n| :----: | :----:|\n",
+            "<p><strong>xxx</strong></p>\n<table>\n  <thead>\n      <tr>\n          <th style=\"text-align: center\">hello</th>\n          <th style=\"text-align: center\">hi</th>\n      </tr>\n  </thead>\n  <tbody>\n  </tbody>\n</table>\n",
+        ),
+        HugoCase(
+            "table 12: A delimiter can not start with more than 3 spaces",
+            "Foo\n    ---\n",
+            "<p>Foo\n&mdash;</p>\n",
+        ),
+        HugoCase(
+            "table 13: A delimiter can not start with more than 3 spaces(w/ tabs)",
+            "- aaa\n\n  Foo\n\\t\\t---\n",
+            "<ul>\n<li>\n<p>aaa</p>\n<p>Foo\n\\t\\t&mdash;</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "strikethrough 1",
+            "~~Hi~~ Hello, world!\n",
+            "<p><del>Hi</del> Hello, world!</p>\n",
+        ),
+        HugoCase(
+            "strikethrough 2",
+            "This ~~has a\n\nnew paragraph~~.\n",
+            "<p>This ~~has a</p>\n<p>new paragraph~~.</p>\n",
+        ),
+        HugoCase(
+            "strikethrough 3",
+            "~Hi~ Hello, world!\n",
+            "<p><del>Hi</del> Hello, world!</p>\n",
+        ),
+        HugoCase(
+            "strikethrough 4: Three or more tildes do not create a strikethrough",
+            "This will ~~~not~~~ strike.\n",
+            "<p>This will ~~~not~~~ strike.</p>\n",
+        ),
+        HugoCase(
+            "strikethrough 5: Leading three or more tildes do not create a strikethrough, create a code block",
+            "~~~Hi~~~ Hello, world!\n",
+            "<pre tabindex=\"0\"><code class=\"language-Hi~~~\" data-lang=\"Hi~~~\"></code></pre>",
+        ),
+        HugoCase(
+            "linkify 1",
+            "www.commonmark.org\n",
+            "<p><a href=\"https://www.commonmark.org\">www.commonmark.org</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 2",
+            "Visit www.commonmark.org/help for more information.\n",
+            "<p>Visit <a href=\"https://www.commonmark.org/help\">www.commonmark.org/help</a> for more information.</p>\n",
+        ),
+        HugoCase(
+            "linkify 3",
+            "www.google.com/search?q=Markup+(business)\n\nwww.google.com/search?q=Markup+(business)))\n\n(www.google.com/search?q=Markup+(business))\n\n(www.google.com/search?q=Markup+(business)\n",
+            "<p><a href=\"https://www.google.com/search?q=Markup+(business)\">www.google.com/search?q=Markup+(business)</a></p>\n<p><a href=\"https://www.google.com/search?q=Markup+(business)\">www.google.com/search?q=Markup+(business)</a>))</p>\n<p>(<a href=\"https://www.google.com/search?q=Markup+(business)\">www.google.com/search?q=Markup+(business)</a>)</p>\n<p>(<a href=\"https://www.google.com/search?q=Markup+(business)\">www.google.com/search?q=Markup+(business)</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 4",
+            "www.google.com/search?q=(business))+ok\n",
+            "<p><a href=\"https://www.google.com/search?q=(business))+ok\">www.google.com/search?q=(business))+ok</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 5",
+            "www.google.com/search?q=commonmark&hl=en\n\nwww.google.com/search?q=commonmark&hl;\n",
+            "<p><a href=\"https://www.google.com/search?q=commonmark&amp;hl=en\">www.google.com/search?q=commonmark&amp;hl=en</a></p>\n<p><a href=\"https://www.google.com/search?q=commonmark\">www.google.com/search?q=commonmark</a>&amp;hl;</p>\n",
+        ),
+        HugoCase(
+            "linkify 6",
+            "www.commonmark.org/he<lp\n",
+            "<p><a href=\"https://www.commonmark.org/he\">www.commonmark.org/he</a>&lt;lp</p>\n",
+        ),
+        HugoCase(
+            "linkify 7",
+            "http://commonmark.org\n\n(Visit https://encrypted.google.com/search?q=Markup+(business))\n\nAnonymous FTP is available at ftp://foo.bar.baz.\n",
+            "<p><a href=\"http://commonmark.org\">http://commonmark.org</a></p>\n<p>(Visit <a href=\"https://encrypted.google.com/search?q=Markup+(business)\">https://encrypted.google.com/search?q=Markup+(business)</a>)</p>\n<p>Anonymous FTP is available at <a href=\"ftp://foo.bar.baz\">ftp://foo.bar.baz</a>.</p>\n",
+        ),
+        HugoCase(
+            "linkify 8",
+            "foo@bar.baz\n",
+            "<p><a href=\"mailto:foo@bar.baz\">foo@bar.baz</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 9",
+            "hello@mail+xyz.example isn't valid, but hello+xyz@mail.example is.\n",
+            "<p>hello@mail+xyz.example isn&rsquo;t valid, but <a href=\"mailto:hello+xyz@mail.example\">hello+xyz@mail.example</a> is.</p>\n",
+        ),
+        HugoCase(
+            "linkify 10",
+            "a.b-c_d@a.b\n\na.b-c_d@a.b.\n\na.b-c_d@a.b-\n\na.b-c_d@a.b_\n",
+            "<p><a href=\"mailto:a.b-c_d@a.b\">a.b-c_d@a.b</a></p>\n<p><a href=\"mailto:a.b-c_d@a.b\">a.b-c_d@a.b</a>.</p>\n<p>a.b-c_d@a.b-</p>\n<p>a.b-c_d@a.b_</p>\n",
+        ),
+        HugoCase(
+            "linkify 11",
+            "https://github.com#sun,mon\n",
+            "<p><a href=\"https://github.com#sun,mon\">https://github.com#sun,mon</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 12",
+            "https://github.com/sunday's\n",
+            "<p><a href=\"https://github.com/sunday's\">https://github.com/sunday's</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 13",
+            "https://github.com?q=stars:>1\n",
+            "<p><a href=\"https://github.com?q=stars:%3E1\">https://github.com?q=stars:&gt;1</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 14",
+            "[https://google.com](https://google.com)\n",
+            "<p><a href=\"https://google.com\">https://google.com</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 15",
+            "This is a `git@github.com:vim/vim`\n",
+            "<p>This is a <code>git@github.com:vim/vim</code></p>\n",
+        ),
+        HugoCase(
+            "linkify 16",
+            "https://nic.college\n",
+            "<p><a href=\"https://nic.college\">https://nic.college</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 17",
+            "http://server.intranet.acme.com:1313\n",
+            "<p><a href=\"http://server.intranet.acme.com:1313\">http://server.intranet.acme.com:1313</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 18",
+            "https://g.page/foo\n",
+            "<p><a href=\"https://g.page/foo\">https://g.page/foo</a></p>\n",
+        ),
+        HugoCase(
+            "linkify 19: Trailing punctuation (specifically, ?, !, ., ,, :, *, _, and ~) will not be considered part of the autolink",
+            "__http://test.com/~/a__\n__http://test.com/~/__\n__http://test.com/~__\n__http://test.com/a/~__\n",
+            "<p><strong><a href=\"http://test.com/~/a\">http://test.com/~/a</a></strong>\n<strong><a href=\"http://test.com/~/\">http://test.com/~/</a></strong>\n<strong><a href=\"http://test.com/\">http://test.com/</a>~</strong>\n<strong><a href=\"http://test.com/a/\">http://test.com/a/</a>~</strong></p>\n",
+        ),
+        HugoCase(
+            "tasklist 1",
+            "- [ ] foo\n- [x] bar\n",
+            "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> foo</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> bar</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "tasklist 2",
+            "- [x] foo\n  - [ ] bar\n  - [x] baz\n- [ ] bim\n",
+            "<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> foo\n<ul>\n<li><input disabled=\"\" type=\"checkbox\"> bar</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> baz</li>\n</ul>\n</li>\n<li><input disabled=\"\" type=\"checkbox\"> bim</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "tasklist 3",
+            "- test[x]=[x]\n",
+            "<ul>\n<li>test[x]=[x]</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "tasklist 4",
+            "+ [x] [x]\n",
+            "<ul>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> [x]</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "typographer 1",
+            "This should 'be' replaced\n",
+            "<p>This should &lsquo;be&rsquo; replaced</p>\n",
+        ),
+        HugoCase(
+            "typographer 2",
+            "This should \"be\" replaced\n",
+            "<p>This should &ldquo;be&rdquo; replaced</p>\n",
+        ),
+        HugoCase(
+            "typographer 3",
+            "**--** *---* a...<< b>>\n",
+            "<p><strong>&ndash;</strong> <em>&mdash;</em> a&hellip;&laquo; b&raquo;</p>\n",
+        ),
+        HugoCase(
+            "typographer 4",
+            "Some say '90s, others say 90's, but I can't say which is best.\n",
+            "<p>Some say &rsquo;90s, others say 90&rsquo;s, but I can&rsquo;t say which is best.</p>\n",
+        ),
+        HugoCase(
+            "typographer 5: contractions",
+            "Alice's, I'm ,Don't, You'd\n\nI've, I'll, You're\n\n[Cat][]'s Pajamas\n\nYahoo!'s\n\n[Cat]: http://example.com\n",
+            "<p>Alice&rsquo;s, I&rsquo;m ,Don&rsquo;t, You&rsquo;d</p>\n<p>I&rsquo;ve, I&rsquo;ll, You&rsquo;re</p>\n<p><a href=\"http://example.com\">Cat</a>&rsquo;s Pajamas</p>\n<p>Yahoo!&rsquo;s</p>\n",
+        ),
+        HugoCase(
+            "typographer 6: \"\" after digits are an inch",
+            "My height is 5'6\"\".\n",
+            "<p>My height is 5'6&quot;&quot;.</p>\n",
+        ),
+        HugoCase(
+            "typographer 7: quote followed by ,.?! and spaces maybe a closer",
+            "reported \"issue 1 (IE-only)\", \"issue 2\", 'issue3 (FF-only)', 'issue4'\n",
+            "<p>reported &ldquo;issue 1 (IE-only)&rdquo;, &ldquo;issue 2&rdquo;, &lsquo;issue3 (FF-only)&rsquo;, &lsquo;issue4&rsquo;</p>\n",
+        ),
+        HugoCase(
+            "typographer 8: handle inches in qoutes",
+            "\"Monitor 21\"\" and \"Monitor\"\"\n",
+            "<p>&ldquo;Monitor 21&quot;&rdquo; and &ldquo;Monitor&rdquo;&quot;</p>\n",
+        ),
+        HugoCase(
+            "typographer 9: Closing quotation marks within italics",
+            "*\"At first, things were not clear.\"*\n",
+            "<p><em>&ldquo;At first, things were not clear.&rdquo;</em></p>\n",
+        ),
+        HugoCase(
+            "typographer 10: Closing quotation marks within boldfacing",
+            "**\"At first, things were not clear.\"**\n",
+            "<p><strong>&ldquo;At first, things were not clear.&rdquo;</strong></p>\n",
+        ),
+        HugoCase(
+            "typographer 11: Closing quotation marks within boldfacing and italics",
+            "***\"At first, things were not clear.\"***\n",
+            "<p><em><strong>&ldquo;At first, things were not clear.&rdquo;</strong></em></p>\n",
+        ),
+        HugoCase(
+            "typographer 12: Closing quotation marks within boldfacing and italics",
+            "***\"At first, things were not clear.\"***\n",
+            "<p><em><strong>&ldquo;At first, things were not clear.&rdquo;</strong></em></p>\n",
+        ),
+        HugoCase(
+            "typographer 13: Plural possessives",
+            "John's dog is named Sam. The Smiths' dog is named Rover.\n",
+            "<p>John&rsquo;s dog is named Sam. The Smiths&rsquo; dog is named Rover.</p>\n",
+        ),
+        HugoCase(
+            "typographer 14: Links within quotation marks and parenthetical phrases",
+            "This is not difficult (see \"[Introduction to Hugo Templating](https://gohugo.io/templates/introduction/)\").\n",
+            "<p>This is not difficult (see &ldquo;<a href=\"https://gohugo.io/templates/introduction/\">Introduction to Hugo Templating</a>&rdquo;).</p>\n",
+        ),
+        HugoCase(
+            "typographer 15: Quotation marks within links",
+            "Apple's early Cairo font gave us [\"moof\" and the \"dogcow.\"](https://www.macworld.com/article/2926184/we-miss-you-clarus-the-dogcow.html)\n",
+            "<p>Apple&rsquo;s early Cairo font gave us <a href=\"https://www.macworld.com/article/2926184/we-miss-you-clarus-the-dogcow.html\">&ldquo;moof&rdquo; and the &ldquo;dogcow.&rdquo;</a></p>\n",
+        ),
+        HugoCase(
+            "typographer 16: Single closing quotation marks with slang/informalities",
+            "\"I'm not doin' that,\" Bill said with emphasis.\n",
+            "<p>&ldquo;I&rsquo;m not doin&rsquo; that,&rdquo; Bill said with emphasis.</p>\n",
+        ),
+        HugoCase(
+            "typographer 17: Closing single quotation marks in quotations-within-quotations",
+            "Janet said, \"When everything is 'breaking news,' nothing is 'breaking news.'\"\n",
+            "<p>Janet said, &ldquo;When everything is &lsquo;breaking news,&rsquo; nothing is &lsquo;breaking news.&rsquo;&rdquo;</p>\n",
+        ),
+        HugoCase(
+            "typographer 18: Opening single quotation marks for abbreviations",
+            "We're talking about the internet --- 'net for short. Let's rock 'n roll!\n",
+            "<p>We&rsquo;re talking about the internet &mdash; &rsquo;net for short. Let&rsquo;s rock &rsquo;n roll!</p>\n",
+        ),
+        HugoCase(
+            "typographer 19: Quotes in alt text",
+            "![Nice & day, **isn't** it?](https://example.com/image.jpg)\n",
+            "<p><img src=\"https://example.com/image.jpg\" alt=\"Nice &amp; day, isn&rsquo;t it?\"></p>\n",
+        ),
+        HugoCase(
+            "definition_list 1",
+            "Apple\n:   Pomaceous fruit of plants of the genus Malus in \nthe family Rosaceae.\n\nOrange\n:   The fruit of an evergreen tree of the genus Citrus.\n",
+            "<dl>\n<dt>Apple</dt>\n<dd>Pomaceous fruit of plants of the genus Malus in\nthe family Rosaceae.</dd>\n<dt>Orange</dt>\n<dd>The fruit of an evergreen tree of the genus Citrus.</dd>\n</dl>\n",
+        ),
+        HugoCase(
+            "definition_list 2",
+            "Apple\n:   Pomaceous fruit of plants of the genus Malus in \n    the family Rosaceae.\n:   An American computer company.\n\nOrange\n:   The fruit of an evergreen tree of the genus Citrus.\n",
+            "<dl>\n<dt>Apple</dt>\n<dd>Pomaceous fruit of plants of the genus Malus in\nthe family Rosaceae.</dd>\n<dd>An American computer company.</dd>\n<dt>Orange</dt>\n<dd>The fruit of an evergreen tree of the genus Citrus.</dd>\n</dl>\n",
         ),
     )
 }

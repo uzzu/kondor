@@ -6,29 +6,304 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases002 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
-            "spec 6 (Tabs)",
-            ">\t\tfoo\n",
-            "<blockquote>\n<pre><code>  foo\n</code></pre>\n</blockquote>\n",
+            "spec 61 (Thematic breaks)",
+            "- Foo\n- * * *\n",
+            "<ul>\n<li>Foo</li>\n<li>\n<hr>\n</li>\n</ul>\n",
         ),
         HugoCase(
-            "spec 7 (Tabs)",
-            "-\t\tfoo\n",
-            "<ul>\n<li>\n<pre><code>  foo\n</code></pre>\n</li>\n</ul>\n",
+            "spec 62 (ATX headings)",
+            "# foo\n## foo\n### foo\n#### foo\n##### foo\n###### foo\n",
+            "<h1 id=\"foo\">foo</h1>\n<h2 id=\"foo-1\">foo</h2>\n<h3 id=\"foo-2\">foo</h3>\n<h4 id=\"foo-3\">foo</h4>\n<h5 id=\"foo-4\">foo</h5>\n<h6 id=\"foo-5\">foo</h6>\n",
         ),
         HugoCase(
-            "spec 8 (Tabs)",
-            "    foo\n\tbar\n",
-            "<pre><code>foo\nbar\n</code></pre>\n",
+            "spec 63 (ATX headings)",
+            "####### foo\n",
+            "<p>####### foo</p>\n",
         ),
         HugoCase(
-            "spec 9 (Tabs)",
-            " - foo\n   - bar\n\t - baz\n",
-            "<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li>baz</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n",
+            "spec 64 (ATX headings)",
+            "#5 bolt\n\n#hashtag\n",
+            "<p>#5 bolt</p>\n<p>#hashtag</p>\n",
         ),
         HugoCase(
-            "spec 10 (Tabs)",
-            "#\tFoo\n",
-            "<h1 id=\"foo\">Foo</h1>\n",
+            "spec 65 (ATX headings)",
+            "\\## foo\n",
+            "<p>## foo</p>\n",
+        ),
+        HugoCase(
+            "spec 66 (ATX headings)",
+            "# foo *bar* \\*baz\\*\n",
+            "<h1 id=\"foo-bar-baz\">foo <em>bar</em> *baz*</h1>\n",
+        ),
+        HugoCase(
+            "spec 67 (ATX headings)",
+            "#                  foo                     \n",
+            "<h1 id=\"foo\">foo</h1>\n",
+        ),
+        HugoCase(
+            "spec 68 (ATX headings)",
+            " ### foo\n  ## foo\n   # foo\n",
+            "<h3 id=\"foo\">foo</h3>\n<h2 id=\"foo-1\">foo</h2>\n<h1 id=\"foo-2\">foo</h1>\n",
+        ),
+        HugoCase(
+            "spec 69 (ATX headings)",
+            "    # foo\n",
+            "<pre><code># foo\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 70 (ATX headings)",
+            "foo\n    # bar\n",
+            "<p>foo\n# bar</p>\n",
+        ),
+        HugoCase(
+            "spec 71 (ATX headings)",
+            "## foo ##\n  ###   bar    ###\n",
+            "<h2 id=\"foo\">foo</h2>\n<h3 id=\"bar\">bar   </h3>\n",
+        ),
+        HugoCase(
+            "spec 72 (ATX headings)",
+            "# foo ##################################\n##### foo ##\n",
+            "<h1 id=\"foo\">foo</h1>\n<h5 id=\"foo-1\">foo</h5>\n",
+        ),
+        HugoCase(
+            "spec 73 (ATX headings)",
+            "### foo ###     \n",
+            "<h3 id=\"foo\">foo</h3>\n",
+        ),
+        HugoCase(
+            "spec 74 (ATX headings)",
+            "### foo ### b\n",
+            "<h3 id=\"foo--b\">foo ### b</h3>\n",
+        ),
+        HugoCase(
+            "spec 75 (ATX headings)",
+            "# foo#\n",
+            "<h1 id=\"foo\">foo#</h1>\n",
+        ),
+        HugoCase(
+            "spec 76 (ATX headings)",
+            "### foo \\###\n## foo #\\##\n# foo \\#\n",
+            "<h3 id=\"foo-\">foo ###</h3>\n<h2 id=\"foo--1\">foo ###</h2>\n<h1 id=\"foo--2\">foo #</h1>\n",
+        ),
+        HugoCase(
+            "spec 77 (ATX headings)",
+            "****\n## foo\n****\n",
+            "<hr>\n<h2 id=\"foo\">foo</h2>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 78 (ATX headings)",
+            "Foo bar\n# baz\nBar foo\n",
+            "<p>Foo bar</p>\n<h1 id=\"baz\">baz</h1>\n<p>Bar foo</p>\n",
+        ),
+        HugoCase(
+            "spec 79 (ATX headings)",
+            "## \n#\n### ###\n",
+            "<h2 id=\"heading\"></h2>\n<h1 id=\"heading-1\"></h1>\n<h3 id=\"heading-2\"></h3>\n",
+        ),
+        HugoCase(
+            "spec 80 (Setext headings)",
+            "Foo *bar*\n=========\n\nFoo *bar*\n---------\n",
+            "<h1 id=\"foo-bar\">Foo <em>bar</em></h1>\n<h2 id=\"foo-bar-1\">Foo <em>bar</em></h2>\n",
+        ),
+        HugoCase(
+            "spec 81 (Setext headings)",
+            "Foo *bar\nbaz*\n====\n",
+            "<h1 id=\"baz\">Foo <em>bar\nbaz</em></h1>\n",
+        ),
+        HugoCase(
+            "spec 82 (Setext headings)",
+            "  Foo *bar\nbaz*\t\n====\n",
+            "<h1 id=\"baz\">Foo <em>bar\nbaz</em></h1>\n",
+        ),
+        HugoCase(
+            "spec 83 (Setext headings)",
+            "Foo\n-------------------------\n\nFoo\n=\n",
+            "<h2 id=\"foo\">Foo</h2>\n<h1 id=\"foo-1\">Foo</h1>\n",
+        ),
+        HugoCase(
+            "spec 84 (Setext headings)",
+            "   Foo\n---\n\n  Foo\n-----\n\n  Foo\n  ===\n",
+            "<h2 id=\"foo\">Foo</h2>\n<h2 id=\"foo-1\">Foo</h2>\n<h1 id=\"foo-2\">Foo</h1>\n",
+        ),
+        HugoCase(
+            "spec 85 (Setext headings)",
+            "    Foo\n    ---\n\n    Foo\n---\n",
+            "<pre><code>Foo\n---\n\nFoo\n</code></pre>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 86 (Setext headings)",
+            "Foo\n   ----      \n",
+            "<h2 id=\"foo\">Foo</h2>\n",
+        ),
+        HugoCase(
+            "spec 87 (Setext headings)",
+            "Foo\n    ---\n",
+            "<p>Foo\n&mdash;</p>\n",
+        ),
+        HugoCase(
+            "spec 88 (Setext headings)",
+            "Foo\n= =\n\nFoo\n--- -\n",
+            "<p>Foo\n= =</p>\n<p>Foo</p>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 89 (Setext headings)",
+            "Foo  \n-----\n",
+            "<h2 id=\"foo\">Foo</h2>\n",
+        ),
+        HugoCase(
+            "spec 90 (Setext headings)",
+            "Foo\\\n----\n",
+            "<h2 id=\"foo\">Foo\\</h2>\n",
+        ),
+        HugoCase(
+            "spec 91 (Setext headings)",
+            "`Foo\n----\n`\n\n<a title=\"a lot\n---\nof dashes\"/>\n",
+            "<h2 id=\"foo\">`Foo</h2>\n<p>`</p>\n<h2 id=\"a-titlea-lot\">&lt;a title=&ldquo;a lot</h2>\n<p>of dashes&rdquo;/&gt;</p>\n",
+        ),
+        HugoCase(
+            "spec 92 (Setext headings)",
+            "> Foo\n---\n",
+            "<blockquote>\n<p>Foo</p>\n</blockquote>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 93 (Setext headings)",
+            "> foo\nbar\n===\n",
+            "<blockquote>\n<p>foo\nbar\n===</p>\n</blockquote>\n",
+        ),
+        HugoCase(
+            "spec 94 (Setext headings)",
+            "- Foo\n---\n",
+            "<ul>\n<li>Foo</li>\n</ul>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 95 (Setext headings)",
+            "Foo\nBar\n---\n",
+            "<h2 id=\"bar\">Foo\nBar</h2>\n",
+        ),
+        HugoCase(
+            "spec 96 (Setext headings)",
+            "---\nFoo\n---\nBar\n---\nBaz\n",
+            "<hr>\n<h2 id=\"foo\">Foo</h2>\n<h2 id=\"bar\">Bar</h2>\n<p>Baz</p>\n",
+        ),
+        HugoCase(
+            "spec 97 (Setext headings)",
+            "\n====\n",
+            "<p>====</p>\n",
+        ),
+        HugoCase(
+            "spec 98 (Setext headings)",
+            "---\n---\n",
+            "<hr>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 99 (Setext headings)",
+            "- foo\n-----\n",
+            "<ul>\n<li>foo</li>\n</ul>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 100 (Setext headings)",
+            "    foo\n---\n",
+            "<pre><code>foo\n</code></pre>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 101 (Setext headings)",
+            "> foo\n-----\n",
+            "<blockquote>\n<p>foo</p>\n</blockquote>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 102 (Setext headings)",
+            "\\> foo\n------\n",
+            "<h2 id=\"-foo\">&gt; foo</h2>\n",
+        ),
+        HugoCase(
+            "spec 103 (Setext headings)",
+            "Foo\n\nbar\n---\nbaz\n",
+            "<p>Foo</p>\n<h2 id=\"bar\">bar</h2>\n<p>baz</p>\n",
+        ),
+        HugoCase(
+            "spec 104 (Setext headings)",
+            "Foo\nbar\n\n---\n\nbaz\n",
+            "<p>Foo\nbar</p>\n<hr>\n<p>baz</p>\n",
+        ),
+        HugoCase(
+            "spec 105 (Setext headings)",
+            "Foo\nbar\n* * *\nbaz\n",
+            "<p>Foo\nbar</p>\n<hr>\n<p>baz</p>\n",
+        ),
+        HugoCase(
+            "spec 106 (Setext headings)",
+            "Foo\nbar\n\\---\nbaz\n",
+            "<p>Foo\nbar\n-&ndash;\nbaz</p>\n",
+        ),
+        HugoCase(
+            "spec 107 (Indented code blocks)",
+            "    a simple\n      indented code block\n",
+            "<pre><code>a simple\n  indented code block\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 108 (Indented code blocks)",
+            "  - foo\n\n    bar\n",
+            "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "spec 109 (Indented code blocks)",
+            "1.  foo\n\n    - bar\n",
+            "<ol>\n<li>\n<p>foo</p>\n<ul>\n<li>bar</li>\n</ul>\n</li>\n</ol>\n",
+        ),
+        HugoCase(
+            "spec 110 (Indented code blocks)",
+            "    <a/>\n    *hi*\n\n    - one\n",
+            "<pre><code>&lt;a/&gt;\n*hi*\n\n- one\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 111 (Indented code blocks)",
+            "    chunk1\n\n    chunk2\n  \n \n \n    chunk3\n",
+            "<pre><code>chunk1\n\nchunk2\n\n\n\nchunk3\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 112 (Indented code blocks)",
+            "    chunk1\n      \n      chunk2\n",
+            "<pre><code>chunk1\n  \n  chunk2\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 113 (Indented code blocks)",
+            "Foo\n    bar\n\n",
+            "<p>Foo\nbar</p>\n",
+        ),
+        HugoCase(
+            "spec 114 (Indented code blocks)",
+            "    foo\nbar\n",
+            "<pre><code>foo\n</code></pre>\n<p>bar</p>\n",
+        ),
+        HugoCase(
+            "spec 115 (Indented code blocks)",
+            "# Heading\n    foo\nHeading\n------\n    foo\n----\n",
+            "<h1 id=\"heading\">Heading</h1>\n<pre><code>foo\n</code></pre>\n<h2 id=\"heading-1\">Heading</h2>\n<pre><code>foo\n</code></pre>\n<hr>\n",
+        ),
+        HugoCase(
+            "spec 116 (Indented code blocks)",
+            "        foo\n    bar\n",
+            "<pre><code>    foo\nbar\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 117 (Indented code blocks)",
+            "\n    \n    foo\n    \n\n",
+            "<pre><code>foo\n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 118 (Indented code blocks)",
+            "    foo  \n",
+            "<pre><code>foo  \n</code></pre>\n",
+        ),
+        HugoCase(
+            "spec 119 (Fenced code blocks)",
+            "```\n<\n >\n```\n",
+            "<pre tabindex=\"0\"><code>&lt;\n &gt;\n</code></pre>",
+        ),
+        HugoCase(
+            "spec 120 (Fenced code blocks)",
+            "~~~\n<\n >\n~~~\n",
+            "<pre tabindex=\"0\"><code>&lt;\n &gt;\n</code></pre>",
         ),
     )
 }

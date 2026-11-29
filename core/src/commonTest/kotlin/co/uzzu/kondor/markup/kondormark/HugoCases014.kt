@@ -6,29 +6,80 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases014 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
-            "spec 66 (ATX headings)",
-            "# foo *bar* \\*baz\\*\n",
-            "<h1 id=\"foo-bar-baz\">foo <em>bar</em> *baz*</h1>\n",
+            "definition_list 3",
+            "Term 1\nTerm 2\n:   Definition a\n\nTerm 3\n:   Definition b\n",
+            "<dl>\n<dt>Term 1</dt>\n<dt>Term 2</dt>\n<dd>Definition a</dd>\n<dt>Term 3</dt>\n<dd>Definition b</dd>\n</dl>\n",
         ),
         HugoCase(
-            "spec 67 (ATX headings)",
-            "#                  foo                     \n",
-            "<h1 id=\"foo\">foo</h1>\n",
+            "definition_list 4",
+            "Apple\n\n:   Pomaceous fruit of plants of the genus Malus in \n    the family Rosaceae.\n\nOrange\n\n:    The fruit of an evergreen tree of the genus Citrus.\n",
+            "<dl>\n<dt>Apple</dt>\n<dd>\n<p>Pomaceous fruit of plants of the genus Malus in\nthe family Rosaceae.</p>\n</dd>\n<dt>Orange</dt>\n<dd>\n<p>The fruit of an evergreen tree of the genus Citrus.</p>\n</dd>\n</dl>\n",
         ),
         HugoCase(
-            "spec 68 (ATX headings)",
-            " ### foo\n  ## foo\n   # foo\n",
-            "<h3 id=\"foo\">foo</h3>\n<h2 id=\"foo-1\">foo</h2>\n<h1 id=\"foo-2\">foo</h1>\n",
+            "definition_list 5",
+            "Term 1\n\n:   This is a definition with two paragraphs. Lorem ipsum \n    dolor sit amet, consectetuer adipiscing elit. Aliquam \n    hendrerit mi posuere lectus.\n\n    Vestibulum enim wisi, viverra nec, fringilla in, laoreet\n    vitae, risus.\n\n:   Second definition for term 1, also wrapped in a paragraph\n    because of the blank line preceding it.\n\nTerm 2\n\n:   This definition has a code block, a blockquote and a list.\n\n        code block.\n\n    > block quote\n    > on two lines.\n\n    1.  first list item\n    2.  second list item\n",
+            "<dl>\n<dt>Term 1</dt>\n<dd>\n<p>This is a definition with two paragraphs. Lorem ipsum\ndolor sit amet, consectetuer adipiscing elit. Aliquam\nhendrerit mi posuere lectus.</p>\n<p>Vestibulum enim wisi, viverra nec, fringilla in, laoreet\nvitae, risus.</p>\n</dd>\n<dd>\n<p>Second definition for term 1, also wrapped in a paragraph\nbecause of the blank line preceding it.</p>\n</dd>\n<dt>Term 2</dt>\n<dd>\n<p>This definition has a code block, a blockquote and a list.</p>\n<pre><code>code block.\n</code></pre>\n<blockquote>\n<p>block quote\non two lines.</p>\n</blockquote>\n<ol>\n<li>first list item</li>\n<li>second list item</li>\n</ol>\n</dd>\n</dl>\n",
         ),
         HugoCase(
-            "spec 69 (ATX headings)",
-            "    # foo\n",
-            "<pre><code># foo\n</code></pre>\n",
+            "definition_list 6: Definition lists indented with tabs",
+            "0\n:\t```\n\t\t0\n",
+            "<dl>\n<dt>0</dt>\n<dd><pre tabindex=\"0\"><code>\t0\n</code></pre></dd>\n</dl>\n",
         ),
         HugoCase(
-            "spec 70 (ATX headings)",
-            "foo\n    # bar\n",
-            "<p>foo\n# bar</p>\n",
+            "footnote 1",
+            "That's some text with a footnote.[^1]\n\n[^1]: And that's the footnote.\n\n    That's the second paragraph.\n",
+            "<p>That&rsquo;s some text with a footnote.<sup id=\"fnref:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup></p>\n<div class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn:1\">\n<p>And that&rsquo;s the footnote.</p>\n<p>That&rsquo;s the second paragraph.&#160;<a href=\"#fnref:1\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a></p>\n</li>\n</ol>\n</div>\n",
+        ),
+        HugoCase(
+            "footnote 4",
+            "This[^3] is[^1] text with footnotes[^2].\n\n[^1]: Footnote one\n[^2]: Footnote two\n[^3]: Footnote three\n",
+            "<p>This<sup id=\"fnref:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup> is<sup id=\"fnref:2\"><a href=\"#fn:2\" class=\"footnote-ref\" role=\"doc-noteref\">2</a></sup> text with footnotes<sup id=\"fnref:3\"><a href=\"#fn:3\" class=\"footnote-ref\" role=\"doc-noteref\">3</a></sup>.</p>\n<div class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn:1\">\n<p>Footnote three&#160;<a href=\"#fnref:1\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a></p>\n</li>\n<li id=\"fn:2\">\n<p>Footnote one&#160;<a href=\"#fnref:2\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a></p>\n</li>\n<li id=\"fn:3\">\n<p>Footnote two&#160;<a href=\"#fnref:3\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a></p>\n</li>\n</ol>\n</div>\n",
+        ),
+        HugoCase(
+            "footnote 5",
+            "test![^1]\n\n[^1]: footnote\n",
+            "<p>test!<sup id=\"fnref:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup></p>\n<div class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn:1\">\n<p>footnote&#160;<a href=\"#fnref:1\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a></p>\n</li>\n</ol>\n</div>\n",
+        ),
+        HugoCase(
+            "footnote 6: Multiple references to the same footnotes should have different ids",
+            "something[^fn:1]\n\nsomething[^fn:1]\n\nsomething[^fn:1]\n\n[^fn:1]: footnote text\n",
+            "<p>something<sup id=\"fnref:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup></p>\n<p>something<sup id=\"fnref1:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup></p>\n<p>something<sup id=\"fnref2:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup></p>\n<div class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn:1\">\n<p>footnote text&#160;<a href=\"#fnref:1\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a>&#160;<a href=\"#fnref1:1\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a>&#160;<a href=\"#fnref2:1\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a></p>\n</li>\n</ol>\n</div>\n",
+        ),
+        HugoCase(
+            "hugo code-fences",
+            "```\nplain\n```\n\n```kotlin\nval a = \"<b>\" & 'c'\n```\n\n```go {linenos=true}\nx\n```\n\n~~~\ntilde\n~~~\n\n    indented <code>\n",
+            "<pre tabindex=\"0\"><code>plain\n</code></pre><div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-kotlin\" data-lang=\"kotlin\"><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">val</span> a = <span style=\"color:#e6db74\">&#34;&lt;b&gt;&#34;</span> &amp; <span style=\"color:#e6db74\">&#39;c&#39;</span>\n</span></span></code></pre></div><div class=\"highlight\"><div style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\">\n<table style=\"border-spacing:0;padding:0;margin:0;border:0;\"><tr><td style=\"vertical-align:top;padding:0;margin:0;border:0;\">\n<pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code><span style=\"white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f\">1\n</span></code></pre></td>\n<td style=\"vertical-align:top;padding:0;margin:0;border:0;;width:100%\">\n<pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-go\" data-lang=\"go\"><span style=\"display:flex;\"><span><span style=\"color:#a6e22e\">x</span>\n</span></span></code></pre></td></tr></table>\n</div>\n</div><pre tabindex=\"0\"><code>tilde\n</code></pre><pre><code>indented &lt;code&gt;\n</code></pre>\n",
+        ),
+        HugoCase(
+            "hugo heading-ids",
+            "# Hello World\n\n## Hello World\n\n## Hello   World!\n\n### 日本語の見出し\n\n#### `code` and *em* {#custom .cls data-x=\"1\"}\n\nSetext\n======\n\n# -\n\n#\n\n## heading\n\n## heading-1\n",
+            "<h1 id=\"hello-world\">Hello World</h1>\n<h2 id=\"hello-world-1\">Hello World</h2>\n<h2 id=\"hello---world\">Hello   World!</h2>\n<h3 id=\"日本語の見出し\">日本語の見出し</h3>\n<h4 id=\"custom\" class=\"cls\" data-x=\"1\"><code>code</code> and <em>em</em></h4>\n<h1 id=\"setext\">Setext</h1>\n<h1 id=\"-\">-</h1>\n<h1 id=\"heading\"></h1>\n<h2 id=\"heading-1\">heading</h2>\n<h2 id=\"heading-1-1\">heading-1</h2>\n",
+        ),
+        HugoCase(
+            "hugo links-images",
+            "[link](https://example.com/a b \"title\") and [ref][r] and ![img *alt*](/x.png \"t\") and <http://example.com> and www.example.com and mail@example.com\n\n[r]: /path?q=1&b=日本 'Ref \"title\"'\n\nhttp://example.com/path?x=1. ftp://example.com\n",
+            "<p>[link](<a href=\"https://example.com/a\">https://example.com/a</a> b &ldquo;title&rdquo;) and <a href=\"/path?q=1&amp;b=%E6%97%A5%E6%9C%AC\" title=\"Ref &quot;title&quot;\">ref</a> and <img src=\"/x.png\" alt=\"img alt\" title=\"t\"> and <a href=\"http://example.com\">http://example.com</a> and <a href=\"https://www.example.com\">www.example.com</a> and <a href=\"mailto:mail@example.com\">mail@example.com</a></p>\n<p><a href=\"http://example.com/path?x=1\">http://example.com/path?x=1</a>. <a href=\"ftp://example.com\">ftp://example.com</a></p>\n",
+        ),
+        HugoCase(
+            "hugo mixed",
+            "- [ ] todo\n- [x] done\n  - nested *item*\n\n1. one\n2. two\n\n3. loose\n\n> quote\n> > nested\n\nTerm\n: Definition\n\nFootnote[^1] and again[^1].\n\n[^1]: The note.\n\n~~strike~~ and line  \nbreak and\\\nanother.\n\n***\n",
+            "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> todo</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> done\n<ul>\n<li>nested <em>item</em></li>\n</ul>\n</li>\n</ul>\n<ol>\n<li>\n<p>one</p>\n</li>\n<li>\n<p>two</p>\n</li>\n<li>\n<p>loose</p>\n</li>\n</ol>\n<blockquote>\n<p>quote</p>\n<blockquote>\n<p>nested</p>\n</blockquote>\n</blockquote>\n<dl>\n<dt>Term</dt>\n<dd>Definition</dd>\n</dl>\n<p>Footnote<sup id=\"fnref:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup> and again<sup id=\"fnref1:1\"><a href=\"#fn:1\" class=\"footnote-ref\" role=\"doc-noteref\">1</a></sup>.</p>\n<p><del>strike</del> and line<br>\nbreak and<br>\nanother.</p>\n<hr>\n<div class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<ol>\n<li id=\"fn:1\">\n<p>The note.&#160;<a href=\"#fnref:1\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a>&#160;<a href=\"#fnref1:1\" class=\"footnote-backref\" role=\"doc-backlink\">&#x21a9;&#xfe0e;</a></p>\n</li>\n</ol>\n</div>\n",
+        ),
+        HugoCase(
+            "hugo raw-html",
+            "<div class=\"x\">\n*not em*\n</div>\n\nInline <span>html</span> and <!-- comment --> here.\n\n<script>\nalert(1)\n</script>\n",
+            "<div class=\"x\">\n*not em*\n</div>\n<p>Inline <span>html</span> and <!-- comment --> here.</p>\n<script>\nalert(1)\n</script>\n",
+            "<!-- raw HTML omitted -->\n<p>Inline <!-- raw HTML omitted -->html<!-- raw HTML omitted --> and <!-- raw HTML omitted --> here.</p>\n<!-- raw HTML omitted -->\n<!-- raw HTML omitted -->\n",
+        ),
+        HugoCase(
+            "hugo tables",
+            "| Left | Center | Right | None |\n|:-----|:------:|------:|------|\n| a    | **b**  | `c`   | d \\| e |\n| 1    |        | 3     |\n\nNot | a | table\n",
+            "<table>\n  <thead>\n      <tr>\n          <th style=\"text-align: left\">Left</th>\n          <th style=\"text-align: center\">Center</th>\n          <th style=\"text-align: right\">Right</th>\n          <th>None</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td style=\"text-align: left\">a</td>\n          <td style=\"text-align: center\"><strong>b</strong></td>\n          <td style=\"text-align: right\"><code>c</code></td>\n          <td>d | e</td>\n      </tr>\n      <tr>\n          <td style=\"text-align: left\">1</td>\n          <td style=\"text-align: center\"></td>\n          <td style=\"text-align: right\">3</td>\n          <td></td>\n      </tr>\n  </tbody>\n</table>\n<p>Not | a | table</p>\n",
+        ),
+        HugoCase(
+            "hugo typography",
+            "\"Quotes\" and 'single' -- dash --- em... <<guillemets>>\n\nHe said \"it's open\n\nand this closes\" later.\n\n日本語と \"引用\" の混在。\n",
+            "<p>&ldquo;Quotes&rdquo; and &lsquo;single&rsquo; &ndash; dash &mdash; em&hellip; &laquo;guillemets&raquo;</p>\n<p>He said &ldquo;it&rsquo;s open</p>\n<p>and this closes&rdquo; later.</p>\n<p>日本語と &ldquo;引用&rdquo; の混在。</p>\n",
         ),
     )
 }

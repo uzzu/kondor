@@ -6,29 +6,304 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases010 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
-            "spec 46 (Thematic breaks)",
-            "--\n**\n__\n",
-            "<p>&ndash;\n**\n__</p>\n",
+            "spec 542 (Links)",
+            "[foo] [bar]\n\n[bar]: /url \"title\"\n",
+            "<p>[foo] <a href=\"/url\" title=\"title\">bar</a></p>\n",
         ),
         HugoCase(
-            "spec 47 (Thematic breaks)",
-            " ***\n  ***\n   ***\n",
-            "<hr>\n<hr>\n<hr>\n",
+            "spec 543 (Links)",
+            "[foo]\n[bar]\n\n[bar]: /url \"title\"\n",
+            "<p>[foo]\n<a href=\"/url\" title=\"title\">bar</a></p>\n",
         ),
         HugoCase(
-            "spec 48 (Thematic breaks)",
-            "    ***\n",
-            "<pre><code>***\n</code></pre>\n",
+            "spec 544 (Links)",
+            "[foo]: /url1\n\n[foo]: /url2\n\n[bar][foo]\n",
+            "<p><a href=\"/url1\">bar</a></p>\n",
         ),
         HugoCase(
-            "spec 49 (Thematic breaks)",
-            "Foo\n    ***\n",
-            "<p>Foo\n***</p>\n",
+            "spec 545 (Links)",
+            "[bar][foo\\!]\n\n[foo!]: /url\n",
+            "<p>[bar][foo!]</p>\n",
         ),
         HugoCase(
-            "spec 50 (Thematic breaks)",
-            "_____________________________________\n",
-            "<hr>\n",
+            "spec 546 (Links)",
+            "[foo][ref[]\n\n[ref[]: /uri\n",
+            "<p>[foo][ref[]</p>\n<p>[ref[]: /uri</p>\n",
+        ),
+        HugoCase(
+            "spec 547 (Links)",
+            "[foo][ref[bar]]\n\n[ref[bar]]: /uri\n",
+            "<p>[foo][ref[bar]]</p>\n<p>[ref[bar]]: /uri</p>\n",
+        ),
+        HugoCase(
+            "spec 548 (Links)",
+            "[[[foo]]]\n\n[[[foo]]]: /url\n",
+            "<p>[[[foo]]]</p>\n<p>[[[foo]]]: /url</p>\n",
+        ),
+        HugoCase(
+            "spec 549 (Links)",
+            "[foo][ref\\[]\n\n[ref\\[]: /uri\n",
+            "<p><a href=\"/uri\">foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 550 (Links)",
+            "[bar\\\\]: /uri\n\n[bar\\\\]\n",
+            "<p><a href=\"/uri\">bar\\</a></p>\n",
+        ),
+        HugoCase(
+            "spec 551 (Links)",
+            "[]\n\n[]: /uri\n",
+            "<p>[]</p>\n<p>[]: /uri</p>\n",
+        ),
+        HugoCase(
+            "spec 552 (Links)",
+            "[\n ]\n\n[\n ]: /uri\n",
+            "<p>[\n]</p>\n<p>[\n]: /uri</p>\n",
+        ),
+        HugoCase(
+            "spec 553 (Links)",
+            "[foo][]\n\n[foo]: /url \"title\"\n",
+            "<p><a href=\"/url\" title=\"title\">foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 554 (Links)",
+            "[*foo* bar][]\n\n[*foo* bar]: /url \"title\"\n",
+            "<p><a href=\"/url\" title=\"title\"><em>foo</em> bar</a></p>\n",
+        ),
+        HugoCase(
+            "spec 555 (Links)",
+            "[Foo][]\n\n[foo]: /url \"title\"\n",
+            "<p><a href=\"/url\" title=\"title\">Foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 556 (Links)",
+            "[foo] \n[]\n\n[foo]: /url \"title\"\n",
+            "<p><a href=\"/url\" title=\"title\">foo</a>\n[]</p>\n",
+        ),
+        HugoCase(
+            "spec 557 (Links)",
+            "[foo]\n\n[foo]: /url \"title\"\n",
+            "<p><a href=\"/url\" title=\"title\">foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 558 (Links)",
+            "[*foo* bar]\n\n[*foo* bar]: /url \"title\"\n",
+            "<p><a href=\"/url\" title=\"title\"><em>foo</em> bar</a></p>\n",
+        ),
+        HugoCase(
+            "spec 559 (Links)",
+            "[[*foo* bar]]\n\n[*foo* bar]: /url \"title\"\n",
+            "<p>[<a href=\"/url\" title=\"title\"><em>foo</em> bar</a>]</p>\n",
+        ),
+        HugoCase(
+            "spec 560 (Links)",
+            "[[bar [foo]\n\n[foo]: /url\n",
+            "<p>[[bar <a href=\"/url\">foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 561 (Links)",
+            "[Foo]\n\n[foo]: /url \"title\"\n",
+            "<p><a href=\"/url\" title=\"title\">Foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 562 (Links)",
+            "[foo] bar\n\n[foo]: /url\n",
+            "<p><a href=\"/url\">foo</a> bar</p>\n",
+        ),
+        HugoCase(
+            "spec 563 (Links)",
+            "\\[foo]\n\n[foo]: /url \"title\"\n",
+            "<p>[foo]</p>\n",
+        ),
+        HugoCase(
+            "spec 564 (Links)",
+            "[foo*]: /url\n\n*[foo*]\n",
+            "<p>*<a href=\"/url\">foo*</a></p>\n",
+        ),
+        HugoCase(
+            "spec 565 (Links)",
+            "[foo][bar]\n\n[foo]: /url1\n[bar]: /url2\n",
+            "<p><a href=\"/url2\">foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 566 (Links)",
+            "[foo][]\n\n[foo]: /url1\n",
+            "<p><a href=\"/url1\">foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 567 (Links)",
+            "[foo]()\n\n[foo]: /url1\n",
+            "<p><a href=\"\">foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 568 (Links)",
+            "[foo](not a link)\n\n[foo]: /url1\n",
+            "<p><a href=\"/url1\">foo</a>(not a link)</p>\n",
+        ),
+        HugoCase(
+            "spec 569 (Links)",
+            "[foo][bar][baz]\n\n[baz]: /url\n",
+            "<p>[foo]<a href=\"/url\">bar</a></p>\n",
+        ),
+        HugoCase(
+            "spec 570 (Links)",
+            "[foo][bar][baz]\n\n[baz]: /url1\n[bar]: /url2\n",
+            "<p><a href=\"/url2\">foo</a><a href=\"/url1\">baz</a></p>\n",
+        ),
+        HugoCase(
+            "spec 571 (Links)",
+            "[foo][bar][baz]\n\n[baz]: /url1\n[foo]: /url2\n",
+            "<p>[foo]<a href=\"/url1\">bar</a></p>\n",
+        ),
+        HugoCase(
+            "spec 572 (Images)",
+            "![foo](/url \"title\")\n",
+            "<p><img src=\"/url\" alt=\"foo\" title=\"title\"></p>\n",
+        ),
+        HugoCase(
+            "spec 573 (Images)",
+            "![foo *bar*]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n",
+            "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\"></p>\n",
+        ),
+        HugoCase(
+            "spec 574 (Images)",
+            "![foo ![bar](/url)](/url2)\n",
+            "<p><img src=\"/url2\" alt=\"foo bar\"></p>\n",
+        ),
+        HugoCase(
+            "spec 575 (Images)",
+            "![foo [bar](/url)](/url2)\n",
+            "<p><img src=\"/url2\" alt=\"foo bar\"></p>\n",
+        ),
+        HugoCase(
+            "spec 576 (Images)",
+            "![foo *bar*][]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n",
+            "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\"></p>\n",
+        ),
+        HugoCase(
+            "spec 577 (Images)",
+            "![foo *bar*][foobar]\n\n[FOOBAR]: train.jpg \"train & tracks\"\n",
+            "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\"></p>\n",
+        ),
+        HugoCase(
+            "spec 578 (Images)",
+            "![foo](train.jpg)\n",
+            "<p><img src=\"train.jpg\" alt=\"foo\"></p>\n",
+        ),
+        HugoCase(
+            "spec 579 (Images)",
+            "My ![foo bar](/path/to/train.jpg  \"title\"   )\n",
+            "<p>My <img src=\"/path/to/train.jpg\" alt=\"foo bar\" title=\"title\"></p>\n",
+        ),
+        HugoCase(
+            "spec 580 (Images)",
+            "![foo](<url>)\n",
+            "<p><img src=\"url\" alt=\"foo\"></p>\n",
+        ),
+        HugoCase(
+            "spec 581 (Images)",
+            "![](/url)\n",
+            "<p><img src=\"/url\" alt=\"\"></p>\n",
+        ),
+        HugoCase(
+            "spec 582 (Images)",
+            "![foo][bar]\n\n[bar]: /url\n",
+            "<p><img src=\"/url\" alt=\"foo\"></p>\n",
+        ),
+        HugoCase(
+            "spec 583 (Images)",
+            "![foo][bar]\n\n[BAR]: /url\n",
+            "<p><img src=\"/url\" alt=\"foo\"></p>\n",
+        ),
+        HugoCase(
+            "spec 584 (Images)",
+            "![foo][]\n\n[foo]: /url \"title\"\n",
+            "<p><img src=\"/url\" alt=\"foo\" title=\"title\"></p>\n",
+        ),
+        HugoCase(
+            "spec 585 (Images)",
+            "![*foo* bar][]\n\n[*foo* bar]: /url \"title\"\n",
+            "<p><img src=\"/url\" alt=\"foo bar\" title=\"title\"></p>\n",
+        ),
+        HugoCase(
+            "spec 586 (Images)",
+            "![Foo][]\n\n[foo]: /url \"title\"\n",
+            "<p><img src=\"/url\" alt=\"Foo\" title=\"title\"></p>\n",
+        ),
+        HugoCase(
+            "spec 587 (Images)",
+            "![foo] \n[]\n\n[foo]: /url \"title\"\n",
+            "<p><img src=\"/url\" alt=\"foo\" title=\"title\">\n[]</p>\n",
+        ),
+        HugoCase(
+            "spec 588 (Images)",
+            "![foo]\n\n[foo]: /url \"title\"\n",
+            "<p><img src=\"/url\" alt=\"foo\" title=\"title\"></p>\n",
+        ),
+        HugoCase(
+            "spec 589 (Images)",
+            "![*foo* bar]\n\n[*foo* bar]: /url \"title\"\n",
+            "<p><img src=\"/url\" alt=\"foo bar\" title=\"title\"></p>\n",
+        ),
+        HugoCase(
+            "spec 590 (Images)",
+            "![[foo]]\n\n[[foo]]: /url \"title\"\n",
+            "<p>![[foo]]</p>\n<p>[[foo]]: /url &ldquo;title&rdquo;</p>\n",
+        ),
+        HugoCase(
+            "spec 591 (Images)",
+            "![Foo]\n\n[foo]: /url \"title\"\n",
+            "<p><img src=\"/url\" alt=\"Foo\" title=\"title\"></p>\n",
+        ),
+        HugoCase(
+            "spec 592 (Images)",
+            "!\\[foo]\n\n[foo]: /url \"title\"\n",
+            "<p>![foo]</p>\n",
+        ),
+        HugoCase(
+            "spec 593 (Images)",
+            "\\![foo]\n\n[foo]: /url \"title\"\n",
+            "<p>!<a href=\"/url\" title=\"title\">foo</a></p>\n",
+        ),
+        HugoCase(
+            "spec 594 (Autolinks)",
+            "<http://foo.bar.baz>\n",
+            "<p><a href=\"http://foo.bar.baz\">http://foo.bar.baz</a></p>\n",
+        ),
+        HugoCase(
+            "spec 595 (Autolinks)",
+            "<https://foo.bar.baz/test?q=hello&id=22&boolean>\n",
+            "<p><a href=\"https://foo.bar.baz/test?q=hello&amp;id=22&amp;boolean\">https://foo.bar.baz/test?q=hello&amp;id=22&amp;boolean</a></p>\n",
+        ),
+        HugoCase(
+            "spec 596 (Autolinks)",
+            "<irc://foo.bar:2233/baz>\n",
+            "<p><a href=\"irc://foo.bar:2233/baz\">irc://foo.bar:2233/baz</a></p>\n",
+        ),
+        HugoCase(
+            "spec 597 (Autolinks)",
+            "<MAILTO:FOO@BAR.BAZ>\n",
+            "<p><a href=\"MAILTO:FOO@BAR.BAZ\">MAILTO:FOO@BAR.BAZ</a></p>\n",
+        ),
+        HugoCase(
+            "spec 598 (Autolinks)",
+            "<a+b+c:d>\n",
+            "<p><a href=\"a+b+c:d\">a+b+c:d</a></p>\n",
+        ),
+        HugoCase(
+            "spec 599 (Autolinks)",
+            "<made-up-scheme://foo,bar>\n",
+            "<p><a href=\"made-up-scheme://foo,bar\">made-up-scheme://foo,bar</a></p>\n",
+        ),
+        HugoCase(
+            "spec 600 (Autolinks)",
+            "<https://../>\n",
+            "<p><a href=\"https://../\">https://../</a></p>\n",
+        ),
+        HugoCase(
+            "spec 601 (Autolinks)",
+            "<localhost:5001/foo>\n",
+            "<p><a href=\"localhost:5001/foo\">localhost:5001/foo</a></p>\n",
         ),
     )
 }

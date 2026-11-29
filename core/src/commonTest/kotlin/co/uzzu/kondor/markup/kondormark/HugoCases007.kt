@@ -6,30 +6,304 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases007 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
-            "spec 31 (Entity and numeric character references)",
-            "<a href=\"&ouml;&ouml;.html\">\n",
-            "<a href=\"&ouml;&ouml;.html\">\n",
-            "<!-- raw HTML omitted -->\n",
+            "spec 362 (Emphasis and strong emphasis)",
+            "пристаням_стремятся_\n",
+            "<p>пристаням_стремятся_</p>\n",
         ),
         HugoCase(
-            "spec 32 (Entity and numeric character references)",
-            "[foo](/f&ouml;&ouml; \"f&ouml;&ouml;\")\n",
-            "<p><a href=\"/f%C3%B6%C3%B6\" title=\"föö\">foo</a></p>\n",
+            "spec 363 (Emphasis and strong emphasis)",
+            "aa_\"bb\"_cc\n",
+            "<p>aa_&ldquo;bb&rdquo;_cc</p>\n",
         ),
         HugoCase(
-            "spec 33 (Entity and numeric character references)",
-            "[foo]\n\n[foo]: /f&ouml;&ouml; \"f&ouml;&ouml;\"\n",
-            "<p><a href=\"/f%C3%B6%C3%B6\" title=\"föö\">foo</a></p>\n",
+            "spec 364 (Emphasis and strong emphasis)",
+            "foo-_(bar)_\n",
+            "<p>foo-<em>(bar)</em></p>\n",
         ),
         HugoCase(
-            "spec 34 (Entity and numeric character references)",
-            "``` f&ouml;&ouml;\nfoo\n```\n",
-            "<pre tabindex=\"0\"><code class=\"language-f&ouml;&ouml;\" data-lang=\"f&ouml;&ouml;\">foo\n</code></pre>",
+            "spec 365 (Emphasis and strong emphasis)",
+            "_foo*\n",
+            "<p>_foo*</p>\n",
         ),
         HugoCase(
-            "spec 35 (Entity and numeric character references)",
-            "`f&ouml;&ouml;`\n",
-            "<p><code>f&amp;ouml;&amp;ouml;</code></p>\n",
+            "spec 366 (Emphasis and strong emphasis)",
+            "*foo bar *\n",
+            "<p>*foo bar *</p>\n",
+        ),
+        HugoCase(
+            "spec 367 (Emphasis and strong emphasis)",
+            "*foo bar\n*\n",
+            "<p>*foo bar\n*</p>\n",
+        ),
+        HugoCase(
+            "spec 368 (Emphasis and strong emphasis)",
+            "*(*foo)\n",
+            "<p>*(*foo)</p>\n",
+        ),
+        HugoCase(
+            "spec 369 (Emphasis and strong emphasis)",
+            "*(*foo*)*\n",
+            "<p><em>(<em>foo</em>)</em></p>\n",
+        ),
+        HugoCase(
+            "spec 370 (Emphasis and strong emphasis)",
+            "*foo*bar\n",
+            "<p><em>foo</em>bar</p>\n",
+        ),
+        HugoCase(
+            "spec 371 (Emphasis and strong emphasis)",
+            "_foo bar _\n",
+            "<p>_foo bar _</p>\n",
+        ),
+        HugoCase(
+            "spec 372 (Emphasis and strong emphasis)",
+            "_(_foo)\n",
+            "<p>_(_foo)</p>\n",
+        ),
+        HugoCase(
+            "spec 373 (Emphasis and strong emphasis)",
+            "_(_foo_)_\n",
+            "<p><em>(<em>foo</em>)</em></p>\n",
+        ),
+        HugoCase(
+            "spec 374 (Emphasis and strong emphasis)",
+            "_foo_bar\n",
+            "<p>_foo_bar</p>\n",
+        ),
+        HugoCase(
+            "spec 375 (Emphasis and strong emphasis)",
+            "_пристаням_стремятся\n",
+            "<p>_пристаням_стремятся</p>\n",
+        ),
+        HugoCase(
+            "spec 376 (Emphasis and strong emphasis)",
+            "_foo_bar_baz_\n",
+            "<p><em>foo_bar_baz</em></p>\n",
+        ),
+        HugoCase(
+            "spec 377 (Emphasis and strong emphasis)",
+            "_(bar)_.\n",
+            "<p><em>(bar)</em>.</p>\n",
+        ),
+        HugoCase(
+            "spec 378 (Emphasis and strong emphasis)",
+            "**foo bar**\n",
+            "<p><strong>foo bar</strong></p>\n",
+        ),
+        HugoCase(
+            "spec 379 (Emphasis and strong emphasis)",
+            "** foo bar**\n",
+            "<p>** foo bar**</p>\n",
+        ),
+        HugoCase(
+            "spec 380 (Emphasis and strong emphasis)",
+            "a**\"foo\"**\n",
+            "<p>a**&ldquo;foo&rdquo;**</p>\n",
+        ),
+        HugoCase(
+            "spec 381 (Emphasis and strong emphasis)",
+            "foo**bar**\n",
+            "<p>foo<strong>bar</strong></p>\n",
+        ),
+        HugoCase(
+            "spec 382 (Emphasis and strong emphasis)",
+            "__foo bar__\n",
+            "<p><strong>foo bar</strong></p>\n",
+        ),
+        HugoCase(
+            "spec 383 (Emphasis and strong emphasis)",
+            "__ foo bar__\n",
+            "<p>__ foo bar__</p>\n",
+        ),
+        HugoCase(
+            "spec 384 (Emphasis and strong emphasis)",
+            "__\nfoo bar__\n",
+            "<p>__\nfoo bar__</p>\n",
+        ),
+        HugoCase(
+            "spec 385 (Emphasis and strong emphasis)",
+            "a__\"foo\"__\n",
+            "<p>a__&ldquo;foo&rdquo;__</p>\n",
+        ),
+        HugoCase(
+            "spec 386 (Emphasis and strong emphasis)",
+            "foo__bar__\n",
+            "<p>foo__bar__</p>\n",
+        ),
+        HugoCase(
+            "spec 387 (Emphasis and strong emphasis)",
+            "5__6__78\n",
+            "<p>5__6__78</p>\n",
+        ),
+        HugoCase(
+            "spec 388 (Emphasis and strong emphasis)",
+            "пристаням__стремятся__\n",
+            "<p>пристаням__стремятся__</p>\n",
+        ),
+        HugoCase(
+            "spec 389 (Emphasis and strong emphasis)",
+            "__foo, __bar__, baz__\n",
+            "<p><strong>foo, <strong>bar</strong>, baz</strong></p>\n",
+        ),
+        HugoCase(
+            "spec 390 (Emphasis and strong emphasis)",
+            "foo-__(bar)__\n",
+            "<p>foo-<strong>(bar)</strong></p>\n",
+        ),
+        HugoCase(
+            "spec 391 (Emphasis and strong emphasis)",
+            "**foo bar **\n",
+            "<p>**foo bar **</p>\n",
+        ),
+        HugoCase(
+            "spec 392 (Emphasis and strong emphasis)",
+            "**(**foo)\n",
+            "<p>**(**foo)</p>\n",
+        ),
+        HugoCase(
+            "spec 393 (Emphasis and strong emphasis)",
+            "*(**foo**)*\n",
+            "<p><em>(<strong>foo</strong>)</em></p>\n",
+        ),
+        HugoCase(
+            "spec 394 (Emphasis and strong emphasis)",
+            "**Gomphocarpus (*Gomphocarpus physocarpus*, syn.\n*Asclepias physocarpa*)**\n",
+            "<p><strong>Gomphocarpus (<em>Gomphocarpus physocarpus</em>, syn.\n<em>Asclepias physocarpa</em>)</strong></p>\n",
+        ),
+        HugoCase(
+            "spec 395 (Emphasis and strong emphasis)",
+            "**foo \"*bar*\" foo**\n",
+            "<p><strong>foo &ldquo;<em>bar</em>&rdquo; foo</strong></p>\n",
+        ),
+        HugoCase(
+            "spec 396 (Emphasis and strong emphasis)",
+            "**foo**bar\n",
+            "<p><strong>foo</strong>bar</p>\n",
+        ),
+        HugoCase(
+            "spec 397 (Emphasis and strong emphasis)",
+            "__foo bar __\n",
+            "<p>__foo bar __</p>\n",
+        ),
+        HugoCase(
+            "spec 398 (Emphasis and strong emphasis)",
+            "__(__foo)\n",
+            "<p>__(__foo)</p>\n",
+        ),
+        HugoCase(
+            "spec 399 (Emphasis and strong emphasis)",
+            "_(__foo__)_\n",
+            "<p><em>(<strong>foo</strong>)</em></p>\n",
+        ),
+        HugoCase(
+            "spec 400 (Emphasis and strong emphasis)",
+            "__foo__bar\n",
+            "<p>__foo__bar</p>\n",
+        ),
+        HugoCase(
+            "spec 401 (Emphasis and strong emphasis)",
+            "__пристаням__стремятся\n",
+            "<p>__пристаням__стремятся</p>\n",
+        ),
+        HugoCase(
+            "spec 402 (Emphasis and strong emphasis)",
+            "__foo__bar__baz__\n",
+            "<p><strong>foo__bar__baz</strong></p>\n",
+        ),
+        HugoCase(
+            "spec 403 (Emphasis and strong emphasis)",
+            "__(bar)__.\n",
+            "<p><strong>(bar)</strong>.</p>\n",
+        ),
+        HugoCase(
+            "spec 404 (Emphasis and strong emphasis)",
+            "*foo [bar](/url)*\n",
+            "<p><em>foo <a href=\"/url\">bar</a></em></p>\n",
+        ),
+        HugoCase(
+            "spec 405 (Emphasis and strong emphasis)",
+            "*foo\nbar*\n",
+            "<p><em>foo\nbar</em></p>\n",
+        ),
+        HugoCase(
+            "spec 406 (Emphasis and strong emphasis)",
+            "_foo __bar__ baz_\n",
+            "<p><em>foo <strong>bar</strong> baz</em></p>\n",
+        ),
+        HugoCase(
+            "spec 407 (Emphasis and strong emphasis)",
+            "_foo _bar_ baz_\n",
+            "<p><em>foo <em>bar</em> baz</em></p>\n",
+        ),
+        HugoCase(
+            "spec 408 (Emphasis and strong emphasis)",
+            "__foo_ bar_\n",
+            "<p><em><em>foo</em> bar</em></p>\n",
+        ),
+        HugoCase(
+            "spec 409 (Emphasis and strong emphasis)",
+            "*foo *bar**\n",
+            "<p><em>foo <em>bar</em></em></p>\n",
+        ),
+        HugoCase(
+            "spec 410 (Emphasis and strong emphasis)",
+            "*foo **bar** baz*\n",
+            "<p><em>foo <strong>bar</strong> baz</em></p>\n",
+        ),
+        HugoCase(
+            "spec 411 (Emphasis and strong emphasis)",
+            "*foo**bar**baz*\n",
+            "<p><em>foo<strong>bar</strong>baz</em></p>\n",
+        ),
+        HugoCase(
+            "spec 412 (Emphasis and strong emphasis)",
+            "*foo**bar*\n",
+            "<p><em>foo**bar</em></p>\n",
+        ),
+        HugoCase(
+            "spec 413 (Emphasis and strong emphasis)",
+            "***foo** bar*\n",
+            "<p><em><strong>foo</strong> bar</em></p>\n",
+        ),
+        HugoCase(
+            "spec 414 (Emphasis and strong emphasis)",
+            "*foo **bar***\n",
+            "<p><em>foo <strong>bar</strong></em></p>\n",
+        ),
+        HugoCase(
+            "spec 415 (Emphasis and strong emphasis)",
+            "*foo**bar***\n",
+            "<p><em>foo<strong>bar</strong></em></p>\n",
+        ),
+        HugoCase(
+            "spec 416 (Emphasis and strong emphasis)",
+            "foo***bar***baz\n",
+            "<p>foo<em><strong>bar</strong></em>baz</p>\n",
+        ),
+        HugoCase(
+            "spec 417 (Emphasis and strong emphasis)",
+            "foo******bar*********baz\n",
+            "<p>foo<strong><strong><strong>bar</strong></strong></strong>***baz</p>\n",
+        ),
+        HugoCase(
+            "spec 418 (Emphasis and strong emphasis)",
+            "*foo **bar *baz* bim** bop*\n",
+            "<p><em>foo <strong>bar <em>baz</em> bim</strong> bop</em></p>\n",
+        ),
+        HugoCase(
+            "spec 419 (Emphasis and strong emphasis)",
+            "*foo [*bar*](/url)*\n",
+            "<p><em>foo <a href=\"/url\"><em>bar</em></a></em></p>\n",
+        ),
+        HugoCase(
+            "spec 420 (Emphasis and strong emphasis)",
+            "** is not an empty emphasis\n",
+            "<p>** is not an empty emphasis</p>\n",
+        ),
+        HugoCase(
+            "spec 421 (Emphasis and strong emphasis)",
+            "**** is not an empty strong emphasis\n",
+            "<p>**** is not an empty strong emphasis</p>\n",
         ),
     )
 }

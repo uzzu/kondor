@@ -9,7 +9,7 @@ import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import io.ktor.utils.io.readUTF8Line
+import io.ktor.utils.io.readLine
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okio.FileSystem
@@ -77,12 +77,12 @@ class DevServerTest {
         withTimeout(TimeoutMillis) {
             client.prepareGet(url("/__kondor/reload")).execute { response ->
                 val events = response.bodyAsChannel()
-                assertEquals(": connected", events.readUTF8Line())
+                assertEquals(": connected", events.readLine())
                 write("content/post/a.md", "---\ntitle: Changed\n---\nHello again\n")
                 assertTrue(server.rebuildIfChanged())
-                var event = events.readUTF8Line()
+                var event = events.readLine()
                 while (event == "") {
-                    event = events.readUTF8Line()
+                    event = events.readLine()
                 }
                 assertEquals("data: 2", event)
             }

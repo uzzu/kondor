@@ -11,8 +11,8 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
 import io.ktor.utils.io.readLine
 import kotlinx.coroutines.runBlocking
+import co.uzzu.kondor.io.SystemFiles
 import kotlinx.coroutines.withTimeout
-import okio.FileSystem
 import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -22,16 +22,14 @@ import kotlin.test.assertTrue
 
 /** Runs the development server on a free port against a small site on disk. */
 class DevServerTest {
-    private val fs = FileSystem.SYSTEM
-    private val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "kondor-devserver-test-${Random.nextLong().toULong()}"
-    private val source = root / "site"
+    private val files = SystemFiles
+    private val root = "${SystemFiles.temporaryDirectory}/kondor-devserver-test-${Random.nextLong().toULong()}"
+    private val source = "$root/site"
     private lateinit var server: DevServer
     private val client = HttpClient(CIO)
 
     private fun write(rel: String, text: String) {
-        val path = source / rel
-        path.parent?.let { fs.createDirectories(it) }
-        fs.write(path) { writeUtf8(text) }
+        files.writeText("$source/$rel", text)
     }
 
     @BeforeTest
@@ -42,7 +40,7 @@ class DevServerTest {
         write("layouts/_default/list.html", "<html><body>\${page.title}</body></html>")
         write("layouts/404.html", "<html><body>gone</body></html>")
         write("static/s.css", "body {}")
-        server = DevServer(fs, source, root / "work")
+        server = DevServer(files, source, "$root/work")
         server.start()
     }
 
@@ -50,7 +48,7 @@ class DevServerTest {
     fun tearDown() {
         client.close()
         server.stop()
-        fs.deleteRecursively(root)
+        files.deleteRecursively(root)
     }
 
     private fun url(path: String) = server.baseURL + path.removePrefix("/")

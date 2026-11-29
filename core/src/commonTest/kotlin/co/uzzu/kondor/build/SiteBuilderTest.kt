@@ -1,24 +1,21 @@
 package co.uzzu.kondor.build
 
-import okio.Path
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
+import co.uzzu.kondor.testing.MemoryFiles
 import co.uzzu.kondor.testing.assertSoftly
 import kotlin.test.Test
 
 class SiteBuilderTest {
-    private val fs = FakeFileSystem()
-    private val src = "/site".toPath()
-    private val out = "/out".toPath()
+    private val fs = MemoryFiles()
+    private val src = "/site"
+    private val out = "/out"
 
-    private fun write(path: Path, text: String) {
-        path.parent?.let { fs.createDirectories(it) }
-        fs.write(path) { writeUtf8(text) }
+    private fun write(path: String, text: String) {
+        fs.writeText(path, text)
     }
 
     private fun site(uglyURLs: Boolean) {
         write(
-            src / "config.toml",
+            "$src/config.toml",
             """
             baseURL = "https://example.com/"
             languageCode = "en-us"
@@ -30,7 +27,7 @@ class SiteBuilderTest {
             """.trimIndent(),
         )
         write(
-            src / "content/post/2020-a.md",
+            "$src/content/post/2020-a.md",
             """
             ---
             title: A
@@ -43,7 +40,7 @@ class SiteBuilderTest {
             """.trimIndent(),
         )
         write(
-            src / "content/post/2021-b.md",
+            "$src/content/post/2021-b.md",
             """
             ---
             title: B
@@ -53,7 +50,7 @@ class SiteBuilderTest {
             """.trimIndent(),
         )
         write(
-            src / "content/post/draft.md",
+            "$src/content/post/draft.md",
             """
             ---
             title: D
@@ -63,7 +60,7 @@ class SiteBuilderTest {
             """.trimIndent(),
         )
         write(
-            src / "content/about.md",
+            "$src/content/about.md",
             """
             +++
             title = "About"
@@ -71,10 +68,10 @@ class SiteBuilderTest {
             me
             """.trimIndent(),
         )
-        write(src / "static/images/x.png", "png")
-        write(src / "themes/t/static/css/s.css", "css")
+        write("$src/static/images/x.png", "png")
+        write("$src/themes/t/static/css/s.css", "css")
         write(
-            src / "themes/t/layouts/_default/baseof.html",
+            "$src/themes/t/layouts/_default/baseof.html",
             """
             <!DOCTYPE html>
             <html><head><title>{{ block "title" . }}{{ .Site.Title }}{{ end }}</title></head>
@@ -82,24 +79,24 @@ class SiteBuilderTest {
             """.trimIndent(),
         )
         write(
-            src / "themes/t/layouts/_default/single.html",
+            "$src/themes/t/layouts/_default/single.html",
             """{{ define "title" }}{{ .Title }} | {{ .Site.Title }}{{ end }}""" +
                 """{{ define "main" }}<article>{{ .Content }}</article>{{ end }}""",
         )
         write(
-            src / "themes/t/layouts/_default/list.html",
+            "$src/themes/t/layouts/_default/list.html",
             """
             {{ define "main" }}<h1>{{ .Title }}</h1>
             {{ range .Pages }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
             """.trimIndent(),
         )
-        write(src / "themes/t/layouts/404.html", """{{ define "main" }}not found{{ end }}""")
+        write("$src/themes/t/layouts/404.html", """{{ define "main" }}not found{{ end }}""")
         // The site's own layouts win over the theme's.
-        write(src / "layouts/404.html", """{{ define "main" }}{{ partial "nf.html" . }}{{ end }}""")
-        write(src / "layouts/partials/nf.html", """gone: {{ .Title }}""")
+        write("$src/layouts/404.html", """{{ define "main" }}{{ partial "nf.html" . }}{{ end }}""")
+        write("$src/layouts/partials/nf.html", """gone: {{ .Title }}""")
     }
 
-    private fun read(rel: String) = fs.read(out / rel) { readUtf8() }
+    private fun read(rel: String) = fs.readText("$out/$rel")
 
     @Test
     fun writesHugoPathsWithUglyURLs() {

@@ -1,20 +1,17 @@
 package co.uzzu.kondor.compat
 
-import okio.Path.Companion.toPath
-import okio.fakefilesystem.FakeFileSystem
+import co.uzzu.kondor.testing.MemoryFiles
 import co.uzzu.kondor.testing.assertSoftly
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class TreeDiffTest {
-    private val fs = FakeFileSystem()
-    private val expected = "/expected".toPath()
-    private val actual = "/actual".toPath()
+    private val fs = MemoryFiles()
+    private val expected = "/expected"
+    private val actual = "/actual"
 
-    private fun write(root: okio.Path, rel: String, text: String) {
-        val path = root / rel
-        path.parent?.let { fs.createDirectories(it) }
-        fs.write(path) { writeUtf8(text) }
+    private fun write(root: String, rel: String, text: String) {
+        fs.writeText("$root/$rel", text)
     }
 
     @Test

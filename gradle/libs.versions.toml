@@ -11,7 +11,6 @@ detektKotlin = "2.0.21"
 
 [libraries]
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
-okio-fakefilesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
 kaml = { module = "com.charleskorn.kaml:kaml", version.ref = "kaml" }
 markdown = { module = "org.jetbrains:markdown", version.ref = "markdown" }
 clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }

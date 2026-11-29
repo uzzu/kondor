@@ -12,8 +12,8 @@ open class TemplateSet(functions: Map<String, TemplateFunction> = emptyMap()) : 
     val trees: MutableMap<String, Tree> = LinkedHashMap()
 
     /** Parses [text] as the template [name]; its `define` and `block` actions add more templates. */
-    open fun parse(name: String, text: String): TemplateSet {
-        val parsed = Parser(name, text, { it in functions }).parse()
+    open fun parse(name: String, text: String, leftDelim: String = "{{", rightDelim: String = "}}"): TemplateSet {
+        val parsed = Parser(name, text, { it in functions }, leftDelim, rightDelim).parse()
         for ((treeName, tree) in parsed) {
             // Like Go, an empty template never replaces an existing one; anything else redefines it.
             val existing = trees[treeName]

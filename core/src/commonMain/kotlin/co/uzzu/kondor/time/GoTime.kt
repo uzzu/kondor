@@ -52,6 +52,9 @@ class GoTime(
         "Format" -> {
             TemplateFunction { format(it[0].toString()) }
         }
+        "FormatPattern" -> {
+            TemplateFunction { DatePattern.format(this, it[0].toString()) }
+        }
         "IsZero" -> {
             TemplateFunction { isZero }
         }

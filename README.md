@@ -20,6 +20,7 @@ A static site generator written in Kotlin/Native (work in progress). Inspired by
 ./gradlew :cli:linkReleaseExecutableLinuxX64       # Linux binary
 ./gradlew :cli:linkReleaseExecutableMingwX64       # Windows binary (on Windows)
 ./gradlew :cli:runJvm --args="--help"              # run the CLI on the JVM
+./gradlew :cli:runJvm --args="serve -s mysite"     # serve a site with live reload on http://127.0.0.1:1313
 ```
 
 ## Output comparison tests

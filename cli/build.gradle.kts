@@ -16,9 +16,12 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core"))
             implementation(libs.clikt)
+            implementation(libs.ktor.server.core)
+            implementation(libs.ktor.server.cio)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.ktor.client.cio)
         }
     }
 }

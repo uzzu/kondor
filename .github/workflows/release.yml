@@ -101,7 +101,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-host
+          key: konan-${{ runner.os }}-${{ runner.arch }}-kotlin-${{ steps.kotlin.outputs.version }}
       - name: Test and link
         run: ./gradlew :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} -Pversion=${{ needs.prepare.outputs.version }} --console=plain
       - uses: actions/upload-artifact@v4

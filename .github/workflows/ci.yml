@@ -53,14 +53,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ steps.kotlin.outputs.version }}-host
+          key: konan-${{ runner.os }}-${{ runner.arch }}-kotlin-${{ steps.kotlin.outputs.version }}
       - name: Test and link
-        shell: bash
-        run: ./gradlew jvmTest :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} -Pkotlin.native.enableKlibsCrossCompilation=false --parallel --no-build-cache --console=plain
-      - name: TEMP konan size
-        if: always()
-        shell: bash
-        run: du -sh ~/.konan/* ~/.konan/dependencies/* ~/.konan/kotlin-native-prebuilt-*/* 2>/dev/null || true
+        run: ./gradlew jvmTest :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} --no-build-cache --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: kondor-${{ matrix.target }}

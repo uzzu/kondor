@@ -1,6 +1,6 @@
 # Step 4: Kotlin-style syntax
 
-Status: proposal · Last updated: 2026-11-29
+Status: agreed · Last updated: 2026-11-29
 
 Step 4 adds a second way to write layouts and date formats. The compatibility mode from step 3 stays as it is: existing layouts keep building with the same output, and both kinds of layout can be used in the same site.
 
@@ -40,44 +40,59 @@ Patterns are parsed once and cached. Unknown letters are an error instead of bei
 
 ### Look
 
-```html
-@extends("baseof")
+Everything that is not HTML is written inside `${ }`, as in Kotlin string templates: values, conditions, loops and layout structure alike.
 
-@block("main") {
+```html
+${ extends("baseof") }
+
+${ block("main") {
 <article>
   <h1>${page.title}</h1>
   <time datetime="${page.date.format("yyyy-MM-dd'T'HH:mm:ssXXX")}">${page.date.format("dd MMM yyyy")}</time>
   ${page.content}
 </article>
 
-@for (post in site.regularPages.take(5)) {
-  <a href="${post.relPermalink}">${post.title}</a>
-} @empty {
-  <p>No posts yet.</p>
-}
+${ page.summary?.let {
+  <p class="lead">${it}</p>
+} }
 
-@if (page.params["toc"] == true && page.tableOfContents.isNotEmpty()) {
+<ul>
+${ for (post in site.regularPages.filter { !it.draft }.take(5)) {
+  <li><a href="${post.relPermalink}">${post.title}</a></li>
+} }
+</ul>
+
+${ if (page.isHome) {
+  ${ partial("intro.html", page) }
+} else if (page.params["toc"] == true) {
   ${page.tableOfContents}
-} else if (page.isHome) {
-  @partial("intro.html", page)
-}
-}
+} }
+} }
 ```
 
-- `$name` and `${expression}` print a value, as in Kotlin string templates. Output is HTML-escaped by context (text, attribute, URL, script, style), exactly as in compatibility layouts.
-- Statements start with `@`: `@if` / `else if` / `else`, `@for (x in xs)` with an optional `@empty`, `@val name = expression`, `@block`, `@extends`, `@partial`, `@break`, `@continue`. Blocks use braces.
-- Expressions follow Kotlin: `==`, `!=`, `<`, `&&`, `||`, `!`, `?:`, `?.`, `in`, string literals, numbers, `[index]`, calls with parentheses, and lambdas for collections (`posts.filter { it.draft == false }`).
-- Names are camelCase: `page.title`, `site.regularPages`, `post.date.year`. They map to the same page and site objects as compatibility layouts, so everything available there is available here.
-- Collections get Kotlin's names: `take`, `drop`, `first`, `last`, `filter`, `map`, `sortedBy`, `groupBy`, `size`, `isEmpty`, `joinToString`, `contains`. Strings get `uppercase`, `lowercase`, `trim`, `replace`, `startsWith`, `plainify`, `truncate`.
-- `@` and `$` are escaped as `@@` and `$$`.
+Two rules:
+
+1. The inside of `${ … }` is a Kotlin expression.
+2. Inside that expression, the braces of `if`, `else`, `for`, `when` branches, `?.let`, `.let`, `.forEach` and `block` hold template text again, which can use `${ }` in turn.
+
+Details:
+
+- Output is HTML-escaped by context (text, attribute, URL, script, style), exactly as in compatibility layouts. `safeHTML(...)`, `page.content` and partials are not escaped again.
+- Expressions follow Kotlin: `==`, `!=`, `<`, `<=`, `&&`, `||`, `!`, `?:`, `?.`, `in`, `+ - * / %`, `..` and `until`, `[index]`, string and number literals, calls with parentheses, and lambdas for collections (`posts.filter { it.draft == false }`, `posts.sortedBy { p -> p.title }`). `if`, `when` and `for` with expression branches work too: `${ if (page.draft) "draft" else "" }`.
+- Names are camelCase and map to the same page and site objects as compatibility layouts: `page.title`, `site.regularPages`, `post.date.year`, `page.params["key"]`. Inside a layout, `page` is the page being rendered, `site` the site, and `context` the value passed to a partial or block.
+- Collections get Kotlin's names: `size`, `isEmpty()`, `isNotEmpty()`, `take`, `drop`, `first()`, `last()`, `firstOrNull()`, `filter`, `map`, `sortedBy`, `sortedByDescending`, `reversed()`, `groupBy`, `distinct()`, `contains`, `joinToString`. Strings get `length`, `uppercase()`, `lowercase()`, `trim()`, `replace`, `startsWith`, `endsWith`, `contains`, `take`, `plainify()`.
+- Every template function is available as a function call: `absURL("x")`, `urlize(tag)`, `partial("footer.html", page)`, `safeHTML(s)`.
+- `extends("baseof")` marks a layout that only fills the blocks of its base template, which is found the same way as for compatibility layouts.
+- Comments are Kotlin comments inside `${ }`: `${ /* note */ }` prints nothing.
+- A `${ … }` statement that stands alone on its lines leaves no blank line behind. Braces in template text inside a body must balance; a lone brace is written as `${"{"}`.
 
 ### Files
 
-A layout uses the new syntax when its name has `.kt` before the extension: `layouts/_default/single.kt.html`, `layouts/partials/header.kt.html`. The layout lookup tries the `.kt.html` file first and then the plain one, so a site can override one theme layout at a time in either syntax. A new-syntax layout can call a compatibility partial and the other way round.
+A layout uses the new syntax when its name has `.kt` before the extension: `layouts/_default/single.kt.html`, `layouts/partials/header.kt.html`. It takes the place of `single.html` in the layout lookup, and wins over a `single.html` in the same directory. A new-syntax layout can call a compatibility partial and the other way round.
 
 ### How it is built
 
-The new syntax gets its own lexer and parser, but they produce the same parse tree as Go templates. The executor, the contextual escaper, base templates, blocks, partials and every template function are then shared with the compatibility mode. Only the front end and a small name-mapping layer (camelCase names, Kotlin collection functions) are new. Error messages point at the line and column in the `.kt.html` file.
+A `.kt.html` file is compiled into an ordinary Go template: text stays text, control statements become `if`, `range` and `define`, and each Kotlin expression becomes a call to an internal function that evaluates it with the variables in scope. The executor, the contextual escaper, base templates, blocks, partials and every template function are therefore shared with the compatibility mode. Errors point at the line and column in the `.kt.html` file.
 
 ## 3. `kondor serve`
 

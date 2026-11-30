@@ -4,16 +4,18 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * Kotlin/Native's regex engine recurses without end on a repeated group whose body can match nothing, and the
- * process crashes. The JVM does not, so this test looks for such groups in the generated lexers' patterns.
+ * Checks the generated lexers' patterns for what Kotlin/Native's regex engine handles differently from the JVM's,
+ * which the tests on the JVM would not catch.
  */
 class LexerPatternTest {
+    private val patterns = Lexers.flatMap { lexer ->
+        lexer.states.flatMap { state -> state.rules.mapNotNull { rule -> rule.pattern } }
+    }
+
+    /** A repeated group whose body can match nothing makes the engine recurse without end, and the process crashes. */
     @Test
     fun noRepeatedGroupMatchesEmpty() {
         val found = mutableListOf<String>()
-        val patterns = Lexers.flatMap { lexer ->
-            lexer.states.flatMap { state -> state.rules.mapNotNull { rule -> rule.pattern } }
-        }
         for (pattern in patterns) {
             for (body in repeatedGroups(pattern)) {
                 if (Regex("(?:$body)").matches("")) {
@@ -22,6 +24,49 @@ class LexerPatternTest {
             }
         }
         assertEquals(emptyList(), found)
+    }
+
+    /**
+     * A negated class that mixes characters with a `\p{...}` property, or holds a nested class, matches the wrong
+     * characters: `[^a\p{Z}]` matches `a` and spaces. gen.py writes those with a lookahead instead.
+     */
+    @Test
+    fun noNegatedClassWithPropertyOrNestedClass() {
+        val found = patterns.filter { pattern -> negatedClasses(pattern).any { "\\p" in it || "[" in it } }
+        assertEquals(emptyList(), found)
+    }
+
+    @Test
+    fun findsNegatedClasses() {
+        assertEquals(listOf("""a\p{Z}""", "b[^c"), negatedClasses("""[^a\p{Z}][x][\[^z][^b[^c]]"""))
+    }
+
+    /** The contents of the negated classes in [pattern], up to the first unescaped `]` after their start. */
+    private fun negatedClasses(pattern: String): List<String> {
+        val classes = mutableListOf<String>()
+        var i = 0
+        while (i < pattern.length) {
+            when {
+                pattern[i] == '\\' -> {
+                    i++
+                }
+                pattern.startsWith("[^", i) -> {
+                    val end = classEnd(pattern, i + 2)
+                    classes.add(pattern.substring(i + 2, end))
+                    i = end
+                }
+            }
+            i++
+        }
+        return classes
+    }
+
+    private fun classEnd(pattern: String, from: Int): Int {
+        var j = from
+        while (j < pattern.length && pattern[j] != ']') {
+            j += if (pattern[j] == '\\') { 2 } else { 1 }
+        }
+        return j
     }
 
     @Test

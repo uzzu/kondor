@@ -39,11 +39,11 @@ def translate(p, dot_all):
             if e == 'w':
                 out.append(f'[{WORD}]')
             elif e == 'W':
-                out.append(f'[^{WORD}]')
+                out.append(negated(WORD))
             elif e == 's':
                 out.append(f'[{SPACE}]')
             elif e == 'S':
-                out.append(f'[^{SPACE}]')
+                out.append(negated(SPACE))
             elif e == 'd':
                 out.append(r'\p{Nd}')
             elif e == 'D':
@@ -100,17 +100,24 @@ def translate(p, dot_all):
     return ''.join(out)
 
 
+def negated(content):
+    """Any character not in [content]. Kotlin/Native's regex engine gets a negated class wrong when it mixes
+    characters with a \\p{...} property or holds a nested class, so those are written with a lookahead."""
+    return f'(?:(?![{content}])[\\s\\S])'
+
+
 def translate_class(p, i, out):
     i += 1
-    parts = ['[']
+    negate = False
     if p[i] == '^':
-        parts.append('^')
+        negate = True
         i += 1
+    items = []  # pieces of a plain class
+    others = []  # the contents of the negated classes it includes, such as \S
     first = True
     while True:
         c = p[i]
         if c == ']' and not first:
-            parts.append(']')
             i += 1
             break
         first = False
@@ -118,42 +125,57 @@ def translate_class(p, i, out):
             e = p[i + 1]
             i += 2
             if e == 'w':
-                parts.append(WORD)
+                items.append(WORD)
             elif e == 'W':
-                parts.append(f'[^{WORD}]')
+                others.append(WORD)
             elif e == 's':
-                parts.append(SPACE)
+                items.append(SPACE)
             elif e == 'S':
-                parts.append(f'[^{SPACE}]')
+                others.append(SPACE)
             elif e == 'd':
-                parts.append(r'\p{Nd}')
+                items.append(r'\p{Nd}')
             elif e == 'D':
-                parts.append(r'\P{Nd}')
+                others.append(r'\p{Nd}')
             elif e == 'b':
-                parts.append(r'\x08')
+                items.append(r'\x08')
             elif e in 'pP':
                 j = p.index('}', i)
-                parts.append('\\' + e + p[i:j + 1])
+                if e == 'p':
+                    items.append('\\p' + p[i:j + 1])
+                else:
+                    others.append('\\p' + p[i:j + 1])
                 i = j + 1
             elif e == 'x':
-                parts.append('\\x' + p[i:i + 2])
+                items.append('\\x' + p[i:i + 2])
                 i += 2
             elif e == 'u':
-                parts.append('\\u' + p[i:i + 4])
+                items.append('\\u' + p[i:i + 4])
                 i += 4
             elif e.isalpha() and e not in 'tnrfea':
                 raise Unsupported('\\' + e + ' in class')
             else:
-                parts.append('\\' + e)
+                items.append('\\' + e)
         elif c in '[&]':
-            parts.append('\\' + c)
+            items.append('\\' + c)
             i += 1
         elif c == '-' and p[i + 1] == '[':
             raise Unsupported('class subtraction')
         else:
-            parts.append(c)
+            items.append(c)
             i += 1
-    out.append(''.join(parts))
+    plain = ''.join(items)
+    if negate and not others and '\\p' not in plain:
+        out.append(f'[^{plain}]')
+        return i
+    alternatives = []
+    if plain:
+        alternatives.append(f'[{plain}]')
+    alternatives.extend(negated(o) for o in others)
+    positive = alternatives[0] if len(alternatives) == 1 else '(?:' + '|'.join(alternatives) + ')'
+    if negate:
+        out.append(f'(?:(?!{positive})[\\s\\S])')
+    else:
+        out.append(positive)
     return i
 
 

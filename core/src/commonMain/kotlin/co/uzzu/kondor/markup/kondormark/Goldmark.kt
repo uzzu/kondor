@@ -4,7 +4,7 @@ package co.uzzu.kondor.markup.kondormark
  * A Kotlin port of goldmark (https://github.com/yuin/goldmark, MIT License, Copyright (c) 2019 Yusuke Inuzuka)
  * configured the way Hugo configures it: GFM tables, strikethrough, linkify and task lists, typographer,
  * definition lists, footnotes and GitHub-style heading IDs. The renderers Hugo replaces follow Hugo
- * (https://github.com/gohugoio/hugo, Apache License 2.0). See LICENSE-goldmark.txt.
+ * (https://github.com/gohugoio/hugo, Apache License 2.0). See third_party/goldmark/LICENSE.
  */
 internal class Goldmark(
     private val unsafe: Boolean,

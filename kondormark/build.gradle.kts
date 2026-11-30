@@ -13,6 +13,8 @@ kotlin {
     sourceSets {
         commonTest.dependencies {
             implementation(kotlin("test"))
+            // Hugo highlights code blocks, so the cases compared with Hugo need the highlighter.
+            implementation(project(":highlight"))
         }
     }
 }

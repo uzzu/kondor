@@ -38,6 +38,7 @@ kotlin {
             dependencies {
                 api(libs.kotlinx.io)
                 implementation(project(":kondormark"))
+                implementation(project(":highlight"))
                 implementation(libs.kaml)
             }
         }

@@ -1,5 +1,7 @@
 import io.gitlab.arturbosch.detekt.Detekt
 import io.gitlab.arturbosch.detekt.report.ReportMergeTask
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
@@ -22,6 +24,14 @@ detektConfigurationShared(
 subprojects {
     apply(plugin = "io.gitlab.arturbosch.detekt")
     detektConfigurationShared(reportMergeTask = reportMerge, source = files("src"))
+
+    // Native test reports are not kept by CI, so a failure's message goes to the log.
+    tasks.withType<AbstractTestTask>().configureEach {
+        testLogging {
+            events(TestLogEvent.FAILED)
+            exceptionFormat = TestExceptionFormat.FULL
+        }
+    }
 }
 
 fun Project.detektConfigurationShared(

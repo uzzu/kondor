@@ -155,20 +155,26 @@ class KotlinSyntaxTest {
 
     @Test
     fun partialFindsBuiltInTemplatesByShortName() {
-        fun store(sources: Map<String, String>) = TemplateStore(layouts(sources)).also { store ->
+        fun store(sources: Map<String, String>) = TemplateStore(layouts(sources), embedded = false).also { store ->
             val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
             store.initialize(mapOf("partial" to partial))
         }
-        val disabled = mapOf("Site" to mapOf("Config" to mapOf("Privacy" to mapOf("Disqus" to mapOf("Disable" to true)))))
-        val page = "[\${partial("disqus.html")}]"
+        val page = "[\${partial(\"disqus.html\")}]"
+        val builtIn = buildMap {
+            put("t.kt.html", page)
+            put("_internal/disqus.html", "built-in")
+            put("_internal/alias.html", "alias")
+        }
 
-        val builtIn = store(mapOf("t.kt.html" to page))
-        assertEquals("[]", builtIn.lookup(listOf("t.html"), emptyList())!!.execute(disabled))
+        assertEquals("[built-in]", store(builtIn).lookup(listOf("t.html"), emptyList())!!.execute(Data))
 
-        val own = store(mapOf("t.kt.html" to page, "partials/disqus.html" to "own"))
-        assertEquals("[own]", own.lookup(listOf("t.html"), emptyList())!!.execute(disabled))
+        val own = buildMap {
+            putAll(builtIn)
+            put("partials/disqus.html", "own")
+        }
+        assertEquals("[own]", store(own).lookup(listOf("t.html"), emptyList())!!.execute(Data))
 
-        val missing = assertFailsWith<TemplateException> { builtIn.partial("alias.html", disabled) }
+        val missing = assertFailsWith<TemplateException> { store(builtIn).partial("alias.html", Data) }
         assertTrue(missing.message!!.contains("partial \"alias.html\" not found"), missing.message)
     }
 

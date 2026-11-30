@@ -108,7 +108,7 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
-        run: ./gradlew :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} "-Pversion=$VERSION" --console=plain
+        run: ./gradlew :kondormark:${{ matrix.test }} :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} "-Pversion=$VERSION" --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: bin-${{ matrix.platform }}

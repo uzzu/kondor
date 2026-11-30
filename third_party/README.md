@@ -4,4 +4,4 @@ The licenses of the projects that kondor's code is ported from. Each directory h
 
 | Directory | Project | License | Ported into |
 | --- | --- | --- | --- |
-| `goldmark/` | [goldmark](https://github.com/yuin/goldmark) v1.7.8 | MIT | `core/.../markup/kondormark` |
+| `goldmark/` | [goldmark](https://github.com/yuin/goldmark) v1.7.8 | MIT | `kondormark/` |

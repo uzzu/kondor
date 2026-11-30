@@ -13,13 +13,13 @@
 package co.uzzu.kondor.markup.kondormark
 
 /** Renders a fenced code block; Hugo's default is its highlighter. */
-internal fun interface CodeBlockRenderer {
+fun interface CodeBlockRenderer {
     /** [code] ends with a newline unless it is empty; [lang] is empty without an info string. */
     fun render(code: String, lang: String, attributes: List<Attribute>): String
 }
 
 /** Hugo's output for a code block it does not highlight. */
-internal val PlainCodeBlockRenderer = CodeBlockRenderer { code, lang, _ ->
+val PlainCodeBlockRenderer = CodeBlockRenderer { code, lang, _ ->
     buildString {
         append("<pre tabindex=\"0\"><code")
         if (lang.isNotEmpty()) {

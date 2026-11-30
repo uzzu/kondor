@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 
-include(":core", ":cli")
+include(":kondormark", ":core", ":cli")

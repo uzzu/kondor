@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Regenerates the Markdown test cases in core/src/commonTest/.../markup/kondormark/HugoCases*.kt from Hugo's output.
+# Regenerates the Markdown test cases in kondormark/src/commonTest/.../markup/kondormark/HugoCases*.kt from Hugo's output.
 # Usage: compat/markdown/gen-cases.py <goldmark source dir> <hugo binary>
 # The inputs are CommonMark's spec examples and goldmark's tests from the goldmark source, plus compat/markdown/hugo/*.md.
 import json, os, re, shutil, subprocess, sys, tempfile
@@ -76,7 +76,7 @@ for (name, md), s, u in zip(cases, safe_html, unsafe_html):
         print('no output for', name); continue
     rows.append((name, md, u, None if s == u else s))
 
-dest = os.path.join(ROOT, 'core/src/commonTest/kotlin/co/uzzu/kondor/markup/kondormark')
+dest = os.path.join(ROOT, 'kondormark/src/commonTest/kotlin/co/uzzu/kondor/markup/kondormark')
 os.makedirs(dest, exist_ok=True)
 for f in os.listdir(dest):
     if f.startswith('HugoCases'):

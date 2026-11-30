@@ -13,7 +13,7 @@
 package co.uzzu.kondor.markup.kondormark
 
 /** An attribute such as `{#id .class}`. [value] is a String, Boolean, Double, null, or a List of values or Attributes. */
-internal data class Attribute(val name: String, val value: Any?)
+data class Attribute(val name: String, val value: Any?)
 
 internal enum class WalkStatus { Stop, SkipChildren, Continue }
 

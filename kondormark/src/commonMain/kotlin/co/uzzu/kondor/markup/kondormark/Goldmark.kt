@@ -6,7 +6,7 @@ package co.uzzu.kondor.markup.kondormark
  * definition lists, footnotes and GitHub-style heading IDs. The renderers Hugo replaces follow Hugo
  * (https://github.com/gohugoio/hugo, Apache License 2.0). See third_party/goldmark/LICENSE.
  */
-internal class Goldmark(
+class Goldmark(
     private val unsafe: Boolean,
     private val codeBlocks: CodeBlockRenderer = PlainCodeBlockRenderer,
 ) {

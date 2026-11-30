@@ -37,8 +37,8 @@ kotlin {
             kotlin.srcDir(generateBuildInfo)
             dependencies {
                 api(libs.kotlinx.io)
+                implementation(project(":kondormark"))
                 implementation(libs.kaml)
-                implementation(libs.markdown)
             }
         }
         commonTest.dependencies {

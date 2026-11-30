@@ -55,7 +55,7 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ runner.arch }}-kotlin-${{ steps.kotlin.outputs.version }}
       - name: Test and link
-        run: ./gradlew jvmTest :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} --console=plain
+        run: ./gradlew jvmTest :kondormark:${{ matrix.test }} :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: kondor-${{ matrix.target }}

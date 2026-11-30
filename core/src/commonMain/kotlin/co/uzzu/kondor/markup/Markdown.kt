@@ -1,8 +1,6 @@
 package co.uzzu.kondor.markup
 
-import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
-import org.intellij.markdown.html.HtmlGenerator
-import org.intellij.markdown.parser.MarkdownParser
+import co.uzzu.kondor.markup.kondormark.Goldmark
 
 /** Converts Markdown to HTML. */
 fun interface MarkdownRenderer {
@@ -10,15 +8,11 @@ fun interface MarkdownRenderer {
 }
 
 /**
- * Interim renderer based on JetBrains' markdown library.
- * Its HTML is not byte-identical to Goldmark's; that is tracked as an open question in docs/plan.md.
+ * Renders Markdown the way Hugo's default goldmark configuration does.
+ * With [unsafe], raw HTML is written as is (Hugo's `markup.goldmark.renderer.unsafe`).
  */
-class GfmMarkdownRenderer : MarkdownRenderer {
-    private val flavour = GFMFlavourDescriptor()
+class HugoMarkdownRenderer(unsafe: Boolean = false) : MarkdownRenderer {
+    private val goldmark = Goldmark(unsafe)
 
-    override fun render(markdown: String): String {
-        val tree = MarkdownParser(flavour).buildMarkdownTreeFromString(markdown)
-        val html = HtmlGenerator(markdown, tree, flavour).generateHtml()
-        return html.removePrefix("<body>").removeSuffix("</body>")
-    }
+    override fun render(markdown: String): String = goldmark.convert(markdown)
 }

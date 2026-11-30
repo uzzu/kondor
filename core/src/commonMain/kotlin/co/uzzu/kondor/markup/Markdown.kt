@@ -1,6 +1,9 @@
 package co.uzzu.kondor.markup
 
+import co.uzzu.kondor.highlight.Highlighter
+import co.uzzu.kondor.markup.kondormark.CodeBlockRenderer
 import co.uzzu.kondor.markup.kondormark.Goldmark
+import co.uzzu.kondor.markup.kondormark.PlainCodeBlockRenderer
 
 /** Converts Markdown to HTML. */
 fun interface MarkdownRenderer {
@@ -12,7 +15,12 @@ fun interface MarkdownRenderer {
  * With [unsafe], raw HTML is written as is (Hugo's `markup.goldmark.renderer.unsafe`).
  */
 class HugoMarkdownRenderer(unsafe: Boolean = false) : MarkdownRenderer {
-    private val goldmark = Goldmark(unsafe)
+    private val goldmark = Goldmark(unsafe, HighlightingCodeBlockRenderer)
 
     override fun render(markdown: String): String = goldmark.convert(markdown)
+}
+
+/** Hugo's default code block output: highlighted when a lexer for the language has been ported. */
+private val HighlightingCodeBlockRenderer = CodeBlockRenderer { code, lang, attributes ->
+    Highlighter.highlight(code, lang) ?: PlainCodeBlockRenderer.render(code, lang, attributes)
 }

@@ -40,6 +40,7 @@ flowchart LR
 | Templates | Port of Go's `text/template` and `html/template` (`co.uzzu.kondor.template`), checked against Go's output | In place |
 | Development server | Ktor 3.6.1 (CIO engine) | In place |
 | Markdown | Port of goldmark 1.7.8 with Hugo's extensions and renderers (the `kondormark` module, package `co.uzzu.kondor.markup.kondormark`), checked against Hugo's output | In place |
+| Syntax highlighting | Port of Chroma 2.14.0 (the `highlight` module, package `co.uzzu.kondor.highlight`): its regex lexer engine and HTML formatter, the monokai style, and the Kotlin, C#, Groovy, Bash and XML lexers generated from Chroma's definitions by `compat/chroma/gen.py` | In place |
 
 Shared code lives in `commonMain`. Tests run on the JVM during development; native builds and tests run in CI.
 
@@ -49,6 +50,7 @@ Shared code lives in `commonMain`. Tests run on the JVM during development; nati
 
 | Date | Done |
 | --- | --- |
+| 2026-11-30 | Syntax highlighting: Chroma's lexer engine and HTML formatter with Hugo's default settings. The reference site's output is now identical to the reference (0 differing files) |
 | 2026-11-29 | Markdown: goldmark ported with the extensions and renderers Hugo sets up (tables, strikethrough, linkify, task lists, typographer, definition lists, footnotes, heading IDs, `unsafe`). It matches Hugo on 785 inputs, from the CommonMark spec, goldmark's tests and Hugo's renderers. On the reference site, the only files that still differ are the 11 with highlighted code |
 | 2026-11-29 | Step 5: `syntax` setting in the site config and `theme.toml` in place of `.kt.html` names; shortcode calls `${ name(args) { body } }` in content, left alone inside code; shortcode templates with `args`, `inner`, `parent`, `ordinal`, `name`; `markdownify`; warnings for leftover `{{< >}}`. On the reference site, switching to `syntax = "kotlin"` and rewriting its 2 calls leaves the output unchanged |
 | 2026-11-28 | Step 3: template parser, executor and contextual HTML escaping; layout lookup with base templates and blocks; page and site objects; template functions; partials; built-in templates; shortcodes; summaries; feeds with absolute links; sitemap. On the reference site, every file that does not contain Markdown output is identical; the rest differ only where the Markdown renderer does |
@@ -60,6 +62,7 @@ Shared code lives in `commonMain`. Tests run on the JVM during development; nati
 - [x] Markdown: write a renderer that matches the reference HTML, or adapt an existing library's output
 - [ ] Skip pages with a future `date` or a past `expiryDate`, as the reference does by default
 - [x] Sitemap: match the reference's `lastmod` and ordering
-- [ ] Syntax highlighting of code blocks, which the reference does while rendering Markdown
+- [x] Syntax highlighting of code blocks, which the reference does while rendering Markdown
+- [ ] Highlighting: lexers for other languages (they are left unhighlighted), and code block options such as `linenos` and `hl_lines`
 - [ ] Title collation is an approximation of the Unicode Collation Algorithm; check it against more scripts
 - [ ] Template functions: only the ones the reference site uses are implemented so far

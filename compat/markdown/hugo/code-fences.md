@@ -6,7 +6,7 @@ plain
 val a = "<b>" & 'c'
 ```
 
-```go {linenos=true}
+```go
 x
 ```
 

@@ -27,7 +27,7 @@ internal val KotlinLexer = RegexLexer(
         State(
             "package",
             listOf(
-                Rule("""[^\f\n\r\t\x0B\x85\p{Z}]+""", TokenEmitter(TokenType.NameNamespace), Pop(1)),
+                Rule("""(?:(?![\f\n\r\t\x0B\x85\p{Z}])[\s\S])+""", TokenEmitter(TokenType.NameNamespace), Pop(1)),
             ),
         ),
         State(
@@ -67,7 +67,7 @@ internal val KotlinLexer = RegexLexer(
             "root",
             listOf(
                 Rule("""(?<![^\n])[\f\n\r\t\x0B\x85\p{Z}]*\[[\s\S]*?\]""", TokenEmitter(TokenType.NameAttribute), null),
-                Rule("""[^[^\f\n\r\t\x0B\x85\p{Z}]\n]+""", TokenEmitter(TokenType.Text), null),
+                Rule("""(?:(?!(?:[\n]|(?:(?![\f\n\r\t\x0B\x85\p{Z}])[\s\S])))[\s\S])+""", TokenEmitter(TokenType.Text), null),
                 Rule("""\\\n""", TokenEmitter(TokenType.Text), null),
                 Rule("""//[^\n]*\n?""", TokenEmitter(TokenType.CommentSingle), null),
                 Rule("""/[*][\s\S]*?[*]/""", TokenEmitter(TokenType.CommentMultiline), null),
@@ -127,7 +127,7 @@ internal val CSharpLexer = RegexLexer(
             "root",
             listOf(
                 Rule("""(?<![^\n])[\f\n\r\t\x0B\x85\p{Z}]*\[[\s\S]*?\]""", TokenEmitter(TokenType.NameAttribute), null),
-                Rule("""[^[^\f\n\r\t\x0B\x85\p{Z}]\n]+""", TokenEmitter(TokenType.Text), null),
+                Rule("""(?:(?!(?:[\n]|(?:(?![\f\n\r\t\x0B\x85\p{Z}])[\s\S])))[\s\S])+""", TokenEmitter(TokenType.Text), null),
                 Rule("""\\\n""", TokenEmitter(TokenType.Text), null),
                 Rule("""///[^\n\r]*""", TokenEmitter(TokenType.CommentSpecial), null),
                 Rule("""//[^\n\r]*""", TokenEmitter(TokenType.CommentSingle), null),
@@ -190,7 +190,7 @@ internal val GroovyLexer = RegexLexer(
             "base",
             listOf(
                 Rule("""(?<![^\n])([\f\n\r\t\x0B\x85\p{Z}]*(?:[a-zA-Z_][\p{L}\p{Mn}\p{Nd}\p{Pc}.\[\]]*[\f\n\r\t\x0B\x85\p{Z}]+)+?)([a-zA-Z_][\p{L}\p{Mn}\p{Nd}\p{Pc}]*)([\f\n\r\t\x0B\x85\p{Z}]*)(\()""", ByGroups(UsingSelf("root"), TokenEmitter(TokenType.NameFunction), TokenEmitter(TokenType.Text), TokenEmitter(TokenType.Operator)), null),
-                Rule("""[^[^\f\n\r\t\x0B\x85\p{Z}]\n]+""", TokenEmitter(TokenType.Text), null),
+                Rule("""(?:(?!(?:[\n]|(?:(?![\f\n\r\t\x0B\x85\p{Z}])[\s\S])))[\s\S])+""", TokenEmitter(TokenType.Text), null),
                 Rule("""//[\s\S]*?\n""", TokenEmitter(TokenType.CommentSingle), null),
                 Rule("""/\*[\s\S]*?\*/""", TokenEmitter(TokenType.CommentMultiline), null),
                 Rule("""@[a-zA-Z_][\p{L}\p{Mn}\p{Nd}\p{Pc}.]*""", TokenEmitter(TokenType.NameDecorator), null),
@@ -255,7 +255,7 @@ internal val BashLexer = RegexLexer(
                 Rule("""\|""", TokenEmitter(TokenType.Punctuation), null),
                 Rule("""[\f\n\r\t\x0B\x85\p{Z}]+""", TokenEmitter(TokenType.Text), null),
                 Rule("""\p{Nd}+(?= |(?=\n|\z))""", TokenEmitter(TokenType.LiteralNumber), null),
-                Rule("""[^=\f\n\r\t\x0B\x85\p{Z}\[\]{}()$"\'`\\<\&|;]+""", TokenEmitter(TokenType.Text), null),
+                Rule("""(?:(?![=\f\n\r\t\x0B\x85\p{Z}\[\]{}()$"\'`\\<\&|;])[\s\S])+""", TokenEmitter(TokenType.Text), null),
                 Rule("<", TokenEmitter(TokenType.Text), null),
             ),
         ),
@@ -318,12 +318,12 @@ internal val BashLexer = RegexLexer(
                 Rule("""(?:(?<=[\p{L}\p{Mn}\p{Nd}\p{Pc}])(?![\p{L}\p{Mn}\p{Nd}\p{Pc}])|(?<![\p{L}\p{Mn}\p{Nd}\p{Pc}])(?=[\p{L}\p{Mn}\p{Nd}\p{Pc}]))(if|fi|else|while|do|done|for|then|return|function|case|select|continue|until|esac|elif)([\f\n\r\t\x0B\x85\p{Z}]*)(?:(?<=[\p{L}\p{Mn}\p{Nd}\p{Pc}])(?![\p{L}\p{Mn}\p{Nd}\p{Pc}])|(?<![\p{L}\p{Mn}\p{Nd}\p{Pc}])(?=[\p{L}\p{Mn}\p{Nd}\p{Pc}]))""", ByGroups(TokenEmitter(TokenType.Keyword), TokenEmitter(TokenType.Text)), null),
                 Rule("""(?:(?<=[\p{L}\p{Mn}\p{Nd}\p{Pc}])(?![\p{L}\p{Mn}\p{Nd}\p{Pc}])|(?<![\p{L}\p{Mn}\p{Nd}\p{Pc}])(?=[\p{L}\p{Mn}\p{Nd}\p{Pc}]))(alias|bg|bind|break|builtin|caller|cd|command|compgen|complete|declare|dirs|disown|echo|enable|eval|exec|exit|export|false|fc|fg|getopts|hash|help|history|jobs|kill|let|local|logout|popd|printf|pushd|pwd|read|readonly|set|shift|shopt|source|suspend|test|time|times|trap|true|type|typeset|ulimit|umask|unalias|unset|wait)(?=[\f\n\r\t\x0B\x85\p{Z})`])""", TokenEmitter(TokenType.NameBuiltin), null),
                 Rule("""\A#![^\n]+\n""", TokenEmitter(TokenType.CommentPreproc), null),
-                Rule("""#[^\n]*([^\f\n\r\t\x0B\x85\p{Z}]|(?=\n|\z))""", TokenEmitter(TokenType.CommentSingle), null),
-                Rule("""\\[\p{L}\p{Mn}\p{Nd}\p{Pc}[^\p{L}\p{Mn}\p{Nd}\p{Pc}]]""", TokenEmitter(TokenType.LiteralStringEscape), null),
+                Rule("""#[^\n]*((?:(?![\f\n\r\t\x0B\x85\p{Z}])[\s\S])|(?=\n|\z))""", TokenEmitter(TokenType.CommentSingle), null),
+                Rule("""\\(?:[\p{L}\p{Mn}\p{Nd}\p{Pc}]|(?:(?![\p{L}\p{Mn}\p{Nd}\p{Pc}])[\s\S]))""", TokenEmitter(TokenType.LiteralStringEscape), null),
                 Rule("""((?:(?<=[\p{L}\p{Mn}\p{Nd}\p{Pc}])(?![\p{L}\p{Mn}\p{Nd}\p{Pc}])|(?<![\p{L}\p{Mn}\p{Nd}\p{Pc}])(?=[\p{L}\p{Mn}\p{Nd}\p{Pc}]))[\p{L}\p{Mn}\p{Nd}\p{Pc}]+)([\f\n\r\t\x0B\x85\p{Z}]*)(\+?=)""", ByGroups(TokenEmitter(TokenType.NameVariable), TokenEmitter(TokenType.Text), TokenEmitter(TokenType.Operator)), null),
                 Rule("""[\[\]{}()=]""", TokenEmitter(TokenType.Operator), null),
                 Rule("<<<", TokenEmitter(TokenType.Operator), null),
-                Rule("""<<-?[\f\n\r\t\x0B\x85\p{Z}]*(\'?)\\?([\p{L}\p{Mn}\p{Nd}\p{Pc}]+)[\p{L}\p{Mn}\p{Nd}\p{Pc}[^\p{L}\p{Mn}\p{Nd}\p{Pc}]]+?\2""", TokenEmitter(TokenType.LiteralString), null),
+                Rule("""<<-?[\f\n\r\t\x0B\x85\p{Z}]*(\'?)\\?([\p{L}\p{Mn}\p{Nd}\p{Pc}]+)(?:[\p{L}\p{Mn}\p{Nd}\p{Pc}]|(?:(?![\p{L}\p{Mn}\p{Nd}\p{Pc}])[\s\S]))+?\2""", TokenEmitter(TokenType.LiteralString), null),
                 Rule("""&&|\|\|""", TokenEmitter(TokenType.Operator), null),
             ),
         ),
@@ -355,7 +355,7 @@ internal val XMLLexer = RegexLexer(
             "root",
             listOf(
                 Rule("""[^<\&]+""", TokenEmitter(TokenType.Text), null),
-                Rule("""&[^\f\n\r\t\x0B\x85\p{Z}]*?;""", TokenEmitter(TokenType.NameEntity), null),
+                Rule("""&(?:(?![\f\n\r\t\x0B\x85\p{Z}])[\s\S])*?;""", TokenEmitter(TokenType.NameEntity), null),
                 Rule("""\<\!\[CDATA\[[\s\S]*?\]\]\>""", TokenEmitter(TokenType.CommentPreproc), null),
                 Rule("<!--", TokenEmitter(TokenType.Comment), Push("comment")),
                 Rule("""<\?[\s\S]*?\?>""", TokenEmitter(TokenType.CommentPreproc), null),
@@ -386,7 +386,7 @@ internal val XMLLexer = RegexLexer(
                 Rule("""[\f\n\r\t\x0B\x85\p{Z}]+""", TokenEmitter(TokenType.Text), null),
                 Rule("\"[\\s\\S]*?\"", TokenEmitter(TokenType.LiteralString), Pop(1)),
                 Rule("""'[\s\S]*?'""", TokenEmitter(TokenType.LiteralString), Pop(1)),
-                Rule("""[^\f\n\r\t\x0B\x85\p{Z}>]+""", TokenEmitter(TokenType.LiteralString), Pop(1)),
+                Rule("""(?:(?![\f\n\r\t\x0B\x85\p{Z}>])[\s\S])+""", TokenEmitter(TokenType.LiteralString), Pop(1)),
             ),
         ),
     ),

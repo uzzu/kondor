@@ -22,6 +22,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /** Runs the development server on a free port against a small site on disk. */
@@ -45,7 +46,7 @@ class DevServerTest {
         write("layouts/404.html", "<html><body>gone</body></html>")
         write("static/s.css", "body {}")
         server = DevServer(fs, source, Path(root, "work"))
-        server.start()
+        assertTrue(server.start())
     }
 
     @AfterTest
@@ -56,6 +57,13 @@ class DevServerTest {
     }
 
     private fun url(path: String) = server.baseURL + path.removePrefix("/")
+
+    @Test
+    fun aSiteThatDoesNotBuildIsNotServed() {
+        val broken = DevServer(fs, Path(root, "missing"), Path(root, "work-broken"))
+        assertFalse(broken.start())
+        assertFalse(fs.exists(Path(root, "work-broken")))
+    }
 
     @Test
     fun servesPagesWithTheReloadScript() = runBlocking {

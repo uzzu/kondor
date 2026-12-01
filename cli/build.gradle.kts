@@ -9,9 +9,6 @@ kotlin {
         target.binaries.executable {
             baseName = "kondor"
             entryPoint = "co.uzzu.kondor.cli.main"
-            // File and line numbers in the stack traces of release binaries.
-            freeCompilerArgs += "-Xadd-light-debug=enable"
-            binaryOption("sourceInfoType", "libbacktrace")
         }
     }
 

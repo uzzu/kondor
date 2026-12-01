@@ -56,6 +56,17 @@ jobs:
           key: konan-${{ runner.os }}-${{ runner.arch }}-kotlin-${{ steps.kotlin.outputs.version }}
       - name: Test and link
         run: ./gradlew jvmTest :kondormark:${{ matrix.test }} :highlight:${{ matrix.test }} :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} --console=plain
+      # Tests run on debug binaries; this runs the optimized release binary on a page with highlighted code.
+      - name: Build a site with the release binary
+        shell: bash
+        run: |
+          site="$RUNNER_TEMP/smoke"
+          mkdir -p "$site/content/post" "$site/layouts/_default"
+          printf 'baseURL = "https://example.com/"\ntitle = "Smoke"\n' > "$site/config.toml"
+          printf '{{ .Content }}\n' > "$site/layouts/_default/single.html"
+          printf -- '---\ntitle: "Code"\n---\n\nText\n\n```kotlin\nval x = "a"\n```\n' > "$site/content/post/code.md"
+          cli/build/bin/${{ matrix.bin }} build -s "$site"
+          grep -q 'class="highlight"' "$site/public/post/code/index.html"
       - uses: actions/upload-artifact@v4
         with:
           name: kondor-${{ matrix.target }}

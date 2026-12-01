@@ -128,7 +128,7 @@ internal class RegexLexer(val config: LexerConfig, val states: List<State>) {
                 val m = rule.regex.matchAt(text, pos)
                 if (m != null) {
                     matched = rule
-                    groups = m.groupValues
+                    groups = groupValues(m)
                     break
                 }
             }
@@ -193,6 +193,20 @@ internal class RegexLexer(val config: LexerConfig, val states: List<State>) {
             }
         }
     }
+}
+
+/**
+ * The text of each group of [m], with an empty string for a group that did not take part, as `groupValues` gives.
+ * `groupValues` itself is not used: in Kotlin/Native release binaries (Kotlin 2.4.21) reading it fails with
+ * "Unexpected receiver type: kotlin.collections.ArrayList".
+ */
+private fun groupValues(m: MatchResult): List<String> {
+    val groups = m.groups
+    val values = ArrayList<String>(groups.size)
+    for (i in 0 until groups.size) {
+        values.add(groups[i]?.value.orEmpty())
+    }
+    return values
 }
 
 /** Replaces `\r\n` and `\r` with `\n`. */

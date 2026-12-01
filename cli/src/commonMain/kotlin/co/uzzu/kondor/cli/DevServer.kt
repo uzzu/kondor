@@ -55,8 +55,11 @@ class DevServer(
 
     val baseURL: String get() = "http://${if (host == "0.0.0.0") { "localhost" } else { host }}:$port/"
 
-    /** Starts listening, then builds the site once. */
-    fun start() {
+    /**
+     * Starts listening, then builds the site once. When that build fails the server is stopped again and
+     * false is returned.
+     */
+    fun start(): Boolean {
         fs.deleteRecursively(work)
         val s = embeddedServer(CIO, port = requestedPort, host = host) {
             routing {
@@ -71,7 +74,11 @@ class DevServer(
         s.start(wait = false)
         server = s
         port = runBlocking { s.engine.resolvedConnectors().first().port }
-        rebuild()
+        if (!rebuild()) {
+            stop()
+            return false
+        }
+        return true
     }
 
     fun stop() {
@@ -97,8 +104,8 @@ class DevServer(
         }
     }
 
-    /** Builds into a new directory, so that pages being served never mix two builds. */
-    private fun rebuild() {
+    /** Builds into a new directory, so that pages being served never mix two builds; returns true on success. */
+    private fun rebuild(): Boolean {
         val number = builds.value + 1
         val destination = Path(work, "build-$number")
         try {
@@ -111,9 +118,11 @@ class DevServer(
             previous?.let { fs.deleteRecursively(it) }
             result.warnings.forEach { log("warning: $it", true) }
             log("Built ${result.files.size} files", false)
+            return true
         } catch (e: RuntimeException) {
             fs.deleteRecursively(destination)
             log("Build failed: ${e.message}", true)
+            return false
         }
     }
 

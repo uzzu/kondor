@@ -9,6 +9,11 @@ kotlin {
         target.binaries.executable {
             baseName = "kondor"
             entryPoint = "co.uzzu.kondor.cli.main"
+            // TEMP: file and line numbers in Linux release stack traces while the release-only crash is fixed.
+            if (target.name == "linuxX64") {
+                freeCompilerArgs += "-Xadd-light-debug=enable"
+                binaryOption("sourceInfoType", "libbacktrace")
+            }
         }
     }
 

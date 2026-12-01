@@ -7,6 +7,16 @@ package co.uzzu.kondor.render
  * (https://github.com/gohugoio/hugo, Apache License 2.0) so that the output is identical.
  */
 internal object Embedded {
+    /**
+     * Built-in templates that `partial` finds by their short name when the site and its themes have no partial
+     * of that name, as in Hugo v0.146 and later: `partial("opengraph.html")` runs `_internal/opengraph.html`.
+     * Kotlin-style layouts have no `template` call, so this is how they reach these templates.
+     */
+    val partials: Map<String, String> = mapOf(
+        "opengraph.html" to "_internal/opengraph.html",
+        "disqus.html" to "_internal/disqus.html",
+    )
+
     val templates: Map<String, String> = mapOf(
         "_internal/alias.html" to (
             "<!DOCTYPE html>\n" +

@@ -154,6 +154,31 @@ class KotlinSyntaxTest {
     }
 
     @Test
+    fun partialFindsBuiltInTemplatesByShortName() {
+        fun store(sources: Map<String, String>) = TemplateStore(layouts(sources), embedded = false).also { store ->
+            val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
+            store.initialize(mapOf("partial" to partial))
+        }
+        val page = "[\${partial(\"disqus.html\")}]"
+        val builtIn = buildMap {
+            put("t.kt.html", page)
+            put("_internal/disqus.html", "built-in")
+            put("_internal/alias.html", "alias")
+        }
+
+        assertEquals("[built-in]", store(builtIn).lookup(listOf("t.html"), emptyList())!!.execute(Data))
+
+        val own = buildMap {
+            putAll(builtIn)
+            put("partials/disqus.html", "own")
+        }
+        assertEquals("[own]", store(own).lookup(listOf("t.html"), emptyList())!!.execute(Data))
+
+        val missing = assertFailsWith<TemplateException> { store(builtIn).partial("alias.html", Data) }
+        assertTrue(missing.message!!.contains("partial \"alias.html\" not found"), missing.message)
+    }
+
+    @Test
     fun errorsPointAtTheSource() {
         val unknown = assertFailsWith<TemplateException> { render("a\n  \${nope}") }
         assertTrue(unknown.message!!.startsWith("t.html:2:5: unknown name 'nope'"), unknown.message)

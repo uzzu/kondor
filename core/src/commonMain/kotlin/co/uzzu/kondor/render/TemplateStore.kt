@@ -91,6 +91,7 @@ class TemplateStore(sources: Map<String, LayoutSource>, embedded: Boolean = true
     fun partial(name: String, context: Any?): Any? {
         val full = if (name.startsWith("partials/")) { name } else { "partials/$name" }
         val found = listOf(full, "$full.html").firstOrNull { it in plain }
+            ?: Embedded.partials[name]?.takeIf { it in plain }
             ?: throw TemplateException("partial \"$name\" not found")
         return try {
             SafeHTML(main.execute(found, context))

@@ -123,12 +123,12 @@ internal class RegexLexer(val config: LexerConfig, val states: List<State>) {
             val state = stack.last()
             val selected = checkNotNull(rules[state]) { "unknown state $state" }
             var matched: CompiledRule? = null
-            var groups: List<String>? = null
+            var groups: Array<String>? = null
             for (rule in selected) {
                 val m = rule.regex.matchAt(text, pos)
                 if (m != null) {
                     matched = rule
-                    groups = m.groupValues
+                    groups = groupValues(m)
                     break
                 }
             }
@@ -173,7 +173,7 @@ internal class RegexLexer(val config: LexerConfig, val states: List<State>) {
             }
         }
 
-        private fun emit(e: Emitter, groups: List<String>) {
+        private fun emit(e: Emitter, groups: Array<String>) {
             when (e) {
                 is TokenEmitter -> { out.add(Token(e.type, groups[0])) }
                 is ByGroups -> {
@@ -181,7 +181,7 @@ internal class RegexLexer(val config: LexerConfig, val states: List<State>) {
                         out.add(Token(TokenType.Error, groups[0]))
                     } else {
                         for (i in e.emitters.indices) {
-                            e.emitters[i]?.let { emit(it, listOf(groups[i + 1])) }
+                            e.emitters[i]?.let { emit(it, arrayOf(groups[i + 1])) }
                         }
                     }
                 }
@@ -193,6 +193,16 @@ internal class RegexLexer(val config: LexerConfig, val states: List<State>) {
             }
         }
     }
+}
+
+/**
+ * The text of each group of [m], with an empty string for a group that did not take part, as `groupValues` gives.
+ * It is an array, not a list: in Kotlin/Native release binaries (Kotlin 2.4.21) reading the groups from a list here
+ * failed with "Unexpected receiver type: kotlin.collections.ArrayList".
+ */
+private fun groupValues(m: MatchResult): Array<String> {
+    val groups = m.groups
+    return Array(groups.size) { i -> groups[i]?.value.orEmpty() }
 }
 
 /** Replaces `\r\n` and `\r` with `\n`. */

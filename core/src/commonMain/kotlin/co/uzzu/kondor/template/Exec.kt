@@ -61,9 +61,9 @@ class Executor(private val lookup: TemplateLookup) {
         private val vars = arrayListOf(Variable("$", root))
         private var node: Node? = null
 
-        fun fail(message: String): Nothing {
+        fun fail(message: String, cause: Throwable? = null): Nothing {
             val at = node?.let { " at <${shortSource(it)}>" }.orEmpty()
-            throw TemplateException("template: ${tree.name}$at: $message")
+            throw TemplateException("template: ${tree.name}$at: $message", cause)
         }
 
         private fun shortSource(n: Node): String {
@@ -405,7 +405,7 @@ class Executor(private val lookup: TemplateLookup) {
         } catch (e: ContinueSignal) {
             throw e
         } catch (e: RuntimeException) {
-            fail("error calling $name: ${e.message}")
+            fail("error calling $name: ${e.message}", e)
         }
 
         private fun evalFunction(dot: Any?, id: IdentifierNode, args: List<Node>, final: Any?): Any? {

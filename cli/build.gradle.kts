@@ -15,6 +15,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core"))
+            implementation(project(":compat"))
             implementation(libs.clikt)
             implementation(libs.ktor.server.core)
             implementation(libs.ktor.server.cio)

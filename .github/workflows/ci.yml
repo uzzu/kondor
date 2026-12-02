@@ -55,7 +55,7 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ runner.arch }}-kotlin-${{ steps.kotlin.outputs.version }}
       - name: Test and link
-        run: ./gradlew jvmTest :kondormark:${{ matrix.test }} :highlight:${{ matrix.test }} :core:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} --console=plain
+        run: ./gradlew jvmTest :kondormark:${{ matrix.test }} :highlight:${{ matrix.test }} :core:${{ matrix.test }} :compat:${{ matrix.test }} :testing:${{ matrix.test }} :cli:linkReleaseExecutable${{ matrix.target }} --console=plain
       # Tests run on debug binaries; this runs the optimized release binary on a page with highlighted code.
       - name: Build a site with the release binary
         shell: bash

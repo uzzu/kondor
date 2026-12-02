@@ -27,7 +27,8 @@ mise picks the archive for your OS and CPU, checks it against the release checks
 | --- | --- |
 | `core` | Reading and writing sites |
 | `cli` | The `kondor` command |
-| `compat` | Output comparison with the reference, and scripts that generate test cases from it (Markdown, syntax highlighting) |
+| `compat` | Output comparison with the reference (`compat-export` and `compat-diff`), and scripts that generate test cases from it (Markdown, syntax highlighting) |
+| `testing` | Helpers for the tests of the other modules |
 
 ## Development
 

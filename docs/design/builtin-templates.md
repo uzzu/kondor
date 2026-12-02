@@ -1,6 +1,6 @@
 # Step 6: Built-in templates in the Kotlin-style syntax
 
-Status: proposed · Last updated: 2026-12-02
+Status: accepted · Last updated: 2026-12-02
 
 Layouts, shortcode templates and content are now written only in the Kotlin-style syntax. The built-in templates are still the reference generator's own Go templates, copied into `Embedded.kt`: alias, opengraph, disqus, RSS, sitemap, the `gist` shortcode and the `_funcs/get-page-images` partial they share. Step 6 rewrites them in the Kotlin-style syntax, so that kondor holds no template text in the Go syntax.
 
@@ -16,8 +16,8 @@ Each template was written out in the Kotlin-style syntax to find what is missing
 | `_internal/shortcodes/gist.html` | Nothing in the syntax. kondor must treat `_internal/shortcodes/` as shortcode templates, so that `args` is known there |
 | `_internal/_default/sitemap.xml` | Nothing. Exact white space needs `${"\n"}` and `${"  "}` in places (section 5) |
 | `_internal/disqus.html` | Nothing |
-| `_internal/_default/rss.xml` | Local values (1), type checks (3), `transform.xmlEscape` (4) |
-| `partials/_funcs/get-page-images.html` | Local values (1), a returned value (2), `urls.parse` (4) |
+| `_internal/_default/rss.xml` | Local values (1), type checks (3), `xmlEscape` (4) |
+| `partials/_funcs/get-page-images.html` | Local values (1), a returned value (2), `parseUrl` (4) |
 | `_internal/opengraph.html` | A partial's returned value (2), type checks (3) |
 
 ## 1. Local values
@@ -58,13 +58,13 @@ ${ val author = site.params.author }
 ${ val authorEmail = if (author is Map) author["email"] ?: "" else "" }
 ```
 
-## 4. Functions in a namespace
+## 4. Functions the reference keeps in a namespace
 
 Some template functions are only reached through a namespace in the reference: `urls.Parse`, `transform.XMLEscape`. A layout can call every other function by name.
 
-Proposal: `urls` and `transform` as names, with members in camelCase: `urls.parse(img).scheme`, `transform.xmlEscape(post.summary)`. Other namespaces are added when a template needs them.
+Decision: top-level functions, named in camelCase with acronyms written as words: `parseUrl(img).scheme`, `xmlEscape(post.summary)`. Others are added as top-level functions when a template needs them.
 
-Considered: top-level names such as `xmlEscape(...)`. Rejected, because a namespace keeps the reference's documentation usable and avoids clashes.
+Considered: namespaces as names, such as `urls.parse(...)`. Rejected, to keep one flat set of function names.
 
 ## 5. White space
 
@@ -100,12 +100,12 @@ No new syntax. This is longer than the Go version, but each case is explicit.
 ## Order of work
 
 1. alias, gist, sitemap and disqus, which need no new syntax, together with the `_internal/shortcodes/` fix.
-2. `val`, `is` and the `urls` and `transform` namespaces, then rss.
-3. `return`, then get-page-images and opengraph.
+2. `val`, `is` and `xmlEscape`, then rss.
+3. `return` and `parseUrl`, then get-page-images and opengraph.
 
 Each step ends with the comparison on the reference site at 0 differing files. Because the reference site exercises only part of opengraph, a small test site is added to `compat/` with page images, tags, series, audio, videos, `social` params and a non-default locale.
 
-`compat-export` keeps failing on `val`, `return`, `is` and namespaces in a site's own layouts until a site needs them. The built-in templates are never exported, since the reference uses its own.
+`compat-export` keeps failing on `val`, `return`, `is`, `parseUrl` and `xmlEscape` in a site's own layouts until a site needs them. The built-in templates are never exported, since the reference uses its own.
 
 ## What this does not do
 
@@ -113,8 +113,12 @@ Layouts in the Kotlin-style syntax are compiled to Go template text, which the G
 
 The sitemap's alternate-language links (`.IsTranslated`, `.Translations`) are not exercised by any test site, since kondor builds single-language sites only. They are still written, to keep the template whole.
 
+## Decisions
+
+- [x] Local values, `return`, `is`, and printing exact white space instead of a trim marker: accepted as proposed (2026-12-02).
+- [x] `return value` as a statement in partials (2026-12-02).
+- [x] Top-level functions in camelCase (`parseUrl`, `xmlEscape`) rather than namespaces (2026-12-02).
+
 ## Open questions
 
-- [ ] `return value` as a statement, or a partial whose whole text is one expression.
-- [ ] Namespaces (`urls.parse`) or top-level names (`parseURL`).
 - [ ] Whether `val` is also allowed in content. Proposed: no, as with other expressions.

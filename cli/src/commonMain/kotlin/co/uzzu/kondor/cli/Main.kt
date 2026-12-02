@@ -2,17 +2,14 @@ package co.uzzu.kondor.cli
 
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.findOrSetObject
-import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.main
 import com.github.ajalt.clikt.core.subcommands
-import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.versionOption
 import co.uzzu.kondor.Kondor
 import co.uzzu.kondor.build.BuildOptions
 import co.uzzu.kondor.build.SiteBuilder
 import co.uzzu.kondor.time.GoTime
-import co.uzzu.kondor.compat.TreeDiff
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlin.time.Clock
@@ -55,24 +52,6 @@ class BuildCommand : CliktCommand(name = "build") {
     }
 }
 
-/** Development command that compares Hugo's output with kondor's. */
-class CompatDiffCommand : CliktCommand(name = "compat-diff") {
-    private val expected by argument(help = "Hugo output directory")
-    private val actual by argument(help = "kondor output directory")
-
-    override fun run() {
-        if (!SystemFileSystem.exists(Path(expected))) {
-            echo("expected directory not found: $expected", err = true)
-            throw ProgramResult(2)
-        }
-        val diff = TreeDiff.compare(SystemFileSystem, Path(expected), Path(actual))
-        echo(diff.summary())
-        if (!diff.isIdentical) {
-            throw ProgramResult(1)
-        }
-    }
-}
-
 fun main(args: Array<String>) = KondorCommand()
-    .subcommands(BuildCommand(), ServeCommand(), CompatDiffCommand())
+    .subcommands(BuildCommand(), ServeCommand())
     .main(args)

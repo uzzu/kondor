@@ -56,21 +56,21 @@ class ContentSyntaxTest {
     private fun page(root: Path, rel: String = "post/a/index.html"): String = build(root).first.getValue(rel)
 
     @Test
-    fun bothSyntaxesBuildTheSameContent() {
-        site(Path(tmp, "go"), null, GoSite)
+    fun shortcodeCallsAreRendered() {
         site(Path(tmp, "kotlin"), "kotlin", KotlinSite)
 
-        val (go, _) = build(Path(tmp, "go"))
-        val (kotlin, warnings) = build(Path(tmp, "kotlin"))
+        val (pages, warnings) = build(Path(tmp, "kotlin"))
 
-        val html = kotlin.getValue("post/a/index.html")
         assertSoftly {
-            assertEquals(go.getValue("post/a/index.html"), html)
+            assertEquals(Expected, pages.getValue("post/a/index.html"))
             assertEquals(emptyList(), warnings)
-            assertTrue(html.contains("""Intro <span class="tag">x</span> text."""), html)
-            assertTrue(html.contains("""<script src="https://gist.github.com/uzzu/abc.js?file=file.kt"></script>"""), html)
-            assertTrue(html.contains("""<aside><h4>T</h4>Some <strong>bold</strong> <span class="tag">y</span>.</aside>"""), html)
         }
+    }
+
+    @Test
+    fun theSyntaxSettingCanBeLeftOut() {
+        site(Path(tmp, "default"), null, KotlinSite)
+        assertEquals(Expected, page(Path(tmp, "default")))
     }
 
     @Test
@@ -149,50 +149,35 @@ class ContentSyntaxTest {
     }
 
     @Test
-    fun aKotlinSiteCanUseAThemeInTheCompatibilitySyntax() {
-        val root = Path(tmp, "mixed")
-        site(
-            root,
-            "kotlin",
-            mapOf(
-                "content/post/a.md" to KotlinSite.getValue("content/post/a.md"),
-                "themes/t/theme.toml" to "name = \"T\"",
-            ) + GoSite.filterKeys { it.startsWith("layouts/") }.mapKeys { "themes/t/${it.key}" },
-        )
-        write(
-            Path(root, "config.toml"),
-            "baseURL = \"https://example.com/\"\ntitle = \"Example\"\ntheme = \"t\"\nsyntax = \"kotlin\"\n" +
-                "[markup.goldmark.renderer]\nunsafe = true",
-        )
-        site(Path(tmp, "go"), null, GoSite)
-        assertEquals(page(Path(tmp, "go")), page(root))
+    fun theGoSyntaxIsAnError() {
+        site(Path(tmp, "go"), "go", KotlinLayouts)
+        val own = assertFailsWith<IllegalArgumentException> { build(Path(tmp, "go")) }
+        assertTrue(own.message!!.startsWith("config.toml: syntax = \"go\" is no longer supported"), own.message)
+
+        val root = Path(tmp, "theme")
+        site(root, null, KotlinSite)
+        write(Path(root, "config.toml"), "baseURL = \"https://example.com/\"\ntitle = \"Example\"\ntheme = \"t\"\n")
+        write(Path(root, "themes/t/theme.toml"), "name = \"T\"\nsyntax = \"go\"\n")
+        val theme = assertFailsWith<IllegalArgumentException> { build(root) }
+        assertTrue(theme.message!!.startsWith("t/theme.toml: syntax = \"go\" is no longer supported"), theme.message)
     }
 
     @Test
     fun anUnknownSyntaxIsAnError() {
         site(Path(tmp, "bad"), "groovy", KotlinLayouts)
         val e = assertFailsWith<IllegalArgumentException> { build(Path(tmp, "bad")) }
-        assertEquals("config.toml: syntax must be \"go\" or \"kotlin\", not \"groovy\"", e.message)
+        assertEquals("config.toml: syntax must be \"kotlin\", not \"groovy\"", e.message)
     }
 
     private companion object {
-        val GoSite = mapOf(
-            "layouts/_default/single.html" to "<main>{{ .Content }}</main>",
-            "layouts/shortcodes/tag.html" to """<span class="tag">{{ .Get 0 }}</span>""",
-            "layouts/shortcodes/note.html" to """<aside><h4>{{ .Get "title" }}</h4>{{ .Inner | markdownify }}</aside>""",
-            "content/post/a.md" to """
-                ---
-                title: A
-                ---
-                Intro {{< tag "x" >}} text.
+        /** The page that the same site, written in the reference syntax, built. */
+        val Expected = """
+            <main><p>Intro <span class="tag">x</span> text.</p>
+            <script src="https://gist.github.com/uzzu/abc.js?file=file.kt"></script>
 
-                {{< gist uzzu abc file.kt >}}
-
-                {{< note title="T" >}}
-                Some **bold** {{< tag y >}}.
-                {{< /note >}}
-            """,
-        )
+            <aside><h4>T</h4>Some <strong>bold</strong> <span class="tag">y</span>.</aside>
+            </main>
+        """.trimIndent()
 
         val KotlinLayouts = mapOf(
             "layouts/_default/single.html" to "<main>${'$'}{page.content}</main>",

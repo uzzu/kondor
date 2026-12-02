@@ -1,3 +1,0 @@
-# Copy this file to compat/sites.txt (not committed) and list the sites to test.
-# Format: name repository commit   (submodules are fetched recursively)
-example https://github.com/OWNER/REPO.git 0000000000000000000000000000000000000000

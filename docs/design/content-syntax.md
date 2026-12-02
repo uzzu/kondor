@@ -2,6 +2,8 @@
 
 Status: implemented · Last updated: 2026-11-29
 
+> **Update 2026-12-02:** the compatibility syntax has been retired. Layouts, shortcode templates and content are written in the Kotlin-style syntax only; `syntax` may be left out or set to `kotlin`, and `syntax = "go"` is an error. What this document says about compatibility layouts and the `go` setting describes the state before then.
+
 Step 4 gave layouts a Kotlin-style syntax. Content files still need the reference generator's own syntax wherever they call a shortcode. Step 5 lets an article be written without it, so that a site can leave the compatibility syntax behind entirely.
 
 The goal is for the Kotlin-style syntax to replace the compatibility syntax, not to sit beside it. So the syntax is chosen by a setting, not by the file name: files keep their usual names (`.md`, `.html`), and step 4's `.kt.html` names go away.

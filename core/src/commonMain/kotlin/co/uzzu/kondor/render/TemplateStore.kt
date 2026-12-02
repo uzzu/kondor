@@ -1,6 +1,5 @@
 package co.uzzu.kondor.render
 
-import co.uzzu.kondor.config.Syntax
 import co.uzzu.kondor.template.SafeHTML
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.TemplateFunction
@@ -11,9 +10,6 @@ import co.uzzu.kondor.template.kotlin.KotlinTemplates
 /** Raised by the `return` function of a partial to hand back its value. */
 class ReturnSignal(val value: Any?) : TemplateSignal("return")
 
-/** The text of a layout file and the syntax it is written in. */
-data class LayoutSource(val text: String, val syntax: Syntax = Syntax.Go)
-
 /** A template ready to run: the set it lives in and its name there. */
 class Executable(private val set: HtmlTemplateSet, val name: String) {
     fun execute(data: Any?): String = set.execute(name, data)
@@ -21,31 +17,27 @@ class Executable(private val set: HtmlTemplateSet, val name: String) {
 
 /**
  * All layout templates of a site: the theme's, the site's (which win on conflict) and the built-in ones.
- * Templates that only `define` blocks are combined with the matching `baseof` template when looked up.
- * Layouts in the Kotlin-style syntax are compiled to Go templates first.
+ * Layouts that `extends` a base template are combined with the matching `baseof` template when looked up.
+ *
+ * Layouts are written in the Kotlin-style syntax and compiled to Go templates, which run on the Go template
+ * engine. The built-in templates, copied from the reference generator, are Go templates themselves.
  */
-class TemplateStore(sources: Map<String, LayoutSource>, embedded: Boolean = true) {
+class TemplateStore(layouts: Map<String, String>, embedded: Map<String, String> = Embedded.templates) {
     private data class Source(val text: String, val kotlin: Boolean, val extendsBase: Boolean)
 
     private val kotlinTemplates = KotlinTemplates()
 
     private val sources: Map<String, Source> = LinkedHashMap<String, Source>().apply {
-        for ((name, layout) in sources) {
-            if (layout.syntax == Syntax.Kotlin) {
-                val compiled = kotlinTemplates.compile(name, layout.text)
-                put(name, Source(compiled.text, kotlin = true, extendsBase = compiled.extendsBase))
-            } else {
-                put(name, Source(layout.text, kotlin = false, extendsBase = false))
-            }
+        for ((name, text) in layouts) {
+            val compiled = kotlinTemplates.compile(name, text)
+            put(name, Source(compiled.text, kotlin = true, extendsBase = compiled.extendsBase))
         }
-        if (embedded) {
-            Embedded.templates.forEach { (name, text) -> getOrPut(name) { Source(text, kotlin = false, extendsBase = false) } }
-        }
+        embedded.forEach { (name, text) -> getOrPut(name) { Source(text, kotlin = false, extendsBase = false) } }
     }
 
     private val baseof = this.sources.filterKeys { isBaseTemplatePath(it) }
     private val needsBaseof = this.sources.filter { (name, source) ->
-        name !in baseof && !noBaseNeeded(name) && (source.extendsBase || !source.kotlin && needsBaseTemplate(source.text))
+        name !in baseof && !noBaseNeeded(name) && source.extendsBase
     }
     private val plain = this.sources.filterKeys { it !in baseof && it !in needsBaseof }
 
@@ -107,59 +99,11 @@ class TemplateStore(sources: Map<String, LayoutSource>, embedded: Boolean = true
         return main.execute(found, context)
     }
 
-    companion object {
-        private const val CommentOpen = "{{/*"
-        private const val TrimCommentOpen = "{{- /*"
-        private const val CommentClose = "*/}}"
-        private const val TrimCommentClose = "*/ -}}"
-        private val DefineAtStart = Regex("""^\{\{-?\s*define""")
-
+    private companion object {
         fun isBaseTemplatePath(name: String): Boolean = name.substringAfterLast('/').contains("baseof")
 
-        private fun noBaseNeeded(name: String): Boolean =
+        fun noBaseNeeded(name: String): Boolean =
             name.startsWith("shortcodes/") || name.startsWith("partials/") || name.contains("_markup/") ||
                 name.startsWith("_internal/")
-
-        /** True when the first action of the template, after white space and comments, is a `define`. */
-        @Suppress("CyclomaticComplexMethod")
-        fun needsBaseTemplate(text: String): Boolean {
-            var i = 0
-            var inComment = false
-            var idx = -1
-            while (i < text.length) {
-                when {
-                    !inComment && text.startsWith(CommentOpen, i) -> {
-                        inComment = true
-                        i += CommentOpen.length
-                    }
-                    !inComment && text.startsWith(TrimCommentOpen, i) -> {
-                        inComment = true
-                        i += TrimCommentOpen.length
-                    }
-                    inComment && text.startsWith(CommentClose, i) -> {
-                        inComment = false
-                        i += CommentClose.length
-                    }
-                    inComment && text.startsWith(TrimCommentClose, i) -> {
-                        inComment = false
-                        i += TrimCommentClose.length
-                    }
-                    inComment -> {
-                        i++
-                    }
-                    text.startsWith("{{", i) -> {
-                        idx = i
-                        break
-                    }
-                    !text[i].isWhitespace() -> {
-                        break
-                    }
-                    else -> {
-                        i++
-                    }
-                }
-            }
-            return idx != -1 && DefineAtStart.containsMatchIn(text.substring(idx))
-        }
     }
 }

@@ -1,6 +1,5 @@
 package co.uzzu.kondor.render
 
-import co.uzzu.kondor.config.Syntax
 import co.uzzu.kondor.markup.MarkdownRenderer
 import co.uzzu.kondor.template.SafeHTML
 import co.uzzu.kondor.template.TemplateException
@@ -42,15 +41,10 @@ class ContentPipeline(private val rs: RenderSite, private val markdown: Markdown
     }
 
     /** Replaces the shortcode calls in [text], which starts at [offset] in the page body, with tokens. */
-    private fun extract(page: PageObject, text: String, offset: Int): ExtractedContent = when (rs.config.syntax) {
-        Syntax.Go -> {
-            Shortcodes.extract(text)
-        }
-        Syntax.Kotlin -> {
-            val p = page.page
-            val file = "content/" + (p.sourcePath ?: "")
-            KotlinContent(file, p.body, p.bodyLine) { rs.warnings += it }.extract(text, offset)
-        }
+    private fun extract(page: PageObject, text: String, offset: Int): ExtractedContent {
+        val p = page.page
+        val file = "content/" + (p.sourcePath ?: "")
+        return KotlinContent(file, p.body, p.bodyLine) { rs.warnings += it }.extract(text, offset)
     }
 
     private fun replaceDivider(text: String): Pair<String, Boolean> {
@@ -115,131 +109,10 @@ data class ShortcodeCall(
 /** Content with its shortcodes replaced by placeholder tokens. */
 data class ExtractedContent(val text: String, val calls: Map<String, ShortcodeCall>)
 
-/** Finds `{{< name args >}}` and `{{% name args %}}` calls, with optional closing tags. */
+/** The placeholder tokens that stand for shortcode calls while the content is rendered as Markdown. */
 object Shortcodes {
     const val Prefix = "KONDORSHORTCODE"
     const val Suffix = "HBHB"
-    private const val OpenClosing = 2
-    private const val OpenName = 3
-    private const val OpenArgs = 4
-    private const val OpenSelfClose = 5
-
-    private val Open = Regex("""\{\{([<%])\s*(/?)\s*([A-Za-z0-9_./-]+)([\s\S]*?)\s*(/?)\s*([>%])}}""")
-
-    fun extract(text: String): ExtractedContent {
-        val calls = LinkedHashMap<String, ShortcodeCall>()
-        val sb = StringBuilder()
-        var pos = 0
-        var ordinal = 0
-        while (true) {
-            val m = Open.find(text, pos) ?: break
-            val closing = m.groupValues[OpenClosing]
-            val name = m.groupValues[OpenName]
-            if (closing.isNotEmpty()) {
-                // A stray closing tag: keep it as text.
-                sb.append(text, pos, m.range.last + 1)
-                pos = m.range.last + 1
-                continue
-            }
-            sb.append(text, pos, m.range.first)
-            var end = m.range.last + 1
-            var inner: String? = null
-            if (m.groupValues[OpenSelfClose].isEmpty()) {
-                val close = Regex("""\{\{[<%]\s*/\s*${Regex.escape(name)}\s*[>%]}}""").find(text, end)
-                if (close != null && !hasOpenBefore(text, end, close.range.first, name)) {
-                    inner = text.substring(end, close.range.first)
-                    end = close.range.last + 1
-                }
-            }
-            val (positional, named) = parseArgs(m.groupValues[OpenArgs])
-            val token = "$Prefix-s$ordinal-$Suffix"
-            calls[token] = ShortcodeCall(name, positional, named, inner, ordinal)
-            sb.append(token)
-            ordinal++
-            pos = end
-        }
-        sb.append(text, pos, text.length)
-        return ExtractedContent(sb.toString(), calls)
-    }
-
-    private fun hasOpenBefore(text: String, from: Int, to: Int, name: String): Boolean =
-        Regex("""\{\{[<%]\s*${Regex.escape(name)}[\s>%/]""").containsMatchIn(text.substring(from, to))
-
-    private fun parseArgs(args: String): Pair<List<Any?>, Map<String, Any?>> {
-        val positional = mutableListOf<Any?>()
-        val named = LinkedHashMap<String, Any?>()
-        var i = 0
-        val s = args.trim()
-        while (i < s.length) {
-            while (i < s.length && s[i].isWhitespace()) {
-                i++
-            }
-            if (i >= s.length) {
-                break
-            }
-            val keyMatch = Regex("^([A-Za-z0-9_-]+)=").find(s.substring(i))
-            var key: String? = null
-            if (keyMatch != null) {
-                key = keyMatch.groupValues[1]
-                i += keyMatch.value.length
-            }
-            val (value, next) = readValue(s, i)
-            i = next
-            if (key != null) {
-                named[key] = value
-            } else {
-                positional += value
-            }
-        }
-        return positional to named
-    }
-
-    private fun readValue(s: String, start: Int): Pair<Any?, Int> {
-        if (start >= s.length) {
-            return "" to start
-        }
-        if (s[start] == '"' || s[start] == '`') {
-            return readQuoted(s, start)
-        }
-        var i = start
-        while (i < s.length && !s[i].isWhitespace()) {
-            i++
-        }
-        return literal(s.substring(start, i)) to i
-    }
-
-    private fun readQuoted(s: String, start: Int): Pair<String, Int> {
-        val q = s[start]
-        val sb = StringBuilder()
-        var i = start + 1
-        while (i < s.length && s[i] != q) {
-            val escaped = q == '"' && s[i] == '\\'
-            if (escaped && i + 1 < s.length) {
-                i++
-            }
-            sb.append(s[i])
-            i++
-        }
-        return sb.toString() to i + 1
-    }
-
-    private fun literal(raw: String): Any = when {
-        raw == "true" -> {
-            true
-        }
-        raw == "false" -> {
-            false
-        }
-        raw.toLongOrNull() != null -> {
-            raw.toLong()
-        }
-        raw.toDoubleOrNull() != null && '.' in raw -> {
-            raw.toDouble()
-        }
-        else -> {
-            raw
-        }
-    }
 }
 
 /** The `.` of a shortcode template. */

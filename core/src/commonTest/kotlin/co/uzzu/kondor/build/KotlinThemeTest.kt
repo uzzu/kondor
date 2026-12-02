@@ -2,18 +2,19 @@
 
 package co.uzzu.kondor.build
 
+import co.uzzu.kondor.Kondor
 import co.uzzu.kondor.io.deleteRecursively
 import co.uzzu.kondor.io.readText
 import co.uzzu.kondor.io.writeText
+import co.uzzu.kondor.testing.assertSoftly
 import co.uzzu.kondor.testing.createTempDir
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
-/** The same theme written in both template syntaxes builds the same pages. */
+/** A theme written in the Kotlin-style syntax builds the pages that the same theme in the reference syntax built. */
 class KotlinThemeTest {
     private val fs = SystemFileSystem
     private val tmp = createTempDir()
@@ -68,9 +69,7 @@ class KotlinThemeTest {
             """,
         )
         layouts.forEach { (name, text) -> write(Path(root, "themes", theme, "layouts", name), text) }
-        if (theme == "kotlin") {
-            write(Path(root, "themes", theme, "theme.toml"), "name = \"Kotlin\"\nsyntax = \"kotlin\"\n")
-        }
+        write(Path(root, "themes", theme, "theme.toml"), "name = \"Kotlin\"\nsyntax = \"kotlin\"\n")
     }
 
     private fun build(root: Path): Map<String, String> {
@@ -81,75 +80,37 @@ class KotlinThemeTest {
         }
     }
 
-    /** Compares markup without the white space between tags, which the two syntaxes lay out differently. */
+    /** Markup without the white space between tags, which the syntaxes lay out differently. */
     private fun normalize(html: String): String =
         html.replace(Regex("""\s+"""), " ").replace(Regex(""">\s+<"""), "><").replace(Regex("""\s+<"""), "<").trim()
 
     @Test
-    fun bothSyntaxesBuildTheSamePages() {
-        site(Path(tmp, "compat"), "compat", Compat)
+    fun buildsTheExpectedPages() {
         site(Path(tmp, "kotlin"), "kotlin", Kotlin)
 
-        val compat = build(Path(tmp, "compat"))
-        val kotlin = build(Path(tmp, "kotlin"))
+        val pages = build(Path(tmp, "kotlin")).filterKeys { it.endsWith(".html") }
 
-        assertEquals(compat.keys, kotlin.keys)
-        for ((rel, html) in compat) {
-            assertEquals(normalize(html), normalize(kotlin.getValue(rel)), rel)
+        assertSoftly {
+            assertEquals(Expected.keys, pages.keys)
+            for ((rel, html) in Expected) {
+                assertEquals(html, pages[rel]?.let(::normalize), rel)
+            }
         }
-        val single = kotlin.getValue("post/a/index.html")
-        assertTrue(single.contains("""<time datetime="2020-01-02T10:00:00&#43;09:00">Jan 2, 2020</time>"""), single)
-        assertTrue(single.contains("""<li><a href="/tags/native/">native</a></li>"""), single)
     }
 
     private companion object {
-        val Compat = mapOf(
-            "_default/baseof.html" to """
-                <!DOCTYPE html>
-                <html lang="{{ .Site.LanguageCode }}">
-                <head><title>{{ block "title" . }}{{ .Site.Title }}{{ end }}</title></head>
-                <body>
-                {{ partial "header.html" . }}
-                {{ block "main" . }}{{ end }}
-                </body>
-                </html>
-            """,
-            "partials/header.html" to """
-                <header><a href="{{ "/" | relURL }}">{{ .Site.Title }}</a>{{ if .IsHome }} (home){{ end }}</header>
-            """,
-            "_default/single.html" to """
-                {{ define "title" }}{{ .Title }} | {{ .Site.Title }}{{ end }}
-                {{ define "main" }}
-                <article>
-                  <h1>{{ .Title }}</h1>
-                  <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
-                  {{ with .Params.tags }}<ul>{{ range . }}<li><a href="{{ "tags/" | relURL }}{{ . | urlize }}/">{{ . }}</a></li>{{ end }}</ul>{{ end }}
-                  {{ .Content }}
-                </article>
-                {{ end }}
-            """,
-            "_default/list.html" to """
-                {{ define "main" }}
-                <h1>{{ .Title }}</h1>
-                <ul>
-                {{ range .Pages.ByTitle }}
-                  <li><a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ if .Draft }} draft{{ end }}</li>
-                {{ end }}
-                </ul>
-                {{ if gt (len .Pages) 1 }}<p>{{ len .Pages }} pages</p>{{ else }}<p>few</p>{{ end }}
-                {{ end }}
-            """,
-            "index.html" to """
-                {{ define "main" }}
-                {{ ${'$'}posts := where .Site.RegularPages "Section" "post" }}
-                <ul>
-                {{ range first 5 ${'$'}posts }}
-                <li>{{ .Date.Format "2006-01-02" }} {{ .Title }}{{ with .Summary }}: {{ . | plainify }}{{ end }}</li>
-                {{ end }}
-                </ul>
-                {{ end }}
-            """,
-            "404.html" to """{{ define "main" }}<p>not found</p>{{ end }}""",
+        /** The pages that the same theme, written in the reference syntax, built; without white space between tags. */
+        val Expected = mapOf(
+            "404.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>Example</title></head><body><header><a href=\"/\">Example</a></header><p>not found</p></body></html>",
+            "about/index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>About | Example</title></head><body><header><a href=\"/\">Example</a></header><article><h1>About</h1><time datetime=\"0001-01-01T00:00:00Z\">Jan 1, 0001</time><p>Me.</p></article></body></html>",
+            "categories/index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>Example</title></head><body><header><a href=\"/\">Example</a></header><h1>Categories</h1><ul></ul><p>few</p></body></html>",
+            "index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><meta name=\"generator\" content=\"kondor ${Kondor.Version}\"><title>Example</title></head><body><header><a href=\"/\">Example</a> (home)</header><ul><li>2021-03-04 Second: Another post.</li><li>2020-01-02 First: Hello world.</li></ul></body></html>",
+            "post/a/index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>First | Example</title></head><body><header><a href=\"/\">Example</a></header><article><h1>First</h1><time datetime=\"2020-01-02T10:00:00&#43;09:00\">Jan 2, 2020</time><ul><li><a href=\"/tags/kotlin/\">kotlin</a></li><li><a href=\"/tags/native/\">native</a></li></ul><p>Hello<!-- raw HTML omitted -->world<!-- raw HTML omitted -->.</p></article></body></html>",
+            "post/b/index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>Second | Example</title></head><body><header><a href=\"/\">Example</a></header><article><h1>Second</h1><time datetime=\"2021-03-04T05:06:07Z\">Mar 4, 2021</time><p>Another post.</p></article></body></html>",
+            "post/index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>Example</title></head><body><header><a href=\"/\">Example</a></header><h1>Posts</h1><ul><li><a href=\"/post/a/\">First</a></li><li><a href=\"/post/b/\">Second</a></li></ul><p>2 pages</p></body></html>",
+            "tags/index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>Example</title></head><body><header><a href=\"/\">Example</a></header><h1>Tags</h1><ul><li><a href=\"/tags/kotlin/\">Kotlin</a></li><li><a href=\"/tags/native/\">Native</a></li></ul><p>2 pages</p></body></html>",
+            "tags/kotlin/index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>Example</title></head><body><header><a href=\"/\">Example</a></header><h1>Kotlin</h1><ul><li><a href=\"/post/a/\">First</a></li></ul><p>few</p></body></html>",
+            "tags/native/index.html" to "<!DOCTYPE html><html lang=\"en-us\"><head><title>Example</title></head><body><header><a href=\"/\">Example</a></header><h1>Native</h1><ul><li><a href=\"/post/a/\">First</a></li></ul><p>few</p></body></html>",
         )
 
         val Kotlin = mapOf(

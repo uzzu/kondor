@@ -1,6 +1,6 @@
 # kondor plan
 
-Last updated: 2026-11-29 · uzzu
+Last updated: 2026-12-02 · uzzu
 
 kondor is a static site generator written in Kotlin/Native, inspired by Hugo.
 
@@ -37,19 +37,20 @@ flowchart LR
 | CLI | Clikt 5.2.1 | In place |
 | YAML front matter | kaml 0.104.0 | In place |
 | TOML (config and front matter) | Small custom parser (`co.uzzu.kondor.config.Toml`) | In place |
-| Templates | Port of Go's `text/template` and `html/template` (`co.uzzu.kondor.template`), checked against Go's output | In place |
+| Templates | The Kotlin-style syntax (`co.uzzu.kondor.template.kotlin`), compiled to and run on a port of Go's `text/template` and `html/template` (`co.uzzu.kondor.template`), which is checked against Go's output and also runs the built-in templates | In place |
 | Development server | Ktor 3.6.1 (CIO engine) | In place |
 | Markdown | Port of goldmark 1.7.8 with Hugo's extensions and renderers (the `kondormark` module, package `co.uzzu.kondor.markup.kondormark`), checked against Hugo's output | In place |
 | Syntax highlighting | Port of Chroma 2.14.0 (the `highlight` module, package `co.uzzu.kondor.highlight`): its regex lexer engine and HTML formatter, the monokai style, and the Kotlin, C#, Groovy, Bash and XML lexers generated from Chroma's definitions by `compat/chroma/gen.py` | In place |
 
 Shared code lives in `commonMain`. Tests run on the JVM during development; native builds and tests run in CI.
 
-**Testing**: `compat/build-expected.sh` builds the sites listed in `compat/sites.txt` (kept out of the repository) to produce the expected output, and `compat/run.sh` compares kondor's output with it file by file.
+**Testing**: the Markdown and syntax highlighting tests use cases generated from the reference by the scripts under `compat/`. Site builds are tested with small sites in `core`'s tests, whose expected output was built from the same sites in the reference syntax.
 
 ## Progress
 
 | Date | Done |
 | --- | --- |
+| 2026-12-02 | The compatibility syntax is retired. Layouts, shortcode templates and content are written in the Kotlin-style syntax only, `syntax = "go"` is an error, and `{{< >}}` in content is plain text with a warning. The built-in templates stay as they are. The site comparison scripts and the `compat-diff` command are removed, since kondor no longer builds a site that the reference can build |
 | 2026-11-30 | Syntax highlighting: Chroma's lexer engine and HTML formatter with Hugo's default settings. The reference site's output is now identical to the reference (0 differing files) |
 | 2026-11-29 | Markdown: goldmark ported with the extensions and renderers Hugo sets up (tables, strikethrough, linkify, task lists, typographer, definition lists, footnotes, heading IDs, `unsafe`). It matches Hugo on 785 inputs, from the CommonMark spec, goldmark's tests and Hugo's renderers. On the reference site, the only files that still differ are the 11 with highlighted code |
 | 2026-11-29 | Step 5: `syntax` setting in the site config and `theme.toml` in place of `.kt.html` names; shortcode calls `${ name(args) { body } }` in content, left alone inside code; shortcode templates with `args`, `inner`, `parent`, `ordinal`, `name`; `markdownify`; warnings for leftover `{{< >}}`. On the reference site, switching to `syntax = "kotlin"` and rewriting its 2 calls leaves the output unchanged |

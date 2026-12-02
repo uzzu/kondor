@@ -1,0 +1,2 @@
+# Built-in templates are compiled in as written; their line endings are part of the output.
+core/src/templates/** text eol=lf

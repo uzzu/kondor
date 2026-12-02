@@ -1,0 +1,8 @@
+${ extends("baseof") }
+${ block("main") {
+<ul>
+${ for (p in page.pages) {
+<li><a href="${p.relPermalink}">${p.title}</a></li>
+} }
+</ul>
+} }

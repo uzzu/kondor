@@ -81,6 +81,12 @@ ${"  "}${ for (p in context.pages.filter { it.sitemap.disable != true }) {${ if 
   </url>} }} }
 ```
 
+Inside `<script>`, a printed string becomes a JavaScript string literal, so `${"    "}` prints `"    "`. There, a line is kept by ending it with a comment, which prints nothing but stops the statement before it from standing alone (as in disqus):
+
+```html
+    ${ page.params["disqus_title"]?.takeIf { it != "" }?.let {this.page.title = '${it}';} }${ /* keeps the line */ }
+```
+
 Proposal: no new syntax for this. Only the built-in templates need exact white space, they are written once, and the comparison catches any mistake.
 
 Considered: a trim marker such as `${- … -}`. Rejected, because it is not Kotlin and would come back as a habit in themes.
@@ -103,7 +109,7 @@ No new syntax. This is longer than the Go version, but each case is explicit.
 2. `val`, `is` and `xmlEscape`, then rss.
 3. `return` and `parseUrl`, then get-page-images and opengraph.
 
-Each step ends with the comparison on the reference site at 0 differing files. Because the reference site exercises only part of opengraph, a small test site is added to `compat/` with page images, tags, series, audio, videos, `social` params and a non-default locale.
+Each step ends with the comparison on the reference site at 0 differing files. The reference site does not exercise every built-in template, so `compat/sites/builtins` is a test site kept in the repository, which both comparison scripts build. Step 1 adds aliases, gists with a file name, disqus with quoted parameters, and `lastmod`; later steps add page images, tags, series, audio, videos, `social` params and a non-default locale for opengraph, and an author map for RSS.
 
 `compat-export` keeps failing on `val`, `return`, `is`, `parseUrl` and `xmlEscape` in a site's own layouts until a site needs them. The built-in templates are never exported, since the reference uses its own.
 

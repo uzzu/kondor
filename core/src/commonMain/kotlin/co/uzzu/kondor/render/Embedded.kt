@@ -3,8 +3,9 @@
 package co.uzzu.kondor.render
 
 /**
- * Built-in templates, copied without changes from the embedded templates of Hugo v0.139.3
+ * Built-in templates still in the Go syntax, copied without changes from the embedded templates of Hugo v0.139.3
  * (https://github.com/gohugoio/hugo, Apache License 2.0) so that the output is identical.
+ * The others are in the Kotlin-style syntax under core/src/templates ([BuiltinTemplates]).
  */
 internal object Embedded {
     /**
@@ -18,18 +19,6 @@ internal object Embedded {
     )
 
     val templates: Map<String, String> = mapOf(
-        "_internal/alias.html" to (
-            "<!DOCTYPE html>\n" +
-            "<html lang=\"{{ site.Language.LanguageCode }}\">\n" +
-            "  <head>\n" +
-            "    <title>{{ .Permalink }}</title>\n" +
-            "    <link rel=\"canonical\" href=\"{{ .Permalink }}\">\n" +
-            "    <meta name=\"robots\" content=\"noindex\">\n" +
-            "    <meta charset=\"utf-8\">\n" +
-            "    <meta http-equiv=\"refresh\" content=\"0; url={{ .Permalink }}\">\n" +
-            "  </head>\n" +
-            "</html>\n"
-        ),
         "_internal/opengraph.html" to (
             "<meta property=\"og:url\" content=\"{{ .Permalink }}\">\n" +
             "\n" +
@@ -106,31 +95,6 @@ internal object Embedded {
             "  {{- end }}\n" +
             "{{- end }}\n"
         ),
-        "_internal/disqus.html" to (
-            "{{- \$pc := .Site.Config.Privacy.Disqus -}}\n" +
-            "{{- if not \$pc.Disable -}}\n" +
-            "{{ if .Site.Config.Services.Disqus.Shortname }}<div id=\"disqus_thread\"></div>\n" +
-            "<script>\n" +
-            "    window.disqus_config = function () {\n" +
-            "    {{with .Params.disqus_identifier }}this.page.identifier = '{{ . }}';{{end}}\n" +
-            "    {{with .Params.disqus_title }}this.page.title = '{{ . }}';{{end}}\n" +
-            "    {{with .Params.disqus_url }}this.page.url = '{{ . | html  }}';{{end}}\n" +
-            "    };\n" +
-            "    (function() {\n" +
-            "        if ([\"localhost\", \"127.0.0.1\"].indexOf(window.location.hostname) != -1) {\n" +
-            "            document.getElementById('disqus_thread').innerHTML = 'Disqus comments not available by default when the website is previewed locally.';\n" +
-            "            return;\n" +
-            "        }\n" +
-            "        var d = document, s = d.createElement('script'); s.async = true;\n" +
-            "        s.src = '//' + {{ .Site.Config.Services.Disqus.Shortname }} + '.disqus.com/embed.js';\n" +
-            "        s.setAttribute('data-timestamp', +new Date());\n" +
-            "        (d.head || d.body).appendChild(s);\n" +
-            "    })();\n" +
-            "</script>\n" +
-            "<noscript>Please enable JavaScript to view the <a href=\"https://disqus.com/?ref_noscript\">comments powered by Disqus.</a></noscript>\n" +
-            "<a href=\"https://disqus.com\" class=\"dsq-brlink\">comments powered by <span class=\"logo-disqus\">Disqus</span></a>{{end}}\n" +
-            "{{- end -}}\n"
-        ),
         "_internal/_default/rss.xml" to (
             "{{- \$authorEmail := \"\" }}\n" +
             "{{- with site.Params.author }}\n" +
@@ -192,32 +156,6 @@ internal object Embedded {
             "  </channel>\n" +
             "</rss>\n"
         ),
-        "_internal/_default/sitemap.xml" to (
-            "{{ printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?>\" | safeHTML }}\n" +
-            "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"\n" +
-            "  xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n" +
-            "  {{ range where .Pages \"Sitemap.Disable\" \"ne\" true }}\n" +
-            "    {{- if .Permalink -}}\n" +
-            "  <url>\n" +
-            "    <loc>{{ .Permalink }}</loc>{{ if not .Lastmod.IsZero }}\n" +
-            "    <lastmod>{{ safeHTML ( .Lastmod.Format \"2006-01-02T15:04:05-07:00\" ) }}</lastmod>{{ end }}{{ with .Sitemap.ChangeFreq }}\n" +
-            "    <changefreq>{{ . }}</changefreq>{{ end }}{{ if ge .Sitemap.Priority 0.0 }}\n" +
-            "    <priority>{{ .Sitemap.Priority }}</priority>{{ end }}{{ if .IsTranslated }}{{ range .Translations }}\n" +
-            "    <xhtml:link\n" +
-            "                rel=\"alternate\"\n" +
-            "                hreflang=\"{{ .Language.LanguageCode }}\"\n" +
-            "                href=\"{{ .Permalink }}\"\n" +
-            "                />{{ end }}\n" +
-            "    <xhtml:link\n" +
-            "                rel=\"alternate\"\n" +
-            "                hreflang=\"{{ .Language.LanguageCode }}\"\n" +
-            "                href=\"{{ .Permalink }}\"\n" +
-            "                />{{ end }}\n" +
-            "  </url>\n" +
-            "    {{- end -}}\n" +
-            "  {{ end }}\n" +
-            "</urlset>\n"
-        ),
         "partials/_funcs/get-page-images.html" to (
             "{{- \$imgs := slice }}\n" +
             "{{- \$imgParams := .Params.images }}\n" +
@@ -266,9 +204,6 @@ internal object Embedded {
             "  {{- end }}\n" +
             "{{- end }}\n" +
             "{{- return \$imgs }}\n"
-        ),
-        "_internal/shortcodes/gist.html" to (
-            "<script src=\"https://gist.github.com/{{ index .Params 0 }}/{{ index .Params 1 }}.js{{if len .Params | eq 3 }}?file={{ index .Params 2 }}{{end}}\"></script>\n"
         ),
     )
 }

@@ -1,0 +1,6 @@
+baseURL = "https://example.com/"
+title = "Built-in templates"
+syntax = "kotlin"
+
+[services.disqus]
+  shortname = "kondor-test"

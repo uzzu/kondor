@@ -17,6 +17,7 @@ class KotlinSyntaxTest {
                 putAll(others)
             },
             embedded = emptyMap(),
+            builtins = emptyMap(),
         )
         val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
         store.initialize(Functions + ("partial" to partial)) { mapOf("Title" to "Site") }
@@ -152,7 +153,7 @@ class KotlinSyntaxTest {
     @Test
     fun partialFindsBuiltInTemplatesByShortName() {
         val embedded = mapOf("_internal/disqus.html" to "built-in", "_internal/alias.html" to "alias")
-        fun store(sources: Map<String, String>) = TemplateStore(sources, embedded).also { store ->
+        fun store(sources: Map<String, String>) = TemplateStore(sources, embedded, builtins = emptyMap()).also { store ->
             val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
             store.initialize(mapOf("partial" to partial))
         }

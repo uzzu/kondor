@@ -49,7 +49,7 @@ class KotlinTemplates {
 
     private inner class Compiler(private val name: String, private val source: String) {
         private val out = StringBuilder()
-        private val isShortcode = name.startsWith(ShortcodePrefix)
+        private val isShortcode = name.startsWith(ShortcodePrefix) || name.startsWith(BuiltinShortcodePrefix)
 
         private fun isGlobal(name: String): Boolean = name in GlobalNames || isShortcode && name in ShortcodeNames
 
@@ -211,6 +211,7 @@ class KotlinTemplates {
         val ShortcodeNames = setOf("args", "inner", "parent", "ordinal", "name")
 
         private const val ShortcodePrefix = "shortcodes/"
+        private const val BuiltinShortcodePrefix = "_internal/shortcodes/"
 
         private fun variable(name: String) = "\$k_$name"
 

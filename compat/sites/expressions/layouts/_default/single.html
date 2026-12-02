@@ -1,0 +1,10 @@
+<h1>${page.title}</h1>
+${ val subtitle = partial("subtitle.html", page) }
+<p class="subtitle">${subtitle}</p>
+<p class="badge">${upper(if (page.params["badge"] != null) page.params["badge"])}</p>
+<p class="image">${page.resources.getMatch("*.png")?.relPermalink ?: "no image"}</p>
+<p class="file">${page.file?.baseFileName}</p>
+<p class="state">${ if (page.section == "") {top} else if (page.params["badge"] ?: false) {badged} else {plain} }</p>
+<p class="cover">${ if (page.isPage && page.resources.getMatch("cover.*")?.relPermalink == null) {no cover} }</p>
+<p class="copyright">${site.copyright.ifEmpty { page.file?.contentBaseName ?: "no file" }}</p>
+${page.content}

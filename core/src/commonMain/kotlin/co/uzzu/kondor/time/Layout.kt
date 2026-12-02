@@ -1,7 +1,7 @@
 package co.uzzu.kondor.time
 
 /** Splits Go time layouts into literal text and reference-time chunks, like Go's `nextStdChunk`. */
-internal object Layout {
+object Layout {
     enum class Kind {
         LongMonth, Month, NumMonth, ZeroMonth, LongWeekDay, WeekDay, Day, UnderDay, ZeroDay, UnderYearDay,
         ZeroYearDay, Hour, Hour12, ZeroHour12, Minute, ZeroMinute, Second, ZeroSecond, LongYear, Year, PM, Pm, TZ,

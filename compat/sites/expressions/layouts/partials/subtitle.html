@@ -1,0 +1,3 @@
+${ /* Returns the page's subtitle, or the site's. */ }
+${ val own = context.params["subtitle"] }
+${ return own ?: site.params["subtitle"] }

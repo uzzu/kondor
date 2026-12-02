@@ -1,0 +1,5 @@
+---
+title: "Without params"
+---
+
+Two

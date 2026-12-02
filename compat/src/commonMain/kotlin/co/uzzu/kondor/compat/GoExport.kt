@@ -5,6 +5,7 @@ import co.uzzu.kondor.io.copy
 import co.uzzu.kondor.io.listFilesRecursively
 import co.uzzu.kondor.io.readText
 import co.uzzu.kondor.io.writeText
+import co.uzzu.kondor.template.TemplateException
 import kotlinx.io.files.FileSystem
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -24,10 +25,19 @@ class GoExport(private val fs: FileSystem = SystemFileSystem) {
         }
         val templates = GoTemplates(partials)
         val layoutRoots = layoutDirs.map { relative(source, it) + "/" }
+        val errors = mutableListOf<String>()
         for (rel in fs.listFilesRecursively(source)) {
             if (rel.split('/').none { it.startsWith(".") }) {
-                file(source, destination, rel, layoutRoots.firstOrNull { rel.startsWith(it) }, templates)
+                try {
+                    file(source, destination, rel, layoutRoots.firstOrNull { rel.startsWith(it) }, templates)
+                } catch (e: TemplateException) {
+                    // Reported with the others, so that one export shows everything left to support.
+                    errors += e.message.orEmpty()
+                }
             }
+        }
+        if (errors.isNotEmpty()) {
+            throw TemplateException(errors.joinToString("\n"))
         }
     }
 

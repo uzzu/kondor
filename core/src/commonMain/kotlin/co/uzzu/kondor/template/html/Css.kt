@@ -37,24 +37,24 @@ internal object Css {
     private const val RuneSelf = 0x80
 
     @Suppress("ReturnCount")
-    fun endsWithCSSKeyword(b: String, kw: String): Boolean {
+    fun endsWithCssKeyword(b: String, kw: String): Boolean {
         val i = b.length - kw.length
         if (i < 0) {
             return false
         }
-        if (i != 0 && isCSSNmchar(b[i - 1].code)) {
+        if (i != 0 && isCssNmchar(b[i - 1].code)) {
             return false
         }
         return b.substring(i).lowercase() == kw
     }
 
-    fun isCSSNmchar(r: Int): Boolean = r in 'a'.code..'z'.code || r in 'A'.code..'Z'.code || r in '0'.code..'9'.code ||
+    fun isCssNmchar(r: Int): Boolean = r in 'a'.code..'z'.code || r in 'A'.code..'Z'.code || r in '0'.code..'9'.code ||
         r == '-'.code || r == '_'.code || r in NonAsciiLow..NonAsciiHigh || r in PrivateLow..PrivateHigh ||
         r in SupplementaryLow..SupplementaryHigh
 
     /** Decodes CSS escapes such as `\26` and `\"`. */
     @Suppress("ComplexCondition")
-    fun decodeCSS(input: String): String {
+    fun decodeCss(input: String): String {
         if (!input.contains('\\')) {
             return input
         }
@@ -81,7 +81,7 @@ internal object Css {
                     j--
                 }
                 Strings.appendCodePoint(b, r)
-                s = skipCSSSpace(s.substring(j))
+                s = skipCssSpace(s.substring(j))
             } else {
                 val n = if (s[1].isHighSurrogate() && s.length > 2) { 2 } else { 1 }
                 b.append(s, 1, 1 + n)
@@ -93,7 +93,7 @@ internal object Css {
 
     fun isHex(c: Char): Boolean = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
 
-    private fun skipCSSSpace(c: String): String {
+    private fun skipCssSpace(c: String): String {
         if (c.isEmpty()) {
             return c
         }
@@ -110,7 +110,7 @@ internal object Css {
         }
     }
 
-    fun isCSSSpace(b: Char): Boolean = b in "\t\n\u000c\r "
+    fun isCssSpace(b: Char): Boolean = b in "\t\n\u000c\r "
 
     @Suppress("ComplexCondition")
     fun cssEscaper(args: List<Any?>): String {
@@ -121,7 +121,7 @@ internal object Css {
             val repl = Replacements[s[i]] ?: continue
             b.append(s, written, i).append(repl)
             written = i + 1
-            if (repl != "\\\\" && (written == s.length || isHex(s[written]) || isCSSSpace(s[written]))) {
+            if (repl != "\\\\" && (written == s.length || isHex(s[written]) || isCssSpace(s[written]))) {
                 b.append(' ')
             }
         }
@@ -134,10 +134,10 @@ internal object Css {
     @Suppress("ReturnCount")
     fun cssValueFilter(args: List<Any?>): String {
         val (s, t) = Content.stringify(args)
-        if (t == ContentType.CSS) {
+        if (t == ContentType.Css) {
             return s
         }
-        val b = decodeCSS(s)
+        val b = decodeCss(s)
         val id = StringBuilder()
         for (i in b.indices) {
             val c = b[i]
@@ -148,7 +148,7 @@ internal object Css {
                 c == '-' -> {
                     if (i != 0 && b[i - 1] == '-') { return FilterFailsafe }
                 }
-                c.code < RuneSelf && isCSSNmchar(c.code) -> {
+                c.code < RuneSelf && isCssNmchar(c.code) -> {
                     id.append(c)
                 }
             }

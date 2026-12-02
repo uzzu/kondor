@@ -27,11 +27,11 @@ object Syntax {
 
 /** Site configuration read from `config.toml` / `hugo.toml`. Unknown keys are kept in [raw]. */
 data class SiteConfig(
-    val baseURL: String = "",
+    val baseUrl: String = "",
     val title: String = "",
     val languageCode: String = "",
     val theme: String? = null,
-    val uglyURLs: Boolean = false,
+    val uglyUrls: Boolean = false,
     /** section -> pattern, e.g. `post` -> `post/:slug`. */
     val permalinks: Map<String, String> = emptyMap(),
     /** singular -> plural, e.g. `tag` -> `tags`. */
@@ -62,11 +62,11 @@ data class SiteConfig(
 
             Syntax.check(m[Syntax.Key], file)
             return SiteConfig(
-                baseURL = string("baseURL") ?: "",
+                baseUrl = string("baseUrl") ?: "",
                 title = string("title") ?: "",
                 languageCode = string("languageCode") ?: "",
                 theme = string("theme"),
-                uglyURLs = bool("uglyURLs"),
+                uglyUrls = bool("uglyUrls"),
                 permalinks = table("permalinks").mapValues { it.value.toString() },
                 taxonomies = if ("taxonomies" in m) {
                     table("taxonomies").mapValues { it.value.toString() }

@@ -1,7 +1,7 @@
 package co.uzzu.kondor.render
 
 import co.uzzu.kondor.markup.MarkdownRenderer
-import co.uzzu.kondor.template.SafeHTML
+import co.uzzu.kondor.template.SafeHtml
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.TemplateFunction
 import co.uzzu.kondor.template.TemplateObject
@@ -129,7 +129,7 @@ class ShortcodeObject(
     val args: ShortcodeArgs get() = ShortcodeArgs(call.positional, call.named)
 
     /** The body, already rendered as far as nested calls go, or null without one. */
-    val innerHTML: SafeHTML? get() = inner?.let { SafeHTML(it) }
+    val innerHtml: SafeHtml? get() = inner?.let { SafeHtml(it) }
 
     val parentShortcode: ShortcodeObject? get() = parent
     val ordinal: Int get() = call.ordinal
@@ -146,7 +146,7 @@ class ShortcodeObject(
             TemplateFunction { call.isNamed }
         }
         "Inner" -> {
-            TemplateFunction { SafeHTML(inner.orEmpty()) }
+            TemplateFunction { SafeHtml(inner.orEmpty()) }
         }
         "Page" -> {
             TemplateFunction { page }
@@ -223,7 +223,7 @@ object Summaries {
     private val HtmlTag = Regex("^</?[A-Za-z]+>?$")
     private val HtmlAttribute = Regex("""^[A-Za-z]+=["']""")
     private val ParagraphStart = Regex("<p[^>]*?>$")
-    private val POrDiv = Regex("<p[^>]?>|<div[^>]?>$")
+    private val ParagraphOrDiv = Regex("<p[^>]?>|<div[^>]?>$")
 
     /** Cuts after the first paragraph that brings the word count to [numWords]. */
     fun auto(input: String, numWords: Int): Result {
@@ -297,7 +297,7 @@ object Summaries {
         while (i >= 0) {
             val prefix = if (input[i] == '>') { input.substring(0, i + 1) } else { "" }
             val start = ParagraphStart.find(prefix)
-            val pOrDiv = POrDiv.find(prefix)
+            val pOrDiv = ParagraphOrDiv.find(prefix)
             when {
                 start != null -> {
                     result = i - start.value.length + 1 to false

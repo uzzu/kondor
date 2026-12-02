@@ -127,7 +127,7 @@ class Lexer(
     private fun next(): Int {
         if (pos >= input.length) {
             pos++
-            return EOF
+            return Eof
         }
         val c = input[pos++].code
         if (c == '\n'.code) {
@@ -136,7 +136,7 @@ class Lexer(
         return c
     }
 
-    private fun peek(): Int = if (pos < input.length) { input[pos].code } else { EOF }
+    private fun peek(): Int = if (pos < input.length) { input[pos].code } else { Eof }
 
     private fun backup() {
         pos--
@@ -183,7 +183,7 @@ class Lexer(
     }
 
     private fun accept(valid: String): Boolean {
-        if (valid.indexOf(peekChar()) >= 0 && peek() != EOF) {
+        if (valid.indexOf(peekChar()) >= 0 && peek() != Eof) {
             next()
             return true
         }
@@ -193,7 +193,7 @@ class Lexer(
     private fun peekChar(): Char = if (pos < input.length) { input[pos] } else { '\u0000' }
 
     private fun acceptRun(valid: String) {
-        while (peek() != EOF && valid.indexOf(peekChar()) >= 0) {
+        while (peek() != Eof && valid.indexOf(peekChar()) >= 0) {
             next()
         }
     }
@@ -316,7 +316,7 @@ class Lexer(
         }
         val r = next()
         return when {
-            r == EOF -> {
+            r == Eof -> {
                 errorf("unclosed action")
             }
             isSpace(r) -> {
@@ -437,7 +437,7 @@ class Lexer(
     @Suppress("ReturnCount")
     private fun atTerminator(): Boolean {
         val r = peek()
-        if (isSpace(r) || r == EOF) {
+        if (isSpace(r) || r == Eof) {
             return true
         }
         if (r.toChar() in ".,|:()") {
@@ -452,11 +452,11 @@ class Lexer(
             when (next()) {
                 '\\'.code -> {
                     val r = next()
-                    if (r == EOF || r == '\n'.code) {
+                    if (r == Eof || r == '\n'.code) {
                         return errorf(error)
                     }
                 }
-                EOF, '\n'.code -> {
+                Eof, '\n'.code -> {
                     return errorf(error)
                 }
                 quote.code -> {
@@ -469,7 +469,7 @@ class Lexer(
     private fun lexRawQuote(): State? {
         while (true) {
             when (next()) {
-                EOF -> {
+                Eof -> {
                     return errorf("unterminated raw quoted string")
                 }
                 '`'.code -> {
@@ -536,7 +536,7 @@ class Lexer(
     override fun toString(): String = "Lexer($name)"
 
     companion object {
-        const val EOF = -1
+        const val Eof = -1
         private const val TrimMarkerLength = 2
         private const val LeftComment = "/*"
         private const val RightComment = "*/"
@@ -562,9 +562,9 @@ class Lexer(
 
         fun isSpace(r: Int): Boolean = r == ' '.code || r == '\t'.code || r == '\r'.code || r == '\n'.code
 
-        fun isAlphaNumeric(r: Int): Boolean = r != EOF && (r == '_'.code || r.toChar().isLetterOrDigit())
+        fun isAlphaNumeric(r: Int): Boolean = r != Eof && (r == '_'.code || r.toChar().isLetterOrDigit())
 
-        private fun describe(r: Int): String = if (r == EOF) { "EOF" } else { "'${r.toChar()}'" }
+        private fun describe(r: Int): String = if (r == Eof) { "EOF" } else { "'${r.toChar()}'" }
 
         private fun hasLeftTrimMarker(s: String, at: Int): Boolean =
             s.length >= at + 2 && s[at] == '-' && isSpace(s[at + 1].code)

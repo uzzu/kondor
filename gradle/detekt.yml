@@ -309,15 +309,15 @@ naming:
     allowedPattern: '^(is|has|are|should)'
   ClassNaming:
     active: true
-    classPattern: '[A-Z][a-zA-Z0-9]*'
+    classPattern: '(?!.*[A-Z]{2})[A-Z][a-zA-Z0-9]*'
   ConstructorParameterNaming:
     active: true
-    parameterPattern: '[a-z][A-Za-z0-9]*'
-    privateParameterPattern: '[a-z][A-Za-z0-9]*'
+    parameterPattern: '(?!.*[A-Z]{2})[a-z][A-Za-z0-9]*'
+    privateParameterPattern: '(?!.*[A-Z]{2})[a-z][A-Za-z0-9]*'
     excludeClassPattern: '$^'
   EnumNaming:
     active: true
-    enumEntryPattern: '[A-Z][_a-zA-Z0-9]*'
+    enumEntryPattern: '[A-Z][A-Z0-9_]*|(?!.*[A-Z]{2})[A-Z][a-zA-Z0-9]*'
   ForbiddenClassName:
     active: true
     forbiddenName:
@@ -338,11 +338,11 @@ naming:
   FunctionNaming:
     active: true
     excludes: [ '**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**' ]
-    functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
+    functionPattern: '(?!.*[A-Z]{2})[a-zA-Z][a-zA-Z0-9]*'
     excludeClassPattern: '$^'
   FunctionParameterNaming:
     active: true
-    parameterPattern: '[a-z][A-Za-z0-9]*'
+    parameterPattern: '(?!.*[A-Z]{2})[a-z][A-Za-z0-9]*'
     excludeClassPattern: '$^'
   InvalidPackageDeclaration:
     active: true
@@ -350,7 +350,7 @@ naming:
     requireRootInDeclaration: false
   LambdaParameterNaming:
     active: true
-    parameterPattern: '[a-z][A-Za-z0-9]*|_'
+    parameterPattern: '(?!.*[A-Z]{2})[a-z][A-Za-z0-9]*|_'
   MatchingDeclarationName:
     active: false
     mustBeFirst: true
@@ -363,17 +363,17 @@ naming:
     active: true
   ObjectPropertyNaming:
     active: true
-    constantPattern: '[A-Z][A-Za-z0-9]*'
-    propertyPattern: '[A-Za-z][A-Za-z0-9]*'
-    privatePropertyPattern: '[A-Za-z][A-Za-z0-9]*'
+    constantPattern: '(?!.*[A-Z]{2})[A-Z][A-Za-z0-9]*'
+    propertyPattern: '(?!.*[A-Z]{2})[A-Za-z][A-Za-z0-9]*'
+    privatePropertyPattern: '(?!.*[A-Z]{2})[A-Za-z][A-Za-z0-9]*'
   PackageNaming:
     active: true
     packagePattern: '[a-z]+(\.[a-z][a-z0-9]*)*'
   TopLevelPropertyNaming:
     active: true
-    constantPattern: '[A-Z][A-Za-z0-9]*'
-    propertyPattern: '[A-Za-z][A-Za-z0-9]*'
-    privatePropertyPattern: '[A-Za-z][A-Za-z0-9]*'
+    constantPattern: '(?!.*[A-Z]{2})[A-Z][A-Za-z0-9]*'
+    propertyPattern: '(?!.*[A-Z]{2})[A-Za-z][A-Za-z0-9]*'
+    privatePropertyPattern: '(?!.*[A-Z]{2})[A-Za-z][A-Za-z0-9]*'
   VariableMaxLength:
     active: false
     maximumVariableNameLength: 64
@@ -382,8 +382,8 @@ naming:
     minimumVariableNameLength: 1
   VariableNaming:
     active: true
-    variablePattern: '[a-z][A-Za-z0-9]*'
-    privateVariablePattern: '[a-z][A-Za-z0-9]*'
+    variablePattern: '(?!.*[A-Z]{2})[a-z][A-Za-z0-9]*'
+    privateVariablePattern: '(?!.*[A-Z]{2})[a-z][A-Za-z0-9]*'
     excludeClassPattern: '$^'
 
 performance:

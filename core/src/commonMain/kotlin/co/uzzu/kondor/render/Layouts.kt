@@ -68,8 +68,8 @@ object Layouts {
                 b.types("")
             }
         }
-        val isRSS = d.outputFormatName == "rss"
-        if (!d.baseof && isRSS) {
+        val isRss = d.outputFormatName == "rss"
+        if (!d.baseof && isRss) {
             b.layouts("")
         }
         if (d.baseof || d.kind != "404") {
@@ -82,7 +82,7 @@ object Layouts {
             b.layouts("baseof")
         }
         val result = b.variations().toMutableList()
-        if (!d.baseof && isRSS) {
+        if (!d.baseof && isRss) {
             result += "_internal/_default/rss.xml"
         }
         if (d.kind == "sitemap") {

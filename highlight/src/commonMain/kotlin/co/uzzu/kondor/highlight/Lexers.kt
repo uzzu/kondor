@@ -113,7 +113,7 @@ internal val KotlinLexer = RegexLexer(
     ),
 )
 
-internal val CSharpLexer = RegexLexer(
+internal val CsharpLexer = RegexLexer(
     LexerConfig(
         name = "C#",
         aliases = listOf("csharp", "c#"),
@@ -341,7 +341,7 @@ internal val BashLexer = RegexLexer(
     ),
 )
 
-internal val XMLLexer = RegexLexer(
+internal val XmlLexer = RegexLexer(
     LexerConfig(
         name = "XML",
         aliases = listOf("xml"),
@@ -392,4 +392,4 @@ internal val XMLLexer = RegexLexer(
     ),
 )
 
-internal val Lexers: List<RegexLexer> = listOf(KotlinLexer, CSharpLexer, GroovyLexer, BashLexer, XMLLexer)
+internal val Lexers: List<RegexLexer> = listOf(KotlinLexer, CsharpLexer, GroovyLexer, BashLexer, XmlLexer)

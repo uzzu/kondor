@@ -1,5 +1,6 @@
 package co.uzzu.kondor.compat
 
+import co.uzzu.kondor.render.KotlinEvaluator
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.kotlin.Binary
 import co.uzzu.kondor.template.kotlin.BlockNode
@@ -20,7 +21,9 @@ import co.uzzu.kondor.template.kotlin.Output
 import co.uzzu.kondor.template.kotlin.Positions
 import co.uzzu.kondor.template.kotlin.StringTemplate
 import co.uzzu.kondor.template.kotlin.Text
+import co.uzzu.kondor.template.kotlin.ReturnNode
 import co.uzzu.kondor.template.kotlin.Unary
+import co.uzzu.kondor.template.kotlin.ValNode
 import co.uzzu.kondor.template.kotlin.WhenExpr
 
 /**
@@ -129,6 +132,12 @@ class GoTemplates(
                 }
                 is ExtendsNode -> {
                     fail(null, "extends(...) must come first in a layout")
+                }
+                is ValNode -> {
+                    fail(node.value, "val has no Go form in compat-export yet")
+                }
+                is ReturnNode -> {
+                    fail(node.value, "return has no Go form in compat-export yet")
                 }
             }
         }
@@ -348,12 +357,13 @@ class GoTemplates(
             if (e.lambda != null) {
                 fail(e, "${e.name} { … } has no Go equivalent")
             }
-            if (e.name in MemberFunctions && args != null) {
+            val memberFunction = MemberFunctions[e.name]
+            if (memberFunction != null && args != null) {
                 val all = buildList {
                     args.forEach { add(expr(it, scope).go) }
                     add(target.go)
                 }
-                return Value("(${e.name} ${all.joinToString(" ")})", Kind.Object)
+                return Value("($memberFunction ${all.joinToString(" ")})", Kind.Object)
             }
             if (target.kind == Kind.Map) {
                 if (args != null) {
@@ -365,7 +375,7 @@ class GoTemplates(
             if (e.safe) {
                 fail(e, "?. on a page or site member has no Go equivalent")
             }
-            val method = e.name.replaceFirstChar { it.uppercaseChar() }
+            val method = KotlinEvaluator.objectName(e.name)
             val kind = when {
                 e.name == "params" -> {
                     Kind.Map
@@ -453,7 +463,7 @@ class GoTemplates(
                     Value("(slice${args.joinToString("") { " $it" }})", Kind.Object)
                 }
                 e.name in MemberFunctions || e.name in OtherFunctions -> {
-                    Value("(${e.name}${args.joinToString("") { " $it" }})", Kind.Object)
+                    Value("(${MemberFunctions[e.name] ?: e.name}${args.joinToString("") { " $it" }})", Kind.Object)
                 }
                 else -> {
                     fail(e, "the function ${e.name} has no Go equivalent here")
@@ -541,9 +551,12 @@ class GoTemplates(
         private val Escapes = mapOf('\\' to "\\\\", '"' to "\\\"", '\n' to "\\n", '\t' to "\\t", '\r' to "\\r")
 
         /** Functions that kondor and Hugo share, which can also be called as members: `tag.urlize()`. */
-        private val MemberFunctions = setOf(
-            "absURL", "relURL", "urlize", "plainify", "markdownify", "htmlEscape", "htmlUnescape", "safeHTML",
-            "safeHTMLAttr", "safeURL", "safeJS", "safeCSS", "lower", "upper", "title", "humanize", "jsonify", "trim",
+        private val MemberFunctions = mapOf(
+            "absUrl" to "absURL", "relUrl" to "relURL", "urlize" to "urlize", "plainify" to "plainify",
+            "markdownify" to "markdownify", "htmlEscape" to "htmlEscape", "htmlUnescape" to "htmlUnescape",
+            "safeHtml" to "safeHTML", "safeHtmlAttr" to "safeHTMLAttr", "safeUrl" to "safeURL", "safeJs" to "safeJS",
+            "safeCss" to "safeCSS", "lower" to "lower", "upper" to "upper", "title" to "title",
+            "humanize" to "humanize", "jsonify" to "jsonify", "trim" to "trim",
         )
 
         private val OtherFunctions = setOf("replace", "printf", "print", "delimit", "dict", "slice", "add", "sub", "mul", "div")

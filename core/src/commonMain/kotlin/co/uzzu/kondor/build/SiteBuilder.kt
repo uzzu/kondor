@@ -9,7 +9,7 @@ import co.uzzu.kondor.content.PageKind
 import co.uzzu.kondor.content.Site
 import co.uzzu.kondor.markup.HugoMarkdownRenderer
 import co.uzzu.kondor.markup.MarkdownRenderer
-import co.uzzu.kondor.render.AbsURLReplacer
+import co.uzzu.kondor.render.AbsUrlReplacer
 import co.uzzu.kondor.render.OutputFormatSpec
 import co.uzzu.kondor.render.SiteRenderer
 import co.uzzu.kondor.time.GoTime
@@ -32,8 +32,8 @@ data class BuildOptions(
     val now: GoTime,
     /** Content of the generator meta tag added to the home page; null adds none. */
     val generator: String? = "kondor ${Kondor.Version}",
-    /** Replaces the `baseURL` of the configuration, as the development server does. */
-    val baseURL: String? = null,
+    /** Replaces the `baseUrl` of the configuration, as the development server does. */
+    val baseUrl: String? = null,
 )
 
 class SiteBuilder(
@@ -69,7 +69,7 @@ class SiteBuilder(
 
         for (page in site.pages) {
             for (output in paths.outputs(page)) {
-                val format = if (output.format == OutputFormat.RSS) { OutputFormatSpec.RSS } else { OutputFormatSpec.HTML }
+                val format = if (output.format == OutputFormat.Rss) { OutputFormatSpec.Rss } else { OutputFormatSpec.Html }
                 write(output.path, renderer.render(page, format)?.let { postProcess(it, page, format, config, options) })
             }
             for (alias in page.aliases) {
@@ -88,9 +88,9 @@ class SiteBuilder(
         config: SiteConfig,
         options: BuildOptions,
     ): String {
-        if (format == OutputFormatSpec.RSS) {
+        if (format == OutputFormatSpec.Rss) {
             // Feed readers need absolute links.
-            return AbsURLReplacer(config.baseURL.trimEnd('/') + "/", xml = true).replace(text)
+            return AbsUrlReplacer(config.baseUrl.trimEnd('/') + "/", xml = true).replace(text)
         }
         val generator = options.generator
         if (page.kind == PageKind.HOME && generator != null) {
@@ -101,7 +101,7 @@ class SiteBuilder(
 
     private fun loadConfig(source: Path, options: BuildOptions): SiteConfig {
         val config = loadConfig(source)
-        return options.baseURL?.let { config.copy(baseURL = it) } ?: config
+        return options.baseUrl?.let { config.copy(baseUrl = it) } ?: config
     }
 
     private fun loadConfig(source: Path): SiteConfig {

@@ -39,6 +39,32 @@ object Urls {
     /** Hugo's `urlize`: sanitized and lowercased. Used for taxonomy terms and titles in URLs. */
     fun urlize(s: String): String = sanitize(s.trim()).lowercase()
 
+    /**
+     * The path segment of a taxonomy term, as the reference writes it: lowercased, every white space character becomes
+     * `-` and nothing is collapsed or trimmed, so `fish & chips` is `fish--chips` where [urlize] gives `fish-chips`.
+     */
+    fun termKey(s: String): String {
+        val sb = StringBuilder()
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            when {
+                isKept(s, i) -> {
+                    sb.append(c)
+                }
+                c.isHighSurrogate() && i + 1 < s.length -> {
+                    sb.append(c).append(s[i + 1])
+                    i++
+                }
+                c.isWhitespace() -> {
+                    sb.append('-')
+                }
+            }
+            i++
+        }
+        return sb.toString().lowercase()
+    }
+
     private fun isKept(s: String, i: Int): Boolean {
         val c = s[i]
         return c.isLetterOrDigit() || c in KeptPunctuation || c.category in MarkCategories || isPercentEscape(s, i)

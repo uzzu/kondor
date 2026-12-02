@@ -12,7 +12,7 @@ object Text {
     )
 
     /** Strips HTML tags, turning paragraph ends and line breaks into newlines and collapsing white space. */
-    fun stripHTML(input: String): String {
+    fun stripHtml(input: String): String {
         if (input.none { it == '<' || it == '>' }) {
             return input
         }

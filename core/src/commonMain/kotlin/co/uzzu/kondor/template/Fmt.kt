@@ -10,8 +10,8 @@ object Fmt {
     private const val DefaultPrecision = 6
     private const val HexRadix = 16
     private const val ByteMask = 0xff
-    private const val TEN = 10.0
-    private const val HALF = 0.5
+    private const val Ten = 10.0
+    private const val Half = 0.5
 
     @Suppress("ComplexCondition")
     fun sprint(args: List<Any?>): String {
@@ -201,10 +201,10 @@ object Fmt {
 
     /** Formats [d] with exactly [precision] digits after the decimal point, rounding half to even like Go. */
     fun fixed(d: Double, precision: Int): String {
-        val factor = TEN.pow(precision)
+        val factor = Ten.pow(precision)
         val scaled = d * factor
         var r = round(scaled)
-        if (abs(scaled - r) == HALF) {
+        if (abs(scaled - r) == Half) {
             r = if (r % 2 == 0.0) { r } else r - 1
         }
         val digits = r.toLong().toString().padStart(precision + 1, '0')
@@ -239,7 +239,7 @@ object Fmt {
         is Map<*, *> -> {
             "map[string]interface {}"
         }
-        is SafeHTML -> {
+        is SafeHtml -> {
             "template.HTML"
         }
         else -> {

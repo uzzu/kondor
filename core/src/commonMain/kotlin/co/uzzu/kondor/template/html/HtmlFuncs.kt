@@ -69,7 +69,7 @@ internal object HtmlFuncs {
         if (s.isEmpty()) {
             return FilterFailsafe
         }
-        if (t == ContentType.HTML) {
+        if (t == ContentType.Html) {
             return htmlReplacer(stripTags(s), HtmlNospaceNormTable, false)
         }
         return htmlReplacer(s, HtmlNospaceTable, false)
@@ -77,7 +77,7 @@ internal object HtmlFuncs {
 
     fun attrEscaper(args: List<Any?>): String {
         val (s, t) = Content.stringify(args)
-        if (t == ContentType.HTML) {
+        if (t == ContentType.Html) {
             return htmlReplacer(stripTags(s), HtmlNormTable, true)
         }
         return htmlReplacer(s, HtmlTable, true)
@@ -85,12 +85,12 @@ internal object HtmlFuncs {
 
     fun rcdataEscaper(args: List<Any?>): String {
         val (s, t) = Content.stringify(args)
-        return htmlReplacer(s, if (t == ContentType.HTML) { HtmlNormTable } else { HtmlTable }, true)
+        return htmlReplacer(s, if (t == ContentType.Html) { HtmlNormTable } else { HtmlTable }, true)
     }
 
     fun htmlEscaper(args: List<Any?>): String {
         val (s, t) = Content.stringify(args)
-        if (t == ContentType.HTML) {
+        if (t == ContentType.Html) {
             return s
         }
         return htmlReplacer(s, HtmlTable, true)
@@ -129,11 +129,11 @@ internal object HtmlFuncs {
             if (c.delim == Delim.None) {
                 var st = c.state
                 if (c.element != Element.None && !st.isInTag) {
-                    st = EscState.RCDATA
+                    st = EscState.Rcdata
                 }
                 val (d, nread) = Transition.transition(st, c, s.substring(i))
                 val i1 = i + nread
-                if (c.state == EscState.Text || c.state == EscState.RCDATA) {
+                if (c.state == EscState.Text || c.state == EscState.Rcdata) {
                     var j = i1
                     if (d.state != c.state) {
                         for (j1 in j - 1 downTo i) {
@@ -164,7 +164,7 @@ internal object HtmlFuncs {
         }
         if (allText) {
             return html
-        } else if (c.state == EscState.Text || c.state == EscState.RCDATA) {
+        } else if (c.state == EscState.Text || c.state == EscState.Rcdata) {
             b.append(s, i, s.length)
         }
         return b.toString()
@@ -188,7 +188,7 @@ internal object HtmlFuncs {
     @Suppress("ReturnCount")
     fun htmlNameFilter(args: List<Any?>): String {
         val (raw, t) = Content.stringify(args)
-        if (t == ContentType.HTMLAttr) {
+        if (t == ContentType.HtmlAttr) {
             return raw
         }
         if (raw.isEmpty()) {
@@ -212,17 +212,17 @@ internal object Urls {
     @Suppress("ReturnCount")
     fun urlFilter(args: List<Any?>): String {
         val (s, t) = Content.stringify(args)
-        if (t == ContentType.URL) {
+        if (t == ContentType.Url) {
             return s
         }
-        if (!isSafeURL(s)) {
+        if (!isSafeUrl(s)) {
             return "#$FilterFailsafe"
         }
         return s
     }
 
     @Suppress("ComplexCondition")
-    fun isSafeURL(s: String): Boolean {
+    fun isSafeUrl(s: String): Boolean {
         if (s.contains(':')) {
             val protocol = s.substringBefore(':')
             if (!protocol.contains('/')) {
@@ -237,14 +237,14 @@ internal object Urls {
 
     fun urlProcessor(normalize: Boolean, args: List<Any?>): String {
         val (s, t) = Content.stringify(args)
-        val norm = normalize || t == ContentType.URL
+        val norm = normalize || t == ContentType.Url
         val b = StringBuilder()
-        return if (processURLOnto(s, norm, b)) { b.toString() } else { s }
+        return if (processUrlOnto(s, norm, b)) { b.toString() } else { s }
     }
 
     /** Percent-encodes [s] onto [b]; returns false when nothing needed encoding. */
     @Suppress("CyclomaticComplexMethod")
-    fun processURLOnto(s: String, norm: Boolean, b: StringBuilder): Boolean {
+    fun processUrlOnto(s: String, norm: Boolean, b: StringBuilder): Boolean {
         val bytes = s.encodeToByteArray()
         val out = StringBuilder()
         var written = 0
@@ -286,9 +286,9 @@ internal object Urls {
             ContentType.Srcset -> {
                 return s
             }
-            ContentType.URL -> {
+            ContentType.Url -> {
                 val b = StringBuilder()
-                val out = if (processURLOnto(s, true, b)) { b.toString() } else { s }
+                val out = if (processUrlOnto(s, true, b)) { b.toString() } else { s }
                 return out.replace(",", "%2c")
             }
             else -> {}
@@ -306,27 +306,27 @@ internal object Urls {
         return b.toString()
     }
 
-    private fun isHTMLSpace(c: Char): Boolean = c in "\t\n\u000c\r "
+    private fun isHtmlSpace(c: Char): Boolean = c in "\t\n\u000c\r "
 
-    private fun isHTMLSpaceOrASCIIAlnum(c: Char): Boolean =
-        isHTMLSpace(c) || c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9'
+    private fun isHtmlSpaceOrAsciiAlnum(c: Char): Boolean =
+        isHtmlSpace(c) || c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9'
 
     private fun filterSrcsetElement(s: String, left: Int, right: Int, b: StringBuilder) {
         var start = left
-        while (start < right && isHTMLSpace(s[start])) {
+        while (start < right && isHtmlSpace(s[start])) {
             start++
         }
         var end = right
         for (i in start until right) {
-            if (isHTMLSpace(s[i])) {
+            if (isHtmlSpace(s[i])) {
                 end = i
                 break
             }
         }
         val url = s.substring(start, end)
-        if (isSafeURL(url) && (end until right).all { isHTMLSpaceOrASCIIAlnum(s[it]) }) {
+        if (isSafeUrl(url) && (end until right).all { isHtmlSpaceOrAsciiAlnum(s[it]) }) {
             b.append(s, left, start)
-            processURLOnto(url, true, b)
+            processUrlOnto(url, true, b)
             b.append(s, end, right)
             return
         }

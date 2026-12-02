@@ -28,6 +28,14 @@ data class Unary(override val pos: Int, val op: String, val operand: Expr) : Exp
 
 data class Binary(override val pos: Int, val op: String, val left: Expr, val right: Expr) : Expr
 
+/** `value is Type`, or `value !is Type` when [negated]; [type] is one of [TypeCheck.Types]. */
+data class TypeCheck(override val pos: Int, val value: Expr, val type: String, val negated: Boolean) : Expr {
+    companion object {
+        /** The type names a template value can be checked against. */
+        val Types = setOf("Map", "List", "String", "Number", "Boolean")
+    }
+}
+
 data class IfExpr(override val pos: Int, val condition: Expr, val then: Expr, val otherwise: Expr?) : Expr
 
 /** `when`, with any subject already folded into the conditions; a null condition is `else`. */
@@ -54,6 +62,12 @@ data class ForNode(val name: String, val iterable: Expr, val body: List<Node>) :
 
 /** `value.let { name -> body }`, or `value?.let` when [safe], which skips a null value. */
 data class LetNode(val name: String, val value: Expr, val safe: Boolean, val body: List<Node>) : Node
+
+/** `val name = value`: [name] is in scope for the rest of the body the statement is in. */
+data class ValNode(val pos: Int, val name: String, val value: Expr) : Node
+
+/** `return value` in a partial: the partial gives [value] to its caller instead of the text it printed. */
+data class ReturnNode(val pos: Int, val value: Expr) : Node
 
 data class BlockNode(val name: String, val body: List<Node>) : Node
 

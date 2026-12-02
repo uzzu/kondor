@@ -74,21 +74,21 @@ class RenderSite(
 
     fun outputFormats(page: Page): List<OutputFormatSpec> = when (page.kind) {
         PageKind.PAGE, PageKind.NOT_FOUND -> {
-            listOf(OutputFormatSpec.HTML)
+            listOf(OutputFormatSpec.Html)
         }
         else -> {
-            listOf(OutputFormatSpec.HTML, OutputFormatSpec.RSS)
+            listOf(OutputFormatSpec.Html, OutputFormatSpec.Rss)
         }
     }
 
-    fun permalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.HTML): String =
-        paths.absURL(relPermalink(page, format))
+    fun permalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.Html): String =
+        paths.absUrl(relPermalink(page, format))
 
-    fun relPermalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.HTML): String {
+    fun relPermalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.Html): String {
         if (page.kind == PageKind.NOT_FOUND) {
             return "/404.html"
         }
-        if (format == OutputFormatSpec.RSS) {
+        if (format == OutputFormatSpec.Rss) {
             val dir = paths.relPermalink(page).removeSuffix(".html").removeSuffix("/").removePrefix("/")
             return if (dir.isEmpty()) { "/index.xml" } else { "/$dir/index.xml" }
         }
@@ -161,7 +161,7 @@ class SiteObject(private val rs: RenderSite) : TemplateObject {
             TemplateFunction { config.raw.entries.firstOrNull { it.key.lowercase() == "copyright" }?.value ?: "" }
         }
         "BaseURL" -> {
-            TemplateFunction { config.baseURL }
+            TemplateFunction { config.baseUrl }
         }
         "Pages" -> {
             TemplateFunction { rs.allPages }

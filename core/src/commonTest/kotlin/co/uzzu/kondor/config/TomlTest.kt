@@ -8,9 +8,9 @@ class TomlTest {
     @Test
     fun parsesSiteConfig() {
         val toml = """
-        baseURL = "https://example.com/"
+        baseUrl = "https://example.com/"
         title = "Blog"  # trailing comment
-        uglyURLs = true
+        uglyUrls = true
         count = 1_000
         ratio = 0.5
         [params]
@@ -27,8 +27,8 @@ class TomlTest {
         val config = Toml.parse(toml)
 
         assertSoftly {
-            assertEquals("https://example.com/", config["baseURL"])
-            assertEquals(true, config["uglyURLs"])
+            assertEquals("https://example.com/", config["baseUrl"])
+            assertEquals(true, config["uglyUrls"])
             assertEquals(1000L, config["count"])
             assertEquals(0.5, config["ratio"])
             val params = config["params"] as Map<*, *>

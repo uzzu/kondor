@@ -273,7 +273,7 @@ class Executor(private val lookup: TemplateLookup) {
                     evalFunction(dot, first, cmd.args, final)
                 }
                 is PipeNode -> {
-                    notAFunction(cmd.args, final)
+                    notFunction(cmd.args, final)
                     evalPipeline(dot, first)
                 }
                 is VariableNode -> {
@@ -281,7 +281,7 @@ class Executor(private val lookup: TemplateLookup) {
                 }
                 else -> {
                     node = first
-                    notAFunction(cmd.args, final)
+                    notFunction(cmd.args, final)
                     when (first) {
                         is BoolNode -> {
                             first.value
@@ -306,7 +306,7 @@ class Executor(private val lookup: TemplateLookup) {
             }
         }
 
-        private fun notAFunction(args: List<Node>, final: Any?) {
+        private fun notFunction(args: List<Node>, final: Any?) {
             if (args.size > 1 || final !== Missing) {
                 fail("can't give argument to non-function ${args[0].source()}")
             }
@@ -339,7 +339,7 @@ class Executor(private val lookup: TemplateLookup) {
             node = v
             val value = varValue(v.ident[0])
             if (v.ident.size == 1) {
-                notAFunction(args, final)
+                notFunction(args, final)
                 return value
             }
             return evalFieldChain(dot, value, v, v.ident.drop(1), args, final)

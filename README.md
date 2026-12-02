@@ -50,7 +50,7 @@ compat/build-expected.sh                       # export each site and build it w
 compat/run.sh                                  # build with kondor and compare
 ```
 
-Both scripts use the Linux release binary; set `KONDOR` to use another one.
+Besides the sites in `compat/sites.txt`, both scripts build the test sites under `compat/sites/`, which exercise the built-in templates. Both use the Linux release binary; set `KONDOR` to use another one.
 
 ## Releasing
 

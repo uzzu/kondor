@@ -33,7 +33,7 @@ class GoContentTest {
     }
 
     @Test
-    fun textTheReferenceWouldReadAsACallIsEscaped() {
+    fun textTheReferenceWouldReadAsCallIsEscaped() {
         assertSoftly {
             assertEquals("`{{</* gist a b */>}}` {{%/* x */%}}", write("`{{< gist a b >}}` {{% x %}}"))
             val unclosed = assertFailsWith<TemplateException> { write("{{< x") }.message!!

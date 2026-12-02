@@ -19,6 +19,7 @@ import co.uzzu.kondor.template.kotlin.Literal
 import co.uzzu.kondor.template.kotlin.Member
 import co.uzzu.kondor.template.kotlin.Name
 import co.uzzu.kondor.template.kotlin.StringTemplate
+import co.uzzu.kondor.template.kotlin.TypeCheck
 import co.uzzu.kondor.template.kotlin.Unary
 import co.uzzu.kondor.template.kotlin.WhenExpr
 
@@ -55,6 +56,12 @@ class KotlinEvaluator(
             }
             ExpressionMode.SafeLet -> {
                 listOfNotNull(value)
+            }
+            ExpressionMode.Assign -> {
+                value
+            }
+            ExpressionMode.Return -> {
+                throw ReturnSignal(value)
             }
         }
     }
@@ -105,6 +112,9 @@ class KotlinEvaluator(
             is Lambda -> {
                 lambda(e, env)
             }
+            is TypeCheck -> {
+                isType(eval(e.value, env), e.type) != e.negated
+            }
             else -> {
                 fail(e, "unexpected expression")
             }
@@ -138,7 +148,7 @@ class KotlinEvaluator(
                     shortcode.args
                 }
                 "inner" -> {
-                    shortcode.innerHTML
+                    shortcode.innerHtml
                 }
                 "parent" -> {
                     shortcode.parentShortcode
@@ -202,6 +212,7 @@ class KotlinEvaluator(
         private fun objectMember(e: Member, target: Any, args: List<Any?>): Any? {
             val member = (target as? TemplateObject)?.let {
                 it.member(e.name.replaceFirstChar { c -> c.uppercaseChar() }) ?: it.member(e.name)
+                    ?: it.member(objectName(e.name))
             }
             // Any other template function can be called as a member: `title.urlize()` is `urlize(title)`.
             val function = functions()[e.name]
@@ -214,6 +225,9 @@ class KotlinEvaluator(
                 }
                 function != null && e.args != null -> {
                     function.call(args + listOf(target))
+                }
+                e.name in RenamedFunctions -> {
+                    fail(e, unknownFunction(e.name))
                 }
                 else -> {
                     fail(e, "${typeName(target)} has no member '${e.name}'")
@@ -231,7 +245,7 @@ class KotlinEvaluator(
                 if (global !== KotlinMembers.Unknown) {
                     return@guarded global
                 }
-                val function = functions()[e.name] ?: fail(e, "unknown function '${e.name}'")
+                val function = functions()[e.name] ?: fail(e, unknownFunction(e.name))
                 val withContext = if (e.name in ContextFunctions && args.size == 1) { args + listOf(root) } else { args }
                 function.call(withContext)
             }
@@ -343,8 +357,48 @@ class KotlinEvaluator(
     }
 
     companion object {
+        /** Acronyms that the names of page and site objects write in capitals, and layouts write as words. */
+        private val Acronym = Regex("(Url|Html|Rss|Json|Xml|Css|Js|Id)(?=[A-Z]|$)")
+
+        /** Template functions whose names now write acronyms as words. */
+        private val RenamedFunctions = mapOf(
+            "safeHTML" to "safeHtml",
+            "safeHTMLAttr" to "safeHtmlAttr",
+            "safeURL" to "safeUrl",
+            "safeJS" to "safeJs",
+            "safeCSS" to "safeCss",
+            "absURL" to "absUrl",
+            "relURL" to "relUrl",
+        )
+
         /** Functions whose context argument defaults to the value the layout runs with. */
         private val ContextFunctions = setOf("partial", "partialCached")
+
+        /** Whether [v] is a value of [type], one of [TypeCheck.Types]. */
+        fun isType(v: Any?, type: String): Boolean = when (type) {
+            "Map" -> {
+                v is Map<*, *>
+            }
+            "List" -> {
+                v is List<*>
+            }
+            "String" -> {
+                v is String || v is SafeContent
+            }
+            "Number" -> {
+                v is Number
+            }
+            else -> {
+                v is Boolean
+            }
+        }
+
+        /** The object member name for a layout's camelCase name: `baseUrl` is `BaseURL`, `rss` is `RSS`. */
+        fun objectName(name: String): String =
+            Acronym.replace(name.replaceFirstChar { it.uppercaseChar() }) { it.value.uppercase() }
+
+        private fun unknownFunction(name: String): String =
+            RenamedFunctions[name]?.let { "$name is now called $it" } ?: "unknown function '$name'"
 
         fun truth(v: Any?): Boolean = if (v is Boolean) { v } else { Values.isTrue(v) }
 

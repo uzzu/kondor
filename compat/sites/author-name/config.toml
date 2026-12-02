@@ -1,0 +1,14 @@
+baseUrl = "https://example.org/"
+title = "Author as a name"
+languageCode = "ja-JP"
+
+[params]
+  author = "Kondor & Tester"
+  title = "Params title"
+  images = ["site/fallback.png", "site/second.png"]
+
+[params.social]
+  facebook_admin = "admin-id"
+
+[services.rss]
+  limit = 2

@@ -74,7 +74,7 @@ private class SiteAssembler(
         val terms = LinkedHashMap<String, Page>()
         for (page in regular) {
             for (name in page.terms(plural)) {
-                val key = Urls.urlize(name)
+                val key = Urls.termKey(name)
                 if (key.isNotEmpty()) {
                     terms.getOrPut(key) { termPage(plural, key, name) }.pages += page
                 }

@@ -39,7 +39,7 @@ class DevServerTest {
 
     @BeforeTest
     fun setUp() {
-        write("config.toml", "baseURL = \"https://example.com/\"\ntitle = \"Example\"\nsyntax = \"kotlin\"\n")
+        write("config.toml", "baseUrl = \"https://example.com/\"\ntitle = \"Example\"\nsyntax = \"kotlin\"\n")
         write("content/post/a.md", "---\ntitle: First\n---\nHello\n")
         write("layouts/_default/single.html", "<html><body><h1>\${page.title}</h1>\${page.content}</body></html>")
         write("layouts/_default/list.html", "<html><body>\${page.title}</body></html>")
@@ -56,7 +56,7 @@ class DevServerTest {
         fs.deleteRecursively(root)
     }
 
-    private fun url(path: String) = server.baseURL + path.removePrefix("/")
+    private fun url(path: String) = server.baseUrl + path.removePrefix("/")
 
     @Test
     fun aSiteThatDoesNotBuildIsNotServed() {
@@ -83,7 +83,7 @@ class DevServerTest {
     }
 
     @Test
-    fun notifiesOpenPagesAfterARebuild() = runBlocking {
+    fun notifiesOpenPagesAfterRebuild() = runBlocking {
         withTimeout(TimeoutMillis) {
             client.prepareGet(url("/__kondor/reload")).execute { response ->
                 val events = response.bodyAsChannel()

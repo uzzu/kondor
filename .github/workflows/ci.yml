@@ -72,3 +72,26 @@ jobs:
           name: kondor-${{ matrix.target }}
           path: cli/build/bin/${{ matrix.bin }}
 
+
+  # Builds the test sites under compat/sites/ with the reference generator, through compat-export, and checks
+  # that kondor's release binary writes the same files.
+  compat:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kondor-LinuxX64
+          path: ${{ runner.temp }}/kondor
+      - uses: actions/cache@v4
+        with:
+          path: compat/work/bin
+          key: hugo-${{ hashFiles('compat/build-expected.sh') }}
+      - name: Compare with the reference
+        env:
+          KONDOR: ${{ runner.temp }}/kondor/kondor.kexe
+        run: |
+          chmod +x "$KONDOR"
+          compat/build-expected.sh
+          compat/run.sh || { cat compat/work/*/diff.txt; exit 1; }

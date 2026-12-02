@@ -31,7 +31,11 @@ import co.uzzu.kondor.template.kotlin.WhenExpr
  * built by both and the outputs compared.
  *
  * Only constructs with an exact Go equivalent are written. Anything else fails with its position, instead of
- * being approximated: an approximation could make both outputs agree by accident.
+ * being approximated: an approximation could make both outputs agree by accident. Every such construct in a layout
+ * is reported, not only the first.
+ *
+ * A value that Go cannot compute in one expression, such as an `if` without `else`, `?.` on a page or `?:`, is
+ * computed into a variable by statements written before the action that uses it.
  */
 class GoTemplates(
     /** The names of the site's and themes' partials, such as `partials/header.html`. */
@@ -40,7 +44,11 @@ class GoTemplates(
     /** Writes the layout [name], whose text is [source], as a Go template. */
     fun write(name: String, source: String): String {
         val nodes = KotlinTemplateParser(name, source).parse()
-        return Writer(name, source).write(nodes)
+        return try {
+            Writer(name, source).write(nodes)
+        } catch (e: Failure) {
+            throw TemplateException(e.message.orEmpty(), e)
+        }
     }
 
     /** What is known about a value, which decides how its members are written. */
@@ -57,9 +65,14 @@ class GoTemplates(
 
     private data class Value(val go: String, val kind: Kind)
 
+    /** A construct that cannot be written; it is reported with the others of its layout. */
+    private class Failure(message: String) : Exception(message)
+
     private inner class Writer(private val name: String, private val source: String) {
-        private val out = StringBuilder()
+        private var out = StringBuilder()
         private val isShortcode = name.startsWith("shortcodes/")
+        private val errors = mutableListOf<String>()
+        private var variables = 0
 
         fun write(nodes: List<Node>): String {
             val extends = nodes.firstOrNull { it !is Text || it.text.isNotBlank() } is ExtendsNode
@@ -80,13 +93,50 @@ class GoTemplates(
                     }
                 }
             } else {
-                nodes(nodes, emptyMap())
+                nodes(nodes, emptyMap(), top = true)
+            }
+            if (errors.isNotEmpty()) {
+                throw TemplateException(errors.joinToString("\n"))
             }
             return out.toString()
         }
 
-        private fun nodes(nodes: List<Node>, scope: Map<String, Kind>) {
-            nodes.forEach { node(it, scope) }
+        /**
+         * Writes a body; a `val` in it adds its name to the scope of the nodes after it. A node that cannot be written
+         * is reported, and the nodes after it are still written to find more.
+         */
+        private fun nodes(nodes: List<Node>, scope: Map<String, Kind>, top: Boolean = false) {
+            var bodyScope = scope
+            val last = nodes.indexOfLast { it !is Text || it.text.isNotBlank() }
+            nodes.forEachIndexed { i, node ->
+                try {
+                    when (node) {
+                        is ValNode -> {
+                            val value = expr(node.value, bodyScope)
+                            action("${variable(node.name)} := ${value.go}")
+                            bodyScope = with(bodyScope, node.name, value.kind)
+                        }
+                        is ReturnNode -> {
+                            // Hugo v0.139 takes only a `return` that ends the partial, and gives its value instead of the
+                            // text, as kondor does.
+                            val endsPartial = top && i == last
+                            if (!endsPartial || !name.startsWith("partials/")) {
+                                fail(node.value, "return has a Go form only as the last statement of a partial")
+                            }
+                            action("return ${expr(node.value, bodyScope).go}")
+                        }
+                        else -> {
+                            node(node, bodyScope)
+                        }
+                    }
+                } catch (e: Failure) {
+                    errors += e.message.orEmpty()
+                    if (node is ValNode && node.name !in bodyScope) {
+                        // Declared all the same, so that its uses are not reported too.
+                        bodyScope = with(bodyScope, node.name, Kind.Object)
+                    }
+                }
+            }
         }
 
         @Suppress("CyclomaticComplexMethod")
@@ -99,16 +149,11 @@ class GoTemplates(
                     output(node.expr, scope)
                 }
                 is IfNode -> {
-                    node.branches.forEachIndexed { i, branch ->
-                        val keyword = if (i == 0) { "if" } else { "else if" }
-                        action("$keyword ${expr(branch.condition, scope).go}")
-                        nodes(branch.body, scope)
-                    }
-                    node.otherwise?.let {
-                        action("else")
-                        nodes(it, scope)
-                    }
-                    action("end")
+                    branches(
+                        node.branches.map { branch -> branch.condition to { nodes(branch.body, scope) } },
+                        node.otherwise?.let { { nodes(it, scope) } },
+                        scope,
+                    )
                 }
                 is ForNode -> {
                     val iterable = expr(node.iterable, scope)
@@ -133,11 +178,9 @@ class GoTemplates(
                 is ExtendsNode -> {
                     fail(null, "extends(...) must come first in a layout")
                 }
-                is ValNode -> {
-                    fail(node.value, "val has no Go form in compat-export yet")
-                }
-                is ReturnNode -> {
-                    fail(node.value, "return has no Go form in compat-export yet")
+                is ValNode, is ReturnNode -> {
+                    // Written by nodes(), which knows the body they are in.
+                    nodes(listOf(node), scope)
                 }
             }
         }
@@ -145,30 +188,20 @@ class GoTemplates(
         private fun output(e: Expr, scope: Map<String, Kind>) {
             when {
                 e is IfExpr -> {
-                    action("if ${expr(e.condition, scope).go}")
-                    output(e.then, scope)
-                    e.otherwise?.let {
-                        action("else")
-                        output(it, scope)
-                    }
-                    action("end")
+                    branches(
+                        listOf(e.condition to { output(e.then, scope) }),
+                        e.otherwise?.let { { output(it, scope) } },
+                        scope,
+                    )
                 }
                 e is WhenExpr -> {
-                    e.branches.forEachIndexed { i, (condition, value) ->
-                        when {
-                            condition == null -> {
-                                action("else")
-                            }
-                            i == 0 -> {
-                                action("if ${expr(condition, scope).go}")
-                            }
-                            else -> {
-                                action("else if ${expr(condition, scope).go}")
-                            }
-                        }
-                        output(value, scope)
-                    }
-                    action("end")
+                    val conditional = e.branches.takeWhile { it.first != null }
+                    val otherwise = e.branches.getOrNull(conditional.size)?.second
+                    branches(
+                        conditional.map { (condition, value) -> condition!! to { output(value, scope) } },
+                        otherwise?.let { { output(it, scope) } },
+                        scope,
+                    )
                 }
                 e is Call && e.name in PartialFunctions && builtIn(e) != null -> {
                     // Hugo before v0.146 reaches built-in templates with `template`, not `partial`.
@@ -179,6 +212,69 @@ class GoTemplates(
                     action(expr(e, scope).go)
                 }
             }
+        }
+
+        /**
+         * Writes `if … else if … else … end`. A condition that needs statements of its own is written in an `else`, as
+         * `else <statements> if …`, since nothing can come between `else if` and the body before it.
+         */
+        private fun branches(conditional: List<Pair<Expr, () -> Unit>>, otherwise: (() -> Unit)?, scope: Map<String, Kind>) {
+            var ends = 1
+            conditional.forEachIndexed { i, (condition, body) ->
+                if (i == 0) {
+                    action("if ${expr(condition, scope).go}")
+                } else {
+                    val (statements, value) = capture { expr(condition, scope) }
+                    if (statements.isEmpty()) {
+                        action("else if ${value.go}")
+                    } else {
+                        action("else")
+                        out.append(statements)
+                        action("if ${value.go}")
+                        ends++
+                    }
+                }
+                body()
+            }
+            otherwise?.let {
+                action("else")
+                it()
+            }
+            repeat(ends) { action("end") }
+        }
+
+        /** Runs [block], and gives the statements it wrote instead of writing them. */
+        private fun <T> capture(block: () -> T): Pair<String, T> {
+            val written = out
+            out = StringBuilder()
+            try {
+                val value = block()
+                return out.toString() to value
+            } finally {
+                out = written
+            }
+        }
+
+        /** A variable for a value computed by statements, with a name that the layout does not use. */
+        private fun temporary(): String {
+            while (true) {
+                variables++
+                val name = "_k$variables"
+                if (!source.contains(name)) {
+                    return variable(name)
+                }
+            }
+        }
+
+        /**
+         * Computes a value into a new variable: it starts as nil, and [statements] writes what may set it, given the
+         * variable and a function that writes an assignment to it. It gives the kind of the value, if it knows it.
+         */
+        private fun computed(kind: Kind, statements: (String, (Value) -> Unit) -> Kind?): Value {
+            val v = temporary()
+            action("$v := $Nil")
+            val known = statements(v) { value -> action("$v = ${value.go}") }
+            return Value(v, known ?: kind)
         }
 
         private fun builtIn(e: Call): String? {
@@ -231,11 +327,19 @@ class GoTemplates(
                 binary(e, scope)
             }
             is IfExpr -> {
-                val otherwise = e.otherwise ?: fail(e, "an if without else has no Go equivalent as a value")
-                Value(
-                    "(cond ${expr(e.condition, scope).go} ${expr(e.then, scope).go} ${expr(otherwise, scope).go})",
-                    Kind.Object,
-                )
+                // Not `cond`, which computes both values: one of them may fail on what the condition excludes.
+                val condition = expr(e.condition, scope).go
+                computed(Kind.Object) { _, assign ->
+                    action("if $condition")
+                    val then = expr(e.then, scope)
+                    assign(then)
+                    val otherwise = e.otherwise?.let {
+                        action("else")
+                        expr(it, scope).also(assign)
+                    }
+                    action("end")
+                    then.kind.takeIf { otherwise == null || otherwise.kind == it }
+                }
             }
             else -> {
                 fail(e, "this expression has no Go equivalent")
@@ -303,6 +407,27 @@ class GoTemplates(
                 }
             }
             val target = expr(e.target, scope)
+            if (e.safe && !isMapEntry(e, target)) {
+                // Go has no `?.`: the member is read only when the target is not nil, as in kondor.
+                val guarded = temporary()
+                action("$guarded := ${target.go}")
+                return computed(Kind.Object) { _, assign ->
+                    action("if ne $guarded nil")
+                    val value = memberOf(e, Value(guarded, target.kind), scope)
+                    assign(value)
+                    action("end")
+                    value.kind
+                }
+            }
+            return memberOf(e, target, scope)
+        }
+
+        /** Whether [e] reads an entry of a map, which Go reads as nil when the map is nil, as `?.` does. */
+        private fun isMapEntry(e: Member, target: Value): Boolean =
+            target.kind == Kind.Map && e.args == null && e.lambda == null && e.name !in SpecialMembers
+
+        @Suppress("CyclomaticComplexMethod", "LongMethod", "ReturnCount")
+        private fun memberOf(e: Member, target: Value, scope: Map<String, Kind>): Value {
             val args = e.args
             when (e.name) {
                 "format" -> {
@@ -351,7 +476,19 @@ class GoTemplates(
                         fail(e, "ifEmpty takes only a lambda")
                     }
                     // For strings and lists, Hugo's default replaces exactly the empty values.
-                    return Value("(default ${expr(lambda.body, scope).go} ${target.go})", Kind.Object)
+                    val (statements, fallback) = capture { expr(lambda.body, scope) }
+                    if (statements.isEmpty()) {
+                        return Value("(default ${fallback.go} ${target.go})", Kind.Object)
+                    }
+                    // The lambda needs statements, which must run only when the value is empty.
+                    return computed(Kind.Object) { v, assign ->
+                        assign(target)
+                        action("if eq (len $v) 0")
+                        out.append(statements)
+                        assign(fallback)
+                        action("end")
+                        null
+                    }
                 }
             }
             if (e.lambda != null) {
@@ -371,9 +508,6 @@ class GoTemplates(
                 }
                 // Hugo reads a missing key, even of a missing map, as nil, as `?.` does.
                 return Value("${target.go}.${e.name}", Kind.Map)
-            }
-            if (e.safe) {
-                fail(e, "?. on a page or site member has no Go equivalent")
             }
             val method = KotlinEvaluator.objectName(e.name)
             val kind = when {
@@ -483,9 +617,35 @@ class GoTemplates(
         }
 
         private fun binary(e: Binary, scope: Map<String, Kind>): Value {
+            if (e.op == "?:") {
+                // The right side is computed only when the left one is null.
+                val left = expr(e.left, scope)
+                return computed(Kind.Object) { v, assign ->
+                    assign(left)
+                    action("if eq $v nil")
+                    val right = expr(e.right, scope)
+                    assign(right)
+                    action("end")
+                    left.kind.takeIf { it == right.kind }
+                }
+            }
             val function = BinaryFunctions[e.op] ?: fail(e, "the operator ${e.op} has no Go equivalent here")
             val (a, b) = if (e.op == "in") { e.right to e.left } else { e.left to e.right }
-            return Value("($function ${expr(a, scope).go} ${expr(b, scope).go})", Kind.Object)
+            val first = expr(a, scope)
+            val (statements, second) = capture { expr(b, scope) }
+            if (statements.isEmpty() || e.op !in ShortCircuit) {
+                out.append(statements)
+                return Value("($function ${first.go} ${second.go})", Kind.Object)
+            }
+            // The right side needs statements, which must run only when Go's `and` or `or` would read it.
+            return computed(Kind.Object) { v, assign ->
+                assign(first)
+                action(if (e.op == "&&") { "if $v" } else { "if not $v" })
+                out.append(statements)
+                assign(second)
+                action("end")
+                null
+            }
         }
 
         private fun oneArg(e: Member, scope: Map<String, Kind>): String {
@@ -523,7 +683,7 @@ class GoTemplates(
 
         private fun fail(e: Expr?, message: String): Nothing {
             val at = e?.let { ":" + Positions.location(source, it.pos) }.orEmpty()
-            throw TemplateException("$name$at: $message")
+            throw Failure("$name$at: $message")
         }
     }
 
@@ -547,6 +707,17 @@ class GoTemplates(
             "||" to "or",
             "in" to "in",
         )
+
+        /** `and` and `or` read their second argument only when the first does not decide the result. */
+        private val ShortCircuit = setOf("&&", "||")
+
+        /** Members written in their own way, which are not entries even of a map. */
+        private val SpecialMembers = setOf(
+            "format", "isEmpty", "isNotEmpty", "size", "length", "reversed", "take", "drop", "filter", "ifEmpty",
+        )
+
+        /** nil, which Go templates cannot assign directly: a missing entry of an empty map. */
+        private const val Nil = "index dict \"nil\""
 
         private val Escapes = mapOf('\\' to "\\\\", '"' to "\\\"", '\n' to "\\n", '\t' to "\\t", '\r' to "\\r")
 

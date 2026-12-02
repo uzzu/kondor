@@ -1,0 +1,8 @@
+<h1>${page.title}</h1>
+<p class="file">${page.file?.baseFileName ?: "no file"} ${ if (page.file?.dir == "post/") {in post} }</p>
+<ul>
+${ for (p in page.pages) {
+  ${ val badge = p.params["badge"] ?: "-" }
+  <li>${p.title} ${badge} ${partial("subtitle.html", p)}</li>
+} }
+</ul>

@@ -119,7 +119,7 @@ Step 3 is done: get-page-images and opengraph are in the Kotlin-style syntax, `E
 
 The maps that `_funcs/get-page-images` returns have camelCase keys (`permalink`, `relPermalink`, `image`), so a Kotlin-style layout reads them as `img.permalink`.
 
-`compat-export` keeps failing on `val`, `return`, `is`, `parseUrl` and `xmlEscape` in a site's own layouts until a site needs them. The built-in templates are never exported, since the reference uses its own.
+`compat-export` writes `val`, and `return` as the last statement of a partial (the only `return` Hugo v0.139 takes). It keeps failing on `is`, `parseUrl` and `xmlEscape` in a site's own layouts until a site needs them. The built-in templates are never exported, since the reference uses its own.
 
 ## What this does not do
 

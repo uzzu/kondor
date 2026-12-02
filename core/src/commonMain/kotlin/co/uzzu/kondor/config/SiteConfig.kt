@@ -27,7 +27,7 @@ object Syntax {
 
 /** Site configuration read from `config.toml` / `hugo.toml`. Unknown keys are kept in [raw]. */
 data class SiteConfig(
-    val baseURL: String = "",
+    val baseUrl: String = "",
     val title: String = "",
     val languageCode: String = "",
     val theme: String? = null,
@@ -62,7 +62,7 @@ data class SiteConfig(
 
             Syntax.check(m[Syntax.Key], file)
             return SiteConfig(
-                baseURL = string("baseURL") ?: "",
+                baseUrl = string("baseUrl") ?: "",
                 title = string("title") ?: "",
                 languageCode = string("languageCode") ?: "",
                 theme = string("theme"),

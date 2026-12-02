@@ -11,11 +11,11 @@ data class Output(val path: String, val format: OutputFormat)
 
 /** Computes URLs and output paths the way Hugo does for the supported configuration. */
 class Paths(private val config: SiteConfig) {
-    private val baseURL = config.baseURL.trimEnd('/')
+    private val baseUrl = config.baseUrl.trimEnd('/')
 
-    fun permalink(page: Page): String = baseURL + relPermalink(page)
+    fun permalink(page: Page): String = baseUrl + relPermalink(page)
 
-    fun absURL(relative: String): String = baseURL + "/" + relative.trimStart('/')
+    fun absURL(relative: String): String = baseUrl + "/" + relative.trimStart('/')
 
     fun relPermalink(page: Page): String = when (page.kind) {
         PageKind.HOME -> {

@@ -22,6 +22,7 @@ class GoTemplatesTest {
             assertEquals("{{ (now.Format \"2006\") }}", write("\${now().format(\"yyyy\")}"))
             assertEquals("{{ (absURL (index site.Params.images 0)) }}", write("\${absURL(site.params.images[0])}"))
             assertEquals("{{ (urlize \$.Page.Title) }}", write("\${page.title.urlize()}"))
+            assertEquals("{{ site.BaseURL }}", write("\${site.baseUrl}"))
             assertEquals("{{ (default \"Basics\" site.Title) }}", write("\${site.title.ifEmpty { \"Basics\" }}"))
             assertEquals("{{ (printf \"a%v 100%%\" \$.Page.Title) }}", write("\${\"a\${page.title} 100%\"}"))
             assertEquals("{{ if (eq \$.Page.RelPermalink \"/\") }}{{ \"active\" }}{{ else }}{{ \"\" }}{{ end }}", write("\${ if (page.relPermalink == \"/\") \"active\" else \"\" }"))

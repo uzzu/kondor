@@ -53,7 +53,7 @@ class DevServer(
     var port: Int = port
         private set
 
-    val baseURL: String get() = "http://${if (host == "0.0.0.0") { "localhost" } else { host }}:$port/"
+    val baseUrl: String get() = "http://${if (host == "0.0.0.0") { "localhost" } else { host }}:$port/"
 
     /**
      * Starts listening, then builds the site once. When that build fails the server is stopped again and
@@ -110,7 +110,7 @@ class DevServer(
         val destination = Path(work, "build-$number")
         try {
             val now = Clock.System.now()
-            val options = BuildOptions(GoTime(now.epochSeconds, now.nanosecondsOfSecond), baseURL = baseURL)
+            val options = BuildOptions(GoTime(now.epochSeconds, now.nanosecondsOfSecond), baseUrl = baseUrl)
             val result = SiteBuilder(fs).build(source, destination, options)
             val previous = current
             current = destination

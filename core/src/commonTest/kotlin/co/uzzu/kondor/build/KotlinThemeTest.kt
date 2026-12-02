@@ -32,7 +32,7 @@ class KotlinThemeTest {
         write(
             Path(root, "config.toml"),
             """
-            baseURL = "https://example.com/"
+            baseUrl = "https://example.com/"
             languageCode = "en-us"
             title = "Example"
             theme = "$theme"

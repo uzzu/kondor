@@ -210,10 +210,9 @@ class KotlinEvaluator(
         }
 
         private fun objectMember(e: Member, target: Any, args: List<Any?>): Any? {
-            // `rss` also finds an acronym member such as `RSS`.
             val member = (target as? TemplateObject)?.let {
                 it.member(e.name.replaceFirstChar { c -> c.uppercaseChar() }) ?: it.member(e.name)
-                    ?: it.member(e.name.uppercase())
+                    ?: it.member(objectName(e.name))
             }
             // Any other template function can be called as a member: `title.urlize()` is `urlize(title)`.
             val function = functions()[e.name]
@@ -355,6 +354,9 @@ class KotlinEvaluator(
     }
 
     companion object {
+        /** Acronyms that the names of page and site objects write in capitals, and layouts write as words. */
+        private val Acronym = Regex("(Url|Html|Rss|Json|Xml|Css|Js|Id)(?=[A-Z]|$)")
+
         /** Functions whose context argument defaults to the value the layout runs with. */
         private val ContextFunctions = setOf("partial", "partialCached")
 
@@ -376,6 +378,10 @@ class KotlinEvaluator(
                 v is Boolean
             }
         }
+
+        /** The object member name for a layout's camelCase name: `baseUrl` is `BaseURL`, `rss` is `RSS`. */
+        fun objectName(name: String): String =
+            Acronym.replace(name.replaceFirstChar { it.uppercaseChar() }) { it.value.uppercase() }
 
         fun truth(v: Any?): Boolean = if (v is Boolean) { v } else { Values.isTrue(v) }
 

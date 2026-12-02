@@ -8,7 +8,7 @@ class TomlTest {
     @Test
     fun parsesSiteConfig() {
         val toml = """
-        baseURL = "https://example.com/"
+        baseUrl = "https://example.com/"
         title = "Blog"  # trailing comment
         uglyURLs = true
         count = 1_000
@@ -27,7 +27,7 @@ class TomlTest {
         val config = Toml.parse(toml)
 
         assertSoftly {
-            assertEquals("https://example.com/", config["baseURL"])
+            assertEquals("https://example.com/", config["baseUrl"])
             assertEquals(true, config["uglyURLs"])
             assertEquals(1000L, config["count"])
             assertEquals(0.5, config["ratio"])

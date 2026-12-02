@@ -131,7 +131,7 @@ class Functions(private val rs: RenderSite) {
         if (hasScheme(s)) {
             return s
         }
-        val base = rs.config.baseURL
+        val base = rs.config.baseUrl
         if (s.startsWith("/")) {
             val origin = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://[^/]*").find(base)?.value.orEmpty()
             return origin + s
@@ -143,7 +143,7 @@ class Functions(private val rs: RenderSite) {
         if (hasScheme(s)) {
             return s
         }
-        val basePath = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://[^/]*").replace(rs.config.baseURL, "").trimEnd('/')
+        val basePath = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://[^/]*").replace(rs.config.baseUrl, "").trimEnd('/')
         return if (s.startsWith("/")) { s } else { "$basePath/$s" }
     }
 

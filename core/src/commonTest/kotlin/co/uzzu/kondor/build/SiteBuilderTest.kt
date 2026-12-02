@@ -30,7 +30,7 @@ class SiteBuilderTest {
         write(
             Path(src, "config.toml"),
             """
-            baseURL = "https://example.com/"
+            baseUrl = "https://example.com/"
             languageCode = "en-us"
             title = "Example"
             theme = "t"

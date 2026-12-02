@@ -34,7 +34,7 @@ class ContentSyntaxTest {
         write(
             Path(root, "config.toml"),
             """
-            baseURL = "https://example.com/"
+            baseUrl = "https://example.com/"
             title = "Example"
             ${syntax?.let { "syntax = \"$it\"" }.orEmpty()}
 
@@ -156,7 +156,7 @@ class ContentSyntaxTest {
 
         val root = Path(tmp, "theme")
         site(root, null, KotlinSite)
-        write(Path(root, "config.toml"), "baseURL = \"https://example.com/\"\ntitle = \"Example\"\ntheme = \"t\"\n")
+        write(Path(root, "config.toml"), "baseUrl = \"https://example.com/\"\ntitle = \"Example\"\ntheme = \"t\"\n")
         write(Path(root, "themes/t/theme.toml"), "name = \"T\"\nsyntax = \"go\"\n")
         val theme = assertFailsWith<IllegalArgumentException> { build(root) }
         assertTrue(theme.message!!.startsWith("t/theme.toml: syntax = \"go\" is no longer supported"), theme.message)

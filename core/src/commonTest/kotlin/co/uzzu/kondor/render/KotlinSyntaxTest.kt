@@ -140,6 +140,14 @@ class KotlinSyntaxTest {
     }
 
     @Test
+    fun acronymsAreWrittenAsWords() {
+        assertEquals("BaseURL", KotlinEvaluator.objectName("baseUrl"))
+        assertEquals("RSS", KotlinEvaluator.objectName("rss"))
+        assertEquals("RelPermalink", KotlinEvaluator.objectName("relPermalink"))
+        assertEquals("Identifier", KotlinEvaluator.objectName("identifier"))
+    }
+
+    @Test
     fun typeChecks() {
         val data = mapOf("m" to mapOf("k" to "v"), "l" to listOf(1L), "s" to "x", "n" to 2L, "b" to true)
         val source = "\${ listOf(context.m, context.l, context.s, context.n, context.b, null).map { v ->" +

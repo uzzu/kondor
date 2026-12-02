@@ -161,7 +161,7 @@ class SiteObject(private val rs: RenderSite) : TemplateObject {
             TemplateFunction { config.raw.entries.firstOrNull { it.key.lowercase() == "copyright" }?.value ?: "" }
         }
         "BaseURL" -> {
-            TemplateFunction { config.baseURL }
+            TemplateFunction { config.baseUrl }
         }
         "Pages" -> {
             TemplateFunction { rs.allPages }

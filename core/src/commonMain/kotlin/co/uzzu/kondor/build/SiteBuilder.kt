@@ -32,8 +32,8 @@ data class BuildOptions(
     val now: GoTime,
     /** Content of the generator meta tag added to the home page; null adds none. */
     val generator: String? = "kondor ${Kondor.Version}",
-    /** Replaces the `baseURL` of the configuration, as the development server does. */
-    val baseURL: String? = null,
+    /** Replaces the `baseUrl` of the configuration, as the development server does. */
+    val baseUrl: String? = null,
 )
 
 class SiteBuilder(
@@ -90,7 +90,7 @@ class SiteBuilder(
     ): String {
         if (format == OutputFormatSpec.RSS) {
             // Feed readers need absolute links.
-            return AbsURLReplacer(config.baseURL.trimEnd('/') + "/", xml = true).replace(text)
+            return AbsURLReplacer(config.baseUrl.trimEnd('/') + "/", xml = true).replace(text)
         }
         val generator = options.generator
         if (page.kind == PageKind.HOME && generator != null) {
@@ -101,7 +101,7 @@ class SiteBuilder(
 
     private fun loadConfig(source: Path, options: BuildOptions): SiteConfig {
         val config = loadConfig(source)
-        return options.baseURL?.let { config.copy(baseURL = it) } ?: config
+        return options.baseUrl?.let { config.copy(baseUrl = it) } ?: config
     }
 
     private fun loadConfig(source: Path): SiteConfig {

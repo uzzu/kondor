@@ -28,7 +28,7 @@ class ServeCommand : CliktCommand(name = "serve") {
             throw ProgramResult(1)
         }
         exitOnInterrupt()
-        echo("Serving $src at ${server.baseURL} (press Ctrl+C to stop)")
+        echo("Serving $src at ${server.baseUrl} (press Ctrl+C to stop)")
         runBlocking { server.watch() }
     }
 

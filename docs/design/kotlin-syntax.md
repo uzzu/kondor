@@ -90,7 +90,7 @@ Details:
 - `${ return value }` ends a partial with a value: `partial("name", page)` then gives that value instead of the partial's text, which is dropped. It is only allowed in partials.
 - `value is Map` and `value !is Map` check what a value is: `Map`, `List`, `String`, `Number` or `Boolean`.
 - Functions the reference only has in a namespace are top-level, in camelCase with acronyms written as words: `parseUrl(s).scheme`, `xmlEscape(s)`.
-- Members of page and site objects whose reference name is an acronym are written as a word: `site.config.services.rss.limit` reads `RSS`.
+- Names with an acronym write it as a word, as Kotlin does: `site.baseUrl` reads `BaseURL`, `site.config.services.rss.limit` reads `RSS`. The site configuration key is `baseUrl` too (keys are read case-insensitively, as in the reference).
 - Comments are Kotlin comments inside `${ }`: `${ /* note */ }` prints nothing.
 - A `${ … }` statement that stands alone on its lines leaves no blank line behind, and neither do the line breaks right after a body's `{` and before its `}`. A body on one line keeps its spaces: `${ if (x) { a } }` prints ` a `. Braces in template text inside a body must balance; a lone brace is written as `${"{"}`.
 - Unknown names are reported when the layout is loaded; reading a member of `null` is an error unless `?.` is used.
@@ -108,7 +108,7 @@ A `.kt.html` file is compiled into an ordinary Go template: text stays text, con
 ## 3. `kondor serve`
 
 - `kondor serve` builds the site into a temporary directory, serves it on `http://127.0.0.1:1313` (`--port`, `--bind`), and rebuilds when a file in `content/`, `layouts/`, `static/`, `themes/`, `data/`, `i18n/`, `assets/` or the config changes. Each build goes to a new directory, so a page is never served half old and half new, and a failed build keeps the previous one online.
-- While serving, `baseURL` is replaced with the server's address, so that absolute links stay on the local site.
+- While serving, `baseUrl` is replaced with the server's address, so that absolute links stay on the local site.
 - Changes are found by polling file modification times twice a second, which works the same way on macOS, Linux and Windows without native file-watching APIs.
 - After a rebuild, open pages reload through a small script injected into HTML responses that listens on a server-sent events endpoint. The script is only added while serving, never to `kondor build` output.
 - The HTTP server is Ktor 3.6.1 with its CIO engine, which is published for all three native targets.

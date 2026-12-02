@@ -1,5 +1,6 @@
 package co.uzzu.kondor.compat
 
+import co.uzzu.kondor.render.KotlinEvaluator
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.kotlin.Binary
 import co.uzzu.kondor.template.kotlin.BlockNode
@@ -373,7 +374,7 @@ class GoTemplates(
             if (e.safe) {
                 fail(e, "?. on a page or site member has no Go equivalent")
             }
-            val method = e.name.replaceFirstChar { it.uppercaseChar() }
+            val method = KotlinEvaluator.objectName(e.name)
             val kind = when {
                 e.name == "params" -> {
                     Kind.Map

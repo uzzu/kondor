@@ -230,7 +230,7 @@ class PageObject(val page: Page, private val site: RenderSite) : TemplateObject 
 
     private fun terms(taxonomy: String): PageList {
         val byKey = site.terms(taxonomy)
-        val keys = page.terms(taxonomy).map { co.uzzu.kondor.url.Urls.urlize(it) }.distinct()
+        val keys = page.terms(taxonomy).map { co.uzzu.kondor.url.Urls.termKey(it) }.distinct()
         return PageList(keys.mapNotNull { byKey[it] })
     }
 

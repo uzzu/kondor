@@ -1,0 +1,23 @@
+${ val author = site.params.author }
+${ val authorEmail = if (author is Map) author["email"] ?: "" else "" }
+${ val authorName = if (author is Map) author["name"] ?: "" else author ?: "" }
+${ val pctx = if (page.isHome) site else page }
+${ val all = if (page.isHome || page.isSection) pctx.regularPages else pctx.pages }
+${ val limit = site.config.services.rss.limit }
+${ val pages = if (limit >= 1) all.take(limit) else all }
+${safeHTML("<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>")}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${ if (page.title == site.title) {${site.title}} else {${ page.title.takeIf { it != "" }?.let {${it} on } }${site.title}} }</title>
+    <link>${page.permalink}</link>
+    <description>Recent content ${ if (page.title != site.title) {${ page.title.takeIf { it != "" }?.let {in ${it} } }} }on ${site.title}</description>
+    <generator>Hugo</generator>
+    <language>${site.language.languageCode}</language>${ if (authorEmail != "") {${"\n"}    <managingEditor>${authorEmail}${ if (authorName != "") { (${authorName})} }</managingEditor>} }${ if (authorEmail != "") {${"\n"}    <webMaster>${authorEmail}${ if (authorName != "") { (${authorName})} }</webMaster>} }${ site.copyright.takeIf { it != "" }?.let {${"\n"}    <copyright>${it}</copyright>} }${ if (!page.date.isZero) {${"\n"}    <lastBuildDate>${safeHTML(pages.byLastmod.reverse[0].lastmod.format("EEE, dd MMM yyyy HH:mm:ss xx"))}</lastBuildDate>} }${ page.outputFormats.find { it.name == "rss" }?.let {${"\n"}    ${safeHTML("<atom:link href=\"${it.permalink}\" rel=\"self\" type=\"${it.mediaType}\" />")}} }${ for (p in pages) {${"\n"}    <item>
+      <title>${p.title}</title>
+      <link>${p.permalink}</link>
+      <pubDate>${safeHTML(p.publishDate.format("EEE, dd MMM yyyy HH:mm:ss xx"))}</pubDate>${ if (authorEmail != "") {<author>${authorEmail}${ if (authorName != "") { (${authorName})} }</author>} }
+      <guid>${p.permalink}</guid>
+      <description>${safeHTML(xmlEscape(p.summary))}</description>
+    </item>} }
+  </channel>
+</rss>

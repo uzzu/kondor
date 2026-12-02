@@ -1,0 +1,9 @@
+baseURL = "https://example.org/"
+title = "Author as a name"
+languageCode = "ja-JP"
+
+[params]
+  author = "Kondor & Tester"
+
+[services.rss]
+  limit = 2

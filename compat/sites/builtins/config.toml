@@ -1,6 +1,14 @@
 baseURL = "https://example.com/"
 title = "Built-in templates"
 syntax = "kotlin"
+copyright = "© 2024 Kondor & Co"
 
 [services.disqus]
   shortname = "kondor-test"
+
+[params.author]
+  name = "Kondor <Tester>"
+  email = "kondor@example.com"
+
+[taxonomies]
+  tag = "tags"

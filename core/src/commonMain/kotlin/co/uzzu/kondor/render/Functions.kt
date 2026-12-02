@@ -104,6 +104,7 @@ class Functions(private val rs: RenderSite) {
         "markdownify" to fn { args -> SafeHTML(rs.markdownify(str(args[0]))) },
         "htmlUnescape" to fn { args -> HtmlEntities.unescape(str(args[0])) },
         "htmlEscape" to fn { args -> htmlEscape(str(args[0])) },
+        "xmlEscape" to fn { args -> xmlEscape(str(args[0])) },
         "trim" to fn { args -> str(args[0]).trim { it in str(args[1]) } },
         "replace" to fn { args -> replace(args) },
         "lower" to fn { args -> str(args[0]).lowercase() },

@@ -18,6 +18,9 @@ enum class ExpressionMode {
 
     /** The value of a `?.let`: an empty list for null, else a list of that one value. */
     SafeLet,
+
+    /** The value of a `val`: the value itself. */
+    Assign,
 }
 
 /** An expression of a compiled layout, evaluated by the internal template function [KotlinTemplates.FunctionName]. */
@@ -77,8 +80,23 @@ class KotlinTemplates {
             return CompiledLayout(out.toString(), extends)
         }
 
+        /** Emits a body; a `val` in it adds its name to the scope of the nodes after it. */
         private fun emit(nodes: List<Node>, scope: List<String>) {
-            nodes.forEach { emit(it, scope) }
+            val bodyScope = scope.toMutableList()
+            val declared = mutableSetOf<String>()
+            for (node in nodes) {
+                if (node is ValNode) {
+                    if (!declared.add(node.name) || isGlobal(node.name)) {
+                        throw TemplateException(
+                            "$name:${Positions.location(source, node.pos)}: '${node.name}' is already declared",
+                        )
+                    }
+                    action("${variable(node.name)} := ${call(node.value, ExpressionMode.Assign, bodyScope)}")
+                    bodyScope.add(node.name)
+                } else {
+                    emit(node, bodyScope)
+                }
+            }
         }
 
         @Suppress("CyclomaticComplexMethod")
@@ -107,13 +125,13 @@ class KotlinTemplates {
                 }
                 is ForNode -> {
                     action("range ${variable(node.name)} := ${call(node.iterable, ExpressionMode.Iterate, scope)}")
-                    emit(node.body, scope + node.name)
+                    emit(node.body, withName(scope, node.name))
                     action("end")
                 }
                 is LetNode -> {
                     val mode = if (node.safe) { ExpressionMode.SafeLet } else { ExpressionMode.Let }
                     action("range ${variable(node.name)} := ${call(node.value, mode, scope)}")
-                    emit(node.body, scope + node.name)
+                    emit(node.body, withName(scope, node.name))
                     action("end")
                 }
                 is BlockNode -> {
@@ -124,6 +142,10 @@ class KotlinTemplates {
                 }
                 is ExtendsNode -> {
                     fail("extends(...) must come first in a layout")
+                }
+                is ValNode -> {
+                    // Emitted with the body it is in, which also widens the scope.
+                    emit(listOf(node), scope)
                 }
             }
         }
@@ -178,7 +200,12 @@ class KotlinTemplates {
                     expr.parts.forEach { checkNames(it, scope) }
                 }
                 is Lambda -> {
-                    checkNames(expr.body, scope + expr.params)
+                    val inner = scope.toMutableSet()
+                    inner.addAll(expr.params)
+                    checkNames(expr.body, inner)
+                }
+                is TypeCheck -> {
+                    checkNames(expr.value, scope)
                 }
                 is Literal -> {
                     // Nothing to check.
@@ -187,6 +214,11 @@ class KotlinTemplates {
                     throw TemplateException("$name:${Positions.location(source, expr.pos)}: a body is not allowed here")
                 }
             }
+        }
+
+        private fun withName(scope: List<String>, name: String): List<String> = buildList {
+            addAll(scope)
+            add(name)
         }
 
         private fun action(text: String) {

@@ -86,6 +86,9 @@ Details:
 - Every template function is available as a function call: `absURL("x")`, `urlize(tag)`, `partial("footer.html", page)`, `safeHTML(s)`. It can also be called as a member, with the receiver as its last argument: `tag.urlize()`, `page.summary.plainify()`. `partial("footer.html")` without a context passes the layout's own `context`.
 - Built-in templates are reached with `partial` by their short name, as in Hugo v0.146 and later: `partial("opengraph.html")` and `partial("disqus.html")` run `_internal/opengraph.html` and `_internal/disqus.html` unless the site or a theme has a partial of that name. There is no `template` call.
 - `extends("baseof")` marks a layout that only fills the blocks of its base template, which is found the same way as for compatibility layouts.
+- `${ val name = expr }` names a value for the rest of the body it is in, and prints nothing. There is no `var`; a value that depends on a condition is written as one `if` or `when` expression. A name can be declared once per body.
+- `value is Map` and `value !is Map` check what a value is: `Map`, `List`, `String`, `Number` or `Boolean`.
+- Members of page and site objects whose reference name is an acronym are written as a word: `site.config.services.rss.limit` reads `RSS`.
 - Comments are Kotlin comments inside `${ }`: `${ /* note */ }` prints nothing.
 - A `${ … }` statement that stands alone on its lines leaves no blank line behind, and neither do the line breaks right after a body's `{` and before its `}`. A body on one line keeps its spaces: `${ if (x) { a } }` prints ` a `. Braces in template text inside a body must balance; a lone brace is written as `${"{"}`.
 - Unknown names are reported when the layout is loaded; reading a member of `null` is an error unless `?.` is used.

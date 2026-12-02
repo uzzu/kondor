@@ -95,67 +95,6 @@ internal object Embedded {
             "  {{- end }}\n" +
             "{{- end }}\n"
         ),
-        "_internal/_default/rss.xml" to (
-            "{{- \$authorEmail := \"\" }}\n" +
-            "{{- with site.Params.author }}\n" +
-            "  {{- if reflect.IsMap . }}\n" +
-            "    {{- with .email }}\n" +
-            "      {{- \$authorEmail = . }}\n" +
-            "    {{- end }}\n" +
-            "  {{- end }}\n" +
-            "{{- end }}\n" +
-            "\n" +
-            "{{- \$authorName := \"\" }}\n" +
-            "{{- with site.Params.author }}\n" +
-            "  {{- if reflect.IsMap . }}\n" +
-            "    {{- with .name }}\n" +
-            "      {{- \$authorName = . }}\n" +
-            "    {{- end }}\n" +
-            "  {{- else }}\n" +
-            "    {{- \$authorName  = . }}\n" +
-            "  {{- end }}\n" +
-            "{{- end }}\n" +
-            "\n" +
-            "{{- \$pctx := . }}\n" +
-            "{{- if .IsHome }}{{ \$pctx = .Site }}{{ end }}\n" +
-            "{{- \$pages := slice }}\n" +
-            "{{- if or \$.IsHome \$.IsSection }}\n" +
-            "{{- \$pages = \$pctx.RegularPages }}\n" +
-            "{{- else }}\n" +
-            "{{- \$pages = \$pctx.Pages }}\n" +
-            "{{- end }}\n" +
-            "{{- \$limit := .Site.Config.Services.RSS.Limit }}\n" +
-            "{{- if ge \$limit 1 }}\n" +
-            "{{- \$pages = \$pages | first \$limit }}\n" +
-            "{{- end }}\n" +
-            "{{- printf \"<?xml version=\\\"1.0\\\" encoding=\\\"utf-8\\\" standalone=\\\"yes\\\"?>\" | safeHTML }}\n" +
-            "<rss version=\"2.0\" xmlns:atom=\"http://www.w3.org/2005/Atom\">\n" +
-            "  <channel>\n" +
-            "    <title>{{ if eq .Title .Site.Title }}{{ .Site.Title }}{{ else }}{{ with .Title }}{{ . }} on {{ end }}{{ .Site.Title }}{{ end }}</title>\n" +
-            "    <link>{{ .Permalink }}</link>\n" +
-            "    <description>Recent content {{ if ne .Title .Site.Title }}{{ with .Title }}in {{ . }} {{ end }}{{ end }}on {{ .Site.Title }}</description>\n" +
-            "    <generator>Hugo</generator>\n" +
-            "    <language>{{ site.Language.LanguageCode }}</language>{{ with \$authorEmail }}\n" +
-            "    <managingEditor>{{.}}{{ with \$authorName }} ({{ . }}){{ end }}</managingEditor>{{ end }}{{ with \$authorEmail }}\n" +
-            "    <webMaster>{{ . }}{{ with \$authorName }} ({{ . }}){{ end }}</webMaster>{{ end }}{{ with .Site.Copyright }}\n" +
-            "    <copyright>{{ . }}</copyright>{{ end }}{{ if not .Date.IsZero }}\n" +
-            "    <lastBuildDate>{{ (index \$pages.ByLastmod.Reverse 0).Lastmod.Format \"Mon, 02 Jan 2006 15:04:05 -0700\" | safeHTML }}</lastBuildDate>{{ end }}\n" +
-            "    {{- with .OutputFormats.Get \"RSS\" }}\n" +
-            "    {{ printf \"<atom:link href=%q rel=\\\"self\\\" type=%q />\" .Permalink .MediaType | safeHTML }}\n" +
-            "    {{- end }}\n" +
-            "    {{- range \$pages }}\n" +
-            "    <item>\n" +
-            "      <title>{{ .Title }}</title>\n" +
-            "      <link>{{ .Permalink }}</link>\n" +
-            "      <pubDate>{{ .PublishDate.Format \"Mon, 02 Jan 2006 15:04:05 -0700\" | safeHTML }}</pubDate>\n" +
-            "      {{- with \$authorEmail }}<author>{{ . }}{{ with \$authorName }} ({{ . }}){{ end }}</author>{{ end }}\n" +
-            "      <guid>{{ .Permalink }}</guid>\n" +
-            "      <description>{{ .Summary | transform.XMLEscape | safeHTML }}</description>\n" +
-            "    </item>\n" +
-            "    {{- end }}\n" +
-            "  </channel>\n" +
-            "</rss>\n"
-        ),
         "partials/_funcs/get-page-images.html" to (
             "{{- \$imgs := slice }}\n" +
             "{{- \$imgParams := .Params.images }}\n" +

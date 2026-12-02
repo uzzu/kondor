@@ -21,6 +21,7 @@ import co.uzzu.kondor.template.kotlin.Positions
 import co.uzzu.kondor.template.kotlin.StringTemplate
 import co.uzzu.kondor.template.kotlin.Text
 import co.uzzu.kondor.template.kotlin.Unary
+import co.uzzu.kondor.template.kotlin.ValNode
 import co.uzzu.kondor.template.kotlin.WhenExpr
 
 /**
@@ -129,6 +130,9 @@ class GoTemplates(
                 }
                 is ExtendsNode -> {
                     fail(null, "extends(...) must come first in a layout")
+                }
+                is ValNode -> {
+                    fail(node.value, "val has no Go form in compat-export yet")
                 }
             }
         }

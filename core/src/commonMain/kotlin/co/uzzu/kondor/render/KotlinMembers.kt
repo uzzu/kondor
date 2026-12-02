@@ -45,7 +45,9 @@ internal object KotlinMembers {
             target.member(name, args)
         }
         else -> {
-            iterable(target)?.let { list(it, name, args, lambda) } ?: Unknown
+            // A member can return null (`find`), so a missing collection is checked apart from the result.
+            val items = iterable(target)
+            if (items == null) { Unknown } else { list(items, name, args, lambda) }
         }
     }
 

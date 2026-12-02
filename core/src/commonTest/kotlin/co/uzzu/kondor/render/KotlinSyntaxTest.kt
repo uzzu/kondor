@@ -110,6 +110,38 @@ class KotlinSyntaxTest {
     }
 
     @Test
+    fun localValues() {
+        val source = """
+            ${'$'}{ val xs = context.items.filter { it != "b" } }
+            ${'$'}{ val n = xs.size }
+            <p>${'$'}{n}</p>
+            ${'$'}{ for (x in xs) {
+              ${'$'}{ val upper = x.uppercase() }
+              <li>${'$'}{upper}${'$'}{n}</li>
+            } }
+            ${'$'}{ val missing = context.nothing }
+            [${'$'}{missing ?: "none"}]
+        """.trimIndent()
+        val expected = "<p>2</p>\n  <li>A2</li>\n  <li>C2</li>\n[none]"
+        assertEquals(expected, render(source, mapOf("items" to listOf("a", "b", "c"))))
+        val twice = assertFailsWith<TemplateException> { render("\${ val a = 1 }\n\${ val a = 2 }") }
+        assertTrue(twice.message!!.startsWith("t.html:2:4: 'a' is already declared"), twice.message)
+        val outside = assertFailsWith<TemplateException> { render("\${ if (true) {\${ val a = 1 }} }\${a}") }
+        assertTrue(outside.message!!.contains("unknown name 'a'"), outside.message)
+    }
+
+    @Test
+    fun typeChecks() {
+        val data = mapOf("m" to mapOf("k" to "v"), "l" to listOf(1L), "s" to "x", "n" to 2L, "b" to true)
+        val source = "\${ listOf(context.m, context.l, context.s, context.n, context.b, null).map { v ->" +
+            " listOf(v is Map, v is List, v is String, v is Number, v is Boolean, v !is Map).joinToString(\"\") { if (it) \"1\" else \"0\" } }" +
+            ".joinToString(\" \") }"
+        assertEquals("100000 010001 001001 000101 000011 000001", render(source, data))
+        val unknown = assertFailsWith<TemplateException> { render("\${ context.m is Page }", data) }
+        assertTrue(unknown.message!!.contains("not 'Page'"), unknown.message)
+    }
+
+    @Test
     fun expressions() {
         val data = mapOf("xs" to listOf(3L, 1L, 2L), "s" to "Hello", "m" to mapOf("k" to "v"))
         assertEquals("1,2,3", render("\${context.xs.sorted().joinToString(\",\")}", data))

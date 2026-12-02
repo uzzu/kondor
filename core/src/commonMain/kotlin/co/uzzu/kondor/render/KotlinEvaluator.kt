@@ -19,6 +19,7 @@ import co.uzzu.kondor.template.kotlin.Literal
 import co.uzzu.kondor.template.kotlin.Member
 import co.uzzu.kondor.template.kotlin.Name
 import co.uzzu.kondor.template.kotlin.StringTemplate
+import co.uzzu.kondor.template.kotlin.TypeCheck
 import co.uzzu.kondor.template.kotlin.Unary
 import co.uzzu.kondor.template.kotlin.WhenExpr
 
@@ -55,6 +56,9 @@ class KotlinEvaluator(
             }
             ExpressionMode.SafeLet -> {
                 listOfNotNull(value)
+            }
+            ExpressionMode.Assign -> {
+                value
             }
         }
     }
@@ -104,6 +108,9 @@ class KotlinEvaluator(
             }
             is Lambda -> {
                 lambda(e, env)
+            }
+            is TypeCheck -> {
+                isType(eval(e.value, env), e.type) != e.negated
             }
             else -> {
                 fail(e, "unexpected expression")
@@ -200,8 +207,10 @@ class KotlinEvaluator(
         }
 
         private fun objectMember(e: Member, target: Any, args: List<Any?>): Any? {
+            // `rss` also finds an acronym member such as `RSS`.
             val member = (target as? TemplateObject)?.let {
                 it.member(e.name.replaceFirstChar { c -> c.uppercaseChar() }) ?: it.member(e.name)
+                    ?: it.member(e.name.uppercase())
             }
             // Any other template function can be called as a member: `title.urlize()` is `urlize(title)`.
             val function = functions()[e.name]
@@ -345,6 +354,25 @@ class KotlinEvaluator(
     companion object {
         /** Functions whose context argument defaults to the value the layout runs with. */
         private val ContextFunctions = setOf("partial", "partialCached")
+
+        /** Whether [v] is a value of [type], one of [TypeCheck.Types]. */
+        fun isType(v: Any?, type: String): Boolean = when (type) {
+            "Map" -> {
+                v is Map<*, *>
+            }
+            "List" -> {
+                v is List<*>
+            }
+            "String" -> {
+                v is String || v is SafeContent
+            }
+            "Number" -> {
+                v is Number
+            }
+            else -> {
+                v is Boolean
+            }
+        }
 
         fun truth(v: Any?): Boolean = if (v is Boolean) { v } else { Values.isTrue(v) }
 

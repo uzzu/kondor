@@ -148,6 +148,9 @@ class KotlinTemplateParser(private val name: String, private val src: String) {
             "extends" -> {
                 extendsStatement()
             }
+            "val" -> {
+                valStatement()
+            }
             else -> {
                 expressionStatement()
             }
@@ -256,6 +259,19 @@ class KotlinTemplateParser(private val name: String, private val src: String) {
         return ExtendsNode(stringArgument("extends"))
     }
 
+    private fun valStatement(): Node {
+        val start = pos
+        keyword("val")
+        skipSpace()
+        val variable = identifier()
+        skipSpace()
+        if (!peek('=') || src.startsWith("==", pos)) {
+            fail(pos, "expected '=' after val $variable")
+        }
+        pos++
+        return ValNode(start, variable, nested { expression() })
+    }
+
     private fun stringArgument(function: String): String {
         val start = pos
         val arg = parenthesized()
@@ -327,15 +343,31 @@ class KotlinTemplateParser(private val name: String, private val src: String) {
                 identifierAhead() == "in" -> {
                     "in"
                 }
-                notInAhead() -> {
+                notWordAhead("in") -> {
                     "!in"
+                }
+                identifierAhead() == "is" -> {
+                    "is"
+                }
+                notWordAhead("is") -> {
+                    "!is"
                 }
                 else -> {
                     return left
                 }
             }
             pos += op.length
-            left = Binary(p, op, left, elvis())
+            left = if (op.endsWith("is")) {
+                skipSpace()
+                val typeStart = pos
+                val type = identifier()
+                if (type !in TypeCheck.Types) {
+                    fail(typeStart, "'is' checks one of ${TypeCheck.Types.joinToString()}, not '$type'")
+                }
+                TypeCheck(p, left, type, op == "!is")
+            } else {
+                Binary(p, op, left, elvis())
+            }
         }
     }
 
@@ -476,8 +508,9 @@ class KotlinTemplateParser(private val name: String, private val src: String) {
         }
     }
 
-    private fun notInAhead(): Boolean =
-        src.startsWith("!in", pos) && !isIdentifierPart(src.getOrElse(pos + "!in".length) { ' ' })
+    /** True when `!word` is ahead, as in `!in` and `!is`. */
+    private fun notWordAhead(word: String): Boolean =
+        src.startsWith("!$word", pos) && !isIdentifierPart(src.getOrElse(pos + word.length + 1) { ' ' })
 
     private fun opensBody(member: String): Boolean = nesting == 0 && member in BodyMembers && braceAhead()
 

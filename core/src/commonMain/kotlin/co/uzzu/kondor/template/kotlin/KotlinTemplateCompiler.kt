@@ -21,6 +21,9 @@ enum class ExpressionMode {
 
     /** The value of a `val`: the value itself. */
     Assign,
+
+    /** The value of a `return`: ends the partial with that value. */
+    Return,
 }
 
 /** An expression of a compiled layout, evaluated by the internal template function [KotlinTemplates.FunctionName]. */
@@ -147,6 +150,14 @@ class KotlinTemplates {
                     // Emitted with the body it is in, which also widens the scope.
                     emit(listOf(node), scope)
                 }
+                is ReturnNode -> {
+                    if (!name.startsWith(PartialPrefix)) {
+                        throw TemplateException(
+                            "$name:${Positions.location(source, node.pos)}: return is only allowed in partials",
+                        )
+                    }
+                    action(call(node.value, ExpressionMode.Return, scope))
+                }
             }
         }
 
@@ -243,6 +254,7 @@ class KotlinTemplates {
         val ShortcodeNames = setOf("args", "inner", "parent", "ordinal", "name")
 
         private const val ShortcodePrefix = "shortcodes/"
+        private const val PartialPrefix = "partials/"
         private const val BuiltinShortcodePrefix = "_internal/shortcodes/"
 
         private fun variable(name: String) = "\$k_$name"

@@ -20,6 +20,7 @@ import co.uzzu.kondor.template.kotlin.Output
 import co.uzzu.kondor.template.kotlin.Positions
 import co.uzzu.kondor.template.kotlin.StringTemplate
 import co.uzzu.kondor.template.kotlin.Text
+import co.uzzu.kondor.template.kotlin.ReturnNode
 import co.uzzu.kondor.template.kotlin.Unary
 import co.uzzu.kondor.template.kotlin.ValNode
 import co.uzzu.kondor.template.kotlin.WhenExpr
@@ -133,6 +134,9 @@ class GoTemplates(
                 }
                 is ValNode -> {
                     fail(node.value, "val has no Go form in compat-export yet")
+                }
+                is ReturnNode -> {
+                    fail(node.value, "return has no Go form in compat-export yet")
                 }
             }
         }

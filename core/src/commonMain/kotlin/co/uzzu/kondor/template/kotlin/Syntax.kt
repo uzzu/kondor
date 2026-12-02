@@ -66,6 +66,9 @@ data class LetNode(val name: String, val value: Expr, val safe: Boolean, val bod
 /** `val name = value`: [name] is in scope for the rest of the body the statement is in. */
 data class ValNode(val pos: Int, val name: String, val value: Expr) : Node
 
+/** `return value` in a partial: the partial gives [value] to its caller instead of the text it printed. */
+data class ReturnNode(val pos: Int, val value: Expr) : Node
+
 data class BlockNode(val name: String, val body: List<Node>) : Node
 
 data class ExtendsNode(val base: String) : Node

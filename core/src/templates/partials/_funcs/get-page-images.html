@@ -1,0 +1,17 @@
+${ /* Each image is a map with `permalink` and `relPermalink`, and `image` for a page resource. */ }
+${ val imgParams = context.params["images"] }
+${ val noParams = (imgParams ?: "").isEmpty() }
+${ val resources = context.resources.byType("image") }
+${ /* Find featured image resources if the images parameter is empty. */ }
+${ val featured = if (noParams) resources.getMatch("*feature*") ?: resources.getMatch("{*cover*,*thumbnail*}") else null }
+${ val featuredImgs = if (featured == null) listOf() else listOf(mapOf("image" to featured, "relPermalink" to featured.relPermalink, "permalink" to featured.permalink)) }
+${ /* Use the first one of site images as the fallback. */ }
+${ val siteImgs = site.params["images"] }
+${ val params = if (noParams && featuredImgs.isEmpty() && (siteImgs ?: "").isNotEmpty()) siteImgs.take(1) else imgParams }
+${ /* Parse page's images parameter. */ }
+${ val paramImgs = (params ?: listOf()).map { img ->
+    if (parseUrl(img).scheme != "") mapOf("relPermalink" to img, "permalink" to img)
+    else resources.getMatch(img)?.let { r -> mapOf("image" to r, "relPermalink" to r.relPermalink, "permalink" to r.permalink) }
+        ?: mapOf("relPermalink" to relURL(img), "permalink" to absURL(img))
+} }
+${ return if (featuredImgs.isNotEmpty()) featuredImgs else paramImgs }

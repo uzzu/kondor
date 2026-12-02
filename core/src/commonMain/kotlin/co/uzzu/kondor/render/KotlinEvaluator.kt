@@ -60,6 +60,9 @@ class KotlinEvaluator(
             ExpressionMode.Assign -> {
                 value
             }
+            ExpressionMode.Return -> {
+                throw ReturnSignal(value)
+            }
         }
     }
 

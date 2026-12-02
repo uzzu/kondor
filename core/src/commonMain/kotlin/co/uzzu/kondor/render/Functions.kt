@@ -44,7 +44,7 @@ class Functions(private val rs: RenderSite) {
             "XMLEscape" to fn { args -> xmlEscape(str(args[0])) },
             "HTMLEscape" to fn { args -> htmlEscape(str(args[0])) },
             "HTMLUnescape" to fn { args -> HtmlEntities.unescape(str(args[0])) },
-            "Plainify" to fn { args -> Text.stripHTML(str(args[0])) },
+            "Plainify" to fn { args -> SafeHTML(Text.stripHTML(str(args[0]))) },
         ),
     )
 
@@ -100,11 +100,12 @@ class Functions(private val rs: RenderSite) {
         "absURL" to fn { args -> absURL(str(args[0])) },
         "relURL" to fn { args -> relURL(str(args[0])) },
         "urlize" to fn { args -> Urls.urlize(str(args[0])) },
-        "plainify" to fn { args -> Text.stripHTML(str(args[0])) },
+        "plainify" to fn { args -> SafeHTML(Text.stripHTML(str(args[0]))) },
         "markdownify" to fn { args -> SafeHTML(rs.markdownify(str(args[0]))) },
         "htmlUnescape" to fn { args -> HtmlEntities.unescape(str(args[0])) },
         "htmlEscape" to fn { args -> htmlEscape(str(args[0])) },
         "xmlEscape" to fn { args -> xmlEscape(str(args[0])) },
+        "parseUrl" to fn { args -> UrlObject.parse(str(args[0])) },
         "trim" to fn { args -> str(args[0]).trim { it in str(args[1]) } },
         "replace" to fn { args -> replace(args) },
         "lower" to fn { args -> str(args[0]).lowercase() },

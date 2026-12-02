@@ -40,7 +40,7 @@ flowchart LR
 | CLI | Clikt 5.2.1 | In place |
 | YAML front matter | kaml 0.104.0 | In place |
 | TOML (config and front matter) | Small custom parser (`co.uzzu.kondor.config.Toml`) | In place |
-| Templates | The Kotlin-style syntax (`co.uzzu.kondor.template.kotlin`), compiled to and run on a port of Go's `text/template` and `html/template` (`co.uzzu.kondor.template`), which is checked against Go's output and also runs the built-in templates | In place |
+| Templates | The Kotlin-style syntax (`co.uzzu.kondor.template.kotlin`), compiled to and run on a port of Go's `text/template` and `html/template` (`co.uzzu.kondor.template`), which is checked against Go's output | In place |
 | Development server | Ktor 3.6.1 (CIO engine) | In place |
 | Markdown | Port of goldmark 1.7.8 with Hugo's extensions and renderers (the `kondormark` module, package `co.uzzu.kondor.markup.kondormark`), checked against Hugo's output | In place |
 | Syntax highlighting | Port of Chroma 2.14.0 (the `highlight` module, package `co.uzzu.kondor.highlight`): its regex lexer engine and HTML formatter, the monokai style, and the Kotlin, C#, Groovy, Bash and XML lexers generated from Chroma's definitions by `compat/chroma/gen.py` | In place |
@@ -53,6 +53,7 @@ Shared code lives in `commonMain`. Tests run on the JVM during development; nati
 
 | Date | Done |
 | --- | --- |
+| 2026-12-02 | Step 6: the built-in templates (alias, opengraph, disqus, RSS, sitemap, `gist`, `_funcs/get-page-images`) are in the Kotlin-style syntax under `core/src/templates`, with `val`, `return`, `is`, `parseUrl` and `xmlEscape` added to the syntax. No template text in the Go syntax is left in kondor. The reference site and the test sites under `compat/sites/` are identical to the reference's output. Fixed on the way: term paths keep every white space as `-`, and `plainify` gives HTML |
 | 2026-12-02 | Output comparison is back without the compatibility syntax: `kondor compat-export` writes a Kotlin-style site in the reference syntax, failing on anything without an exact equivalent. The reference site's 167 files are identical to the reference's output. It found that `site.Language.LanguageCode` must default to `en`, now fixed |
 | 2026-12-02 | The compatibility syntax is retired. Layouts, shortcode templates and content are written in the Kotlin-style syntax only, `syntax = "go"` is an error, and `{{< >}}` in content is plain text with a warning. The built-in templates stay as they are. |
 | 2026-11-30 | Syntax highlighting: Chroma's lexer engine and HTML formatter with Hugo's default settings. The reference site's output is now identical to the reference (0 differing files) |

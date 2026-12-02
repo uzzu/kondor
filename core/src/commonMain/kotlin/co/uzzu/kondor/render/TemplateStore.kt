@@ -20,30 +20,27 @@ class Executable(private val set: HtmlTemplateSet, val name: String) {
  * Layouts that `extends` a base template are combined with the matching `baseof` template when looked up.
  *
  * Layouts are written in the Kotlin-style syntax and compiled to Go templates, which run on the Go template
- * engine. The built-in templates are in the Kotlin-style syntax too ([builtins]), except those still copied
- * from the reference generator as Go templates ([embedded]).
+ * engine. The built-in templates ([builtins]) are in the Kotlin-style syntax too.
  */
 class TemplateStore(
     layouts: Map<String, String>,
-    embedded: Map<String, String> = Embedded.templates,
     builtins: Map<String, String> = BuiltinTemplates.templates,
 ) {
-    private data class Source(val text: String, val kotlin: Boolean, val extendsBase: Boolean)
+    private data class Source(val text: String, val extendsBase: Boolean)
 
     private val kotlinTemplates = KotlinTemplates()
 
     private val sources: Map<String, Source> = LinkedHashMap<String, Source>().apply {
         for ((name, text) in layouts) {
             val compiled = kotlinTemplates.compile(name, text)
-            put(name, Source(compiled.text, kotlin = true, extendsBase = compiled.extendsBase))
+            put(name, Source(compiled.text, compiled.extendsBase))
         }
         for ((name, text) in builtins) {
             if (name !in this) {
                 val compiled = kotlinTemplates.compile(name, text)
-                put(name, Source(compiled.text, kotlin = true, extendsBase = compiled.extendsBase))
+                put(name, Source(compiled.text, compiled.extendsBase))
             }
         }
-        embedded.forEach { (name, text) -> getOrPut(name) { Source(text, kotlin = false, extendsBase = false) } }
     }
 
     private val baseof = this.sources.filterKeys { isBaseTemplatePath(it) }
@@ -68,11 +65,7 @@ class TemplateStore(
     }
 
     private fun HtmlTemplateSet.parse(name: String, source: Source) {
-        if (source.kotlin) {
-            parse(name, source.text, KotlinTemplates.LeftDelim, KotlinTemplates.RightDelim)
-        } else {
-            parse(name, source.text)
-        }
+        parse(name, source.text, KotlinTemplates.LeftDelim, KotlinTemplates.RightDelim)
     }
 
     fun has(name: String): Boolean = name in plain || name in needsBaseof
@@ -94,7 +87,7 @@ class TemplateStore(
     fun partial(name: String, context: Any?): Any? {
         val full = if (name.startsWith("partials/")) { name } else { "partials/$name" }
         val found = listOf(full, "$full.html").firstOrNull { it in plain }
-            ?: Embedded.partials[name]?.takeIf { it in plain }
+            ?: BuiltinPartials.names[name]?.takeIf { it in plain }
             ?: throw TemplateException("partial \"$name\" not found")
         return try {
             SafeHTML(main.execute(found, context))

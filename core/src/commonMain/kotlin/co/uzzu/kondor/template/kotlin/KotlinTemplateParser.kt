@@ -151,6 +151,10 @@ class KotlinTemplateParser(private val name: String, private val src: String) {
             "val" -> {
                 valStatement()
             }
+            "return" -> {
+                keyword("return")
+                ReturnNode(start, nested { expression() })
+            }
             else -> {
                 expressionStatement()
             }

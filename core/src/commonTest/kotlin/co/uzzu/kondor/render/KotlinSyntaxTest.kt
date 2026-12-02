@@ -16,7 +16,6 @@ class KotlinSyntaxTest {
                 put("t.html", source)
                 putAll(others)
             },
-            embedded = emptyMap(),
             builtins = emptyMap(),
         )
         val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
@@ -131,6 +130,16 @@ class KotlinSyntaxTest {
     }
 
     @Test
+    fun partialsReturnValues() {
+        val others = mapOf(
+            "partials/pair.html" to "ignored\n\${ val n = context.n }\n\${ return listOf(n, n * 2) }\nnot reached",
+        )
+        assertEquals("[3, 6]", render("[\${partial(\"pair.html\", context).joinToString()}]", mapOf("n" to 3L), others))
+        val outside = assertFailsWith<TemplateException> { render("\${ return 1 }") }
+        assertTrue(outside.message!!.startsWith("t.html:1:4: return is only allowed in partials"), outside.message)
+    }
+
+    @Test
     fun typeChecks() {
         val data = mapOf("m" to mapOf("k" to "v"), "l" to listOf(1L), "s" to "x", "n" to 2L, "b" to true)
         val source = "\${ listOf(context.m, context.l, context.s, context.n, context.b, null).map { v ->" +
@@ -184,8 +193,8 @@ class KotlinSyntaxTest {
 
     @Test
     fun partialFindsBuiltInTemplatesByShortName() {
-        val embedded = mapOf("_internal/disqus.html" to "built-in", "_internal/alias.html" to "alias")
-        fun store(sources: Map<String, String>) = TemplateStore(sources, embedded, builtins = emptyMap()).also { store ->
+        val builtins = mapOf("_internal/disqus.html" to "built-in", "_internal/alias.html" to "alias")
+        fun store(sources: Map<String, String>) = TemplateStore(sources, builtins).also { store ->
             val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
             store.initialize(mapOf("partial" to partial))
         }

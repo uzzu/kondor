@@ -87,7 +87,9 @@ Details:
 - Built-in templates are reached with `partial` by their short name, as in Hugo v0.146 and later: `partial("opengraph.html")` and `partial("disqus.html")` run `_internal/opengraph.html` and `_internal/disqus.html` unless the site or a theme has a partial of that name. There is no `template` call.
 - `extends("baseof")` marks a layout that only fills the blocks of its base template, which is found the same way as for compatibility layouts.
 - `${ val name = expr }` names a value for the rest of the body it is in, and prints nothing. There is no `var`; a value that depends on a condition is written as one `if` or `when` expression. A name can be declared once per body.
+- `${ return value }` ends a partial with a value: `partial("name", page)` then gives that value instead of the partial's text, which is dropped. It is only allowed in partials.
 - `value is Map` and `value !is Map` check what a value is: `Map`, `List`, `String`, `Number` or `Boolean`.
+- Functions the reference only has in a namespace are top-level, in camelCase with acronyms written as words: `parseUrl(s).scheme`, `xmlEscape(s)`.
 - Members of page and site objects whose reference name is an acronym are written as a word: `site.config.services.rss.limit` reads `RSS`.
 - Comments are Kotlin comments inside `${ }`: `${ /* note */ }` prints nothing.
 - A `${ … }` statement that stands alone on its lines leaves no blank line behind, and neither do the line breaks right after a body's `{` and before its `}`. A body on one line keeps its spaces: `${ if (x) { a } }` prints ` a `. Braces in template text inside a body must balance; a lone brace is written as `${"{"}`.

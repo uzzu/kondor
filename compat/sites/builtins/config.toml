@@ -6,9 +6,17 @@ copyright = "© 2024 Kondor & Co"
 [services.disqus]
   shortname = "kondor-test"
 
+[params]
+  description = "Site <b>description</b> & more"
+
+[params.social]
+  facebook_app_id = "12345"
+  facebook_admin = "not-used"
+
 [params.author]
   name = "Kondor <Tester>"
   email = "kondor@example.com"
 
 [taxonomies]
   tag = "tags"
+  series = "series"

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html>
-<head><title>${page.title}</title></head>
+<head>
+<title>${page.title}</title>
+${ partial("opengraph.html") }
+</head>
 <body>
 ${ block("main") {} }
 </body>

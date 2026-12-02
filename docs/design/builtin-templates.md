@@ -1,8 +1,8 @@
 # Step 6: Built-in templates in the Kotlin-style syntax
 
-Status: accepted · Last updated: 2026-12-02
+Status: done · Last updated: 2026-12-02
 
-Layouts, shortcode templates and content are now written only in the Kotlin-style syntax. The built-in templates are still the reference generator's own Go templates, copied into `Embedded.kt`: alias, opengraph, disqus, RSS, sitemap, the `gist` shortcode and the `_funcs/get-page-images` partial they share. Step 6 rewrites them in the Kotlin-style syntax, so that kondor holds no template text in the Go syntax.
+Layouts, shortcode templates and content are now written only in the Kotlin-style syntax. Before this step, the built-in templates were the reference generator's own Go templates, copied into `Embedded.kt`: alias, opengraph, disqus, RSS, sitemap, the `gist` shortcode and the `_funcs/get-page-images` partial they share. Step 6 rewrites them in the Kotlin-style syntax, so that kondor holds no template text in the Go syntax.
 
 Their output must stay byte-identical to the reference's. `compat/build-expected.sh` checks this: the reference runs its own built-in templates, and kondor runs the rewritten ones.
 
@@ -114,6 +114,10 @@ Each step ends with the comparison on the reference site at 0 differing files. T
 Step 2 is done: rss is in the Kotlin-style syntax. `compat/sites/builtins` gained an author map, a copyright, tags with `&` in them and an RSS item summary with markup; `compat/sites/author-name` has `author` as a plain name, an RSS limit and a non-default language code. Two kondor bugs turned up and are fixed: a term such as `fish & chips` is written to `tags/fish--chips/` as in the reference (`urlize` still gives `fish-chips`), and a collection member that returns null, such as `find`, no longer reads as an unknown member. A `baseURL` with a path (`https://example.org/blog/`) still gives page `relPermalink`s without that path; that is left for a separate change.
 
 Where the reference calls `.OutputFormats.Get "RSS"`, the template writes `page.outputFormats.find { it.name == "rss" }`, since `get` on a list is Kotlin's index access.
+
+Step 3 is done: get-page-images and opengraph are in the Kotlin-style syntax, `Embedded.kt` is gone, and `TemplateStore` no longer reads template text in the Go syntax. `compat/sites/builtins` gained a page with images (internal and external, more than 6), audio, videos, a locale, a description, 8 tags, a series, `social.facebook_app_id`, and pages with no date and with an empty title; `compat/sites/author-name` covers site `images` as the fallback, `params.title` and `social.facebook_admin`. They showed that `plainify` gives HTML in the reference (so `&` in an attribute stays `&`), now matched, and that a zero date counts as missing for `with`, which the template writes as `if (!date.isZero)`.
+
+The maps that `_funcs/get-page-images` returns have camelCase keys (`permalink`, `relPermalink`, `image`), so a Kotlin-style layout reads them as `img.permalink`.
 
 `compat-export` keeps failing on `val`, `return`, `is`, `parseUrl` and `xmlEscape` in a site's own layouts until a site needs them. The built-in templates are never exported, since the reference uses its own.
 

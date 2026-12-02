@@ -26,7 +26,7 @@ class SiteBuilderTest {
         fs.writeText(path, text)
     }
 
-    private fun site(uglyURLs: Boolean) {
+    private fun site(uglyUrls: Boolean) {
         write(
             Path(src, "config.toml"),
             """
@@ -34,7 +34,7 @@ class SiteBuilderTest {
             languageCode = "en-us"
             title = "Example"
             theme = "t"
-            uglyURLs = $uglyURLs
+            uglyUrls = $uglyUrls
             [permalinks]
               post = "post/:slug"
             """.trimIndent(),
@@ -128,8 +128,8 @@ class SiteBuilderTest {
     private fun read(rel: String) = fs.readText(Path(out, rel))
 
     @Test
-    fun writesHugoPathsWithUglyURLs() {
-        site(uglyURLs = true)
+    fun writesHugoPathsWithUglyUrls() {
+        site(uglyUrls = true)
 
         val files = SiteBuilder(fs).build(src, out).files.toSet()
 
@@ -155,7 +155,7 @@ class SiteBuilderTest {
 
     @Test
     fun rendersPagesThroughLayouts() {
-        site(uglyURLs = true)
+        site(uglyUrls = true)
 
         SiteBuilder(fs).build(src, out)
 
@@ -175,8 +175,8 @@ class SiteBuilderTest {
     }
 
     @Test
-    fun writesDirectoryPathsWithoutUglyURLs() {
-        site(uglyURLs = false)
+    fun writesDirectoryPathsWithoutUglyUrls() {
+        site(uglyUrls = false)
 
         val files = SiteBuilder(fs).build(src, out).files.toSet()
 

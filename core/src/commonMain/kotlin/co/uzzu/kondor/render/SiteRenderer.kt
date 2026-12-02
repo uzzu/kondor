@@ -33,7 +33,7 @@ class SiteRenderer(
         return template.execute(obj)
     }
 
-    fun renderNotFound(): String? = render(renderSite.notFound, OutputFormatSpec.HTML)
+    fun renderNotFound(): String? = render(renderSite.notFound, OutputFormatSpec.Html)
 
     fun renderSitemap(): String? {
         val d = LayoutDescriptor("sitemap", "", "", outputFormatName = "sitemap", suffix = "xml")

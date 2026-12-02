@@ -141,13 +141,13 @@ internal class Escaper(private val trees: MutableMap<String, Tree>) {
             EscState.Error -> {
                 return c
             }
-            EscState.URL, EscState.CSSDqStr, EscState.CSSSqStr, EscState.CSSDqURL, EscState.CSSSqURL, EscState.CSSURL -> {
+            EscState.Url, EscState.CssDqStr, EscState.CssSqStr, EscState.CssDqUrl, EscState.CssSqUrl, EscState.CssUrl -> {
                 when (c.urlPart) {
                     UrlPart.None, UrlPart.PreQuery -> {
                         if (c.urlPart == UrlPart.None) {
                             s += "_html_template_urlfilter"
                         }
-                        s += if (c.state == EscState.CSSDqStr || c.state == EscState.CSSSqStr) {
+                        s += if (c.state == EscState.CssDqStr || c.state == EscState.CssSqStr) {
                             "_html_template_cssescaper"
                         } else {
                             "_html_template_urlnormalizer"
@@ -161,26 +161,26 @@ internal class Escaper(private val trees: MutableMap<String, Tree>) {
                     }
                 }
             }
-            EscState.JS -> {
+            EscState.Js -> {
                 s += "_html_template_jsvalescaper"
                 c = c.copy(jsCtx = JsCtx.DivOp)
             }
-            EscState.JSDqStr, EscState.JSSqStr -> {
+            EscState.JsDqStr, EscState.JsSqStr -> {
                 s += "_html_template_jsstrescaper"
             }
-            EscState.JSTmplLit -> {
+            EscState.JsTmplLit -> {
                 s += "_html_template_jstmpllitescaper"
             }
-            EscState.JSRegexp -> {
+            EscState.JsRegexp -> {
                 s += "_html_template_jsregexpescaper"
             }
-            EscState.CSS -> {
+            EscState.Css -> {
                 s += "_html_template_cssvaluefilter"
             }
             EscState.Text -> {
                 s += "_html_template_htmlescaper"
             }
-            EscState.RCDATA -> {
+            EscState.Rcdata -> {
                 s += "_html_template_rcdataescaper"
             }
             EscState.Attr -> {
@@ -357,7 +357,7 @@ internal class Escaper(private val trees: MutableMap<String, Tree>) {
         while (i != s.length) {
             val (c1, nread) = contextAfterText(c, s.substring(i))
             val i1 = i + nread
-            if (c.state == EscState.Text || c.state == EscState.RCDATA) {
+            if (c.state == EscState.Text || c.state == EscState.Rcdata) {
                 var end = i1
                 if (c1.state != c.state) {
                     for (j in end - 1 downTo i) {
@@ -375,11 +375,11 @@ internal class Escaper(private val trees: MutableMap<String, Tree>) {
                 }
             } else if (c.state.isComment && c.delim == Delim.None) {
                 when (c.state) {
-                    EscState.JSBlockCmt -> {
+                    EscState.JsBlockCmt -> {
                         val chunk = s.substring(written, i1)
                         b.append(if (chunk.any { it in "\n\r  " }) { '\n' } else { ' ' })
                     }
-                    EscState.CSSBlockCmt -> {
+                    EscState.CssBlockCmt -> {
                         b.append(' ')
                     }
                     else -> {}
@@ -388,9 +388,9 @@ internal class Escaper(private val trees: MutableMap<String, Tree>) {
             }
             if (c.state != c1.state && c1.state.isComment && c1.delim == Delim.None) {
                 var cs = i1 - 2
-                if (c1.state == EscState.HTMLCmt || c1.state == EscState.JSHTMLOpenCmt) {
+                if (c1.state == EscState.HtmlCmt || c1.state == EscState.JsHtmlOpenCmt) {
                     cs -= 2
-                } else if (c1.state == EscState.JSHTMLCloseCmt) {
+                } else if (c1.state == EscState.JsHtmlCloseCmt) {
                     cs -= 1
                 }
                 b.append(s, written, cs)
@@ -448,7 +448,7 @@ internal class Escaper(private val trees: MutableMap<String, Tree>) {
         }
         var element = c.element
         val isNonJsScriptType = c.state == EscState.Attr && c.element == Element.Script && c.attr == Attr.ScriptType &&
-            !Js.isJSType(s.substring(0, i))
+            !Js.isJsType(s.substring(0, i))
         if (isNonJsScriptType) {
             element = Element.None
         }

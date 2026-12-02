@@ -195,7 +195,7 @@ class PageObject(val page: Page, private val site: RenderSite) : TemplateObject 
             TemplateFunction { OutputFormats(outputFormats) }
         }
         "AlternativeOutputFormats" -> {
-            TemplateFunction { OutputFormats(outputFormats.filter { !it.format.isHTML }) }
+            TemplateFunction { OutputFormats(outputFormats.filter { !it.format.isHtml }) }
         }
         "GetTerms" -> {
             TemplateFunction { args -> terms(args[0].toString()) }

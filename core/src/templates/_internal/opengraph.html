@@ -18,10 +18,10 @@ ${ if (context.isPage) {
   } }
   ${ val iso8601 = "yyyy-MM-dd'T'HH:mm:ssxxx" }
   ${ if (!context.publishDate.isZero) {
-    <meta property="article:published_time" ${safeHTMLAttr("content=\"${context.publishDate.format(iso8601)}\"")}>
+    <meta property="article:published_time" ${safeHtmlAttr("content=\"${context.publishDate.format(iso8601)}\"")}>
   } }
   ${ if (!context.lastmod.isZero) {
-    <meta property="article:modified_time" ${safeHTMLAttr("content=\"${context.lastmod.format(iso8601)}\"")}>
+    <meta property="article:modified_time" ${safeHtmlAttr("content=\"${context.lastmod.format(iso8601)}\"")}>
   } }
   ${ for (tag in context.getTerms("tags").take(6)) {
     <meta property="article:tag" content="${tag.title.plainify()}">
@@ -33,10 +33,10 @@ ${ for (img in partial("_funcs/get-page-images", context).take(6)) {
     <meta property="og:image" content="${img.permalink}">
 } }
 ${ for (audio in (context.params["audio"] ?: listOf()).take(6)) {
-    <meta property="og:audio" content="${absURL(audio)}">
+    <meta property="og:audio" content="${absUrl(audio)}">
 } }
 ${ for (video in (context.params["videos"] ?: listOf()).take(6)) {
-    <meta property="og:video" content="${absURL(video)}">
+    <meta property="og:video" content="${absUrl(video)}">
 } }
 ${ for (series in context.getTerms("series")) {
   ${ for (p in series.pages.take(7)) {

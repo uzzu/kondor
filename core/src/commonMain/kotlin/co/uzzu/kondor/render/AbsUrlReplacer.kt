@@ -4,7 +4,7 @@ package co.uzzu.kondor.render
  * Makes root-relative URLs in `src`, `href`, `url`, `action` and `srcset` attributes absolute by prefixing [base].
  * Used on feeds, where links must be absolute. [xml] selects entity-encoded quotes, as found in escaped content.
  */
-class AbsURLReplacer(private val base: String, xml: Boolean) {
+class AbsUrlReplacer(private val base: String, xml: Boolean) {
     private val quotes = if (xml) { listOf("&#34;", "&#39;") } else { listOf("\"", "'") }
 
     private class Prefix(val text: String, val srcset: Boolean) {

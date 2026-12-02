@@ -16,7 +16,7 @@ val generateBuildInfo by tasks.registering {
             |package co.uzzu.kondor
             |
             |internal object BuildInfo {
-            |    const val VERSION = "${kondorVersion.get()}"
+            |    const val Version = "${kondorVersion.get()}"
             |}
             |
             """.trimMargin(),

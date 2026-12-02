@@ -148,7 +148,7 @@ class KotlinEvaluator(
                     shortcode.args
                 }
                 "inner" -> {
-                    shortcode.innerHTML
+                    shortcode.innerHtml
                 }
                 "parent" -> {
                     shortcode.parentShortcode
@@ -226,6 +226,9 @@ class KotlinEvaluator(
                 function != null && e.args != null -> {
                     function.call(args + listOf(target))
                 }
+                e.name in RenamedFunctions -> {
+                    fail(e, unknownFunction(e.name))
+                }
                 else -> {
                     fail(e, "${typeName(target)} has no member '${e.name}'")
                 }
@@ -242,7 +245,7 @@ class KotlinEvaluator(
                 if (global !== KotlinMembers.Unknown) {
                     return@guarded global
                 }
-                val function = functions()[e.name] ?: fail(e, "unknown function '${e.name}'")
+                val function = functions()[e.name] ?: fail(e, unknownFunction(e.name))
                 val withContext = if (e.name in ContextFunctions && args.size == 1) { args + listOf(root) } else { args }
                 function.call(withContext)
             }
@@ -357,6 +360,17 @@ class KotlinEvaluator(
         /** Acronyms that the names of page and site objects write in capitals, and layouts write as words. */
         private val Acronym = Regex("(Url|Html|Rss|Json|Xml|Css|Js|Id)(?=[A-Z]|$)")
 
+        /** Template functions whose names now write acronyms as words. */
+        private val RenamedFunctions = mapOf(
+            "safeHTML" to "safeHtml",
+            "safeHTMLAttr" to "safeHtmlAttr",
+            "safeURL" to "safeUrl",
+            "safeJS" to "safeJs",
+            "safeCSS" to "safeCss",
+            "absURL" to "absUrl",
+            "relURL" to "relUrl",
+        )
+
         /** Functions whose context argument defaults to the value the layout runs with. */
         private val ContextFunctions = setOf("partial", "partialCached")
 
@@ -382,6 +396,9 @@ class KotlinEvaluator(
         /** The object member name for a layout's camelCase name: `baseUrl` is `BaseURL`, `rss` is `RSS`. */
         fun objectName(name: String): String =
             Acronym.replace(name.replaceFirstChar { it.uppercaseChar() }) { it.value.uppercase() }
+
+        private fun unknownFunction(name: String): String =
+            RenamedFunctions[name]?.let { "$name is now called $it" } ?: "unknown function '$name'"
 
         fun truth(v: Any?): Boolean = if (v is Boolean) { v } else { Values.isTrue(v) }
 

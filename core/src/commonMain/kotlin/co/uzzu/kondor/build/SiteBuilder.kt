@@ -9,7 +9,7 @@ import co.uzzu.kondor.content.PageKind
 import co.uzzu.kondor.content.Site
 import co.uzzu.kondor.markup.HugoMarkdownRenderer
 import co.uzzu.kondor.markup.MarkdownRenderer
-import co.uzzu.kondor.render.AbsURLReplacer
+import co.uzzu.kondor.render.AbsUrlReplacer
 import co.uzzu.kondor.render.OutputFormatSpec
 import co.uzzu.kondor.render.SiteRenderer
 import co.uzzu.kondor.time.GoTime
@@ -69,7 +69,7 @@ class SiteBuilder(
 
         for (page in site.pages) {
             for (output in paths.outputs(page)) {
-                val format = if (output.format == OutputFormat.RSS) { OutputFormatSpec.RSS } else { OutputFormatSpec.HTML }
+                val format = if (output.format == OutputFormat.Rss) { OutputFormatSpec.Rss } else { OutputFormatSpec.Html }
                 write(output.path, renderer.render(page, format)?.let { postProcess(it, page, format, config, options) })
             }
             for (alias in page.aliases) {
@@ -88,9 +88,9 @@ class SiteBuilder(
         config: SiteConfig,
         options: BuildOptions,
     ): String {
-        if (format == OutputFormatSpec.RSS) {
+        if (format == OutputFormatSpec.Rss) {
             // Feed readers need absolute links.
-            return AbsURLReplacer(config.baseUrl.trimEnd('/') + "/", xml = true).replace(text)
+            return AbsUrlReplacer(config.baseUrl.trimEnd('/') + "/", xml = true).replace(text)
         }
         val generator = options.generator
         if (page.kind == PageKind.HOME && generator != null) {

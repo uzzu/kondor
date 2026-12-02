@@ -13,7 +13,7 @@
 package co.uzzu.kondor.markup.kondormark
 
 /** Returned by [Reader.peek] past the end of the input. Like goldmark's 0xff byte, it never occurs in text. */
-internal const val EOF: Char = '￿'
+internal const val Eof: Char = '￿'
 
 private const val InvalidValue = -1
 
@@ -356,7 +356,7 @@ internal class SourceReader(override val source: String) : Reader {
             }
             return source[pos.start]
         }
-        return EOF
+        return Eof
     }
 
     override fun peekLine(): String? {
@@ -533,7 +533,7 @@ internal class BlockReader(override val source: String, segments: Segments?) : R
             }
             return source[pos.start]
         }
-        return EOF
+        return Eof
     }
 
     override fun peekLine(): String? {

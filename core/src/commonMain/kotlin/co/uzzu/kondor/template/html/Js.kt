@@ -1,8 +1,8 @@
 package co.uzzu.kondor.template.html
 
 import co.uzzu.kondor.template.SafeContent
-import co.uzzu.kondor.template.SafeJS
-import co.uzzu.kondor.template.SafeJSStr
+import co.uzzu.kondor.template.SafeJs
+import co.uzzu.kondor.template.SafeJsStr
 import co.uzzu.kondor.template.TemplateObject
 import co.uzzu.kondor.template.Values
 
@@ -76,7 +76,7 @@ internal object Js {
     private const val HexRadix = 16
 
     @Suppress("CyclomaticComplexMethod")
-    fun nextJSCtx(input: String, preceding: JsCtx): JsCtx {
+    fun nextJsCtx(input: String, preceding: JsCtx): JsCtx {
         val s = input.trimEnd { it in JsWhitespace }
         if (s.isEmpty()) {
             return preceding
@@ -98,7 +98,7 @@ internal object Js {
             }
             else -> {
                 var j = n
-                while (j > 0 && isJSIdentPart(s[j - 1])) {
+                while (j > 0 && isJsIdentPart(s[j - 1])) {
                     j--
                 }
                 if (s.substring(j) in RegexpPrecederKeywords) { JsCtx.Regexp } else JsCtx.DivOp
@@ -106,18 +106,18 @@ internal object Js {
         }
     }
 
-    fun isJSIdentPart(r: Char): Boolean = r == '$' || r in '0'..'9' || r in 'A'..'Z' || r == '_' || r in 'a'..'z'
+    fun isJsIdentPart(r: Char): Boolean = r == '$' || r in '0'..'9' || r in 'A'..'Z' || r == '_' || r in 'a'..'z'
 
-    fun isJSType(mimeType: String): Boolean = mimeType.substringBefore(';').lowercase().trim() in JsTypes
+    fun isJsType(mimeType: String): Boolean = mimeType.substringBefore(';').lowercase().trim() in JsTypes
 
     @Suppress("ReturnCount")
     fun jsValEscaper(args: List<Any?>): String {
         val a: Any? = if (args.size == 1) {
             when (val x = args[0]) {
-                is SafeJS -> {
+                is SafeJs -> {
                     return x.value
                 }
-                is SafeJSStr -> {
+                is SafeJsStr -> {
                     return "\"" + x.value + "\""
                 }
                 else -> {
@@ -131,7 +131,7 @@ internal object Js {
         if (b.isEmpty()) {
             return " null "
         }
-        val pad = isJSIdentPart(b.first()) || isJSIdentPart(b.last())
+        val pad = isJsIdentPart(b.first()) || isJsIdentPart(b.last())
         val replaced = b.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
         return if (pad) { " $replaced " } else { replaced }
     }
@@ -169,7 +169,7 @@ internal object Js {
 
     fun jsStrEscaper(args: List<Any?>): String {
         val (s, t) = Content.stringify(args)
-        return replace(s, if (t == ContentType.JSStr) { JsStrNorm } else { JsStr })
+        return replace(s, if (t == ContentType.JsStr) { JsStrNorm } else { JsStr })
     }
 
     fun jsTmplLitEscaper(args: List<Any?>): String = replace(Content.stringify(args).first, JsBqStr)

@@ -125,7 +125,7 @@ class KotlinThemeTest {
                 </html>
             """,
             "partials/header.html" to """
-                <header><a href="${'$'}{relURL("/")}">${'$'}{site.title}</a>${'$'}{ if (page.isHome) { (home)} }</header>
+                <header><a href="${'$'}{relUrl("/")}">${'$'}{site.title}</a>${'$'}{ if (page.isHome) { (home)} }</header>
             """,
             "_default/single.html" to """
                 ${'$'}{ extends("baseof") }
@@ -135,7 +135,7 @@ class KotlinThemeTest {
                   <h1>${'$'}{page.title}</h1>
                   <time datetime="${'$'}{page.date.format("yyyy-MM-dd'T'HH:mm:ssXXX")}">${'$'}{page.date.format("MMM d, yyyy")}</time>
                   ${'$'}{ page.params["tags"]?.takeIf { it.isNotEmpty() }?.let { tags ->
-                    <ul>${'$'}{ for (t in tags) {<li><a href="${'$'}{relURL("tags/")}${'$'}{t.urlize()}/">${'$'}{t}</a></li>} }</ul>
+                    <ul>${'$'}{ for (t in tags) {<li><a href="${'$'}{relUrl("tags/")}${'$'}{t.urlize()}/">${'$'}{t}</a></li>} }</ul>
                   } }
                   ${'$'}{page.content}
                 </article>

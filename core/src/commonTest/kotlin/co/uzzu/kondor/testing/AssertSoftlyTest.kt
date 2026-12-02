@@ -50,7 +50,7 @@ class AssertSoftlyTest {
     }
 
     @Test
-    fun keepsAHardFailureAfterSoftOnes() {
+    fun keepsHardFailureAfterSoftOnes() {
         val error = assertFailsWith<AssertionError> {
             assertSoftly {
                 assertEquals(1, 2, "soft")

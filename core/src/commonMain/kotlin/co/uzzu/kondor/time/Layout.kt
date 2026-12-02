@@ -5,8 +5,8 @@ internal object Layout {
     enum class Kind {
         LongMonth, Month, NumMonth, ZeroMonth, LongWeekDay, WeekDay, Day, UnderDay, ZeroDay, UnderYearDay,
         ZeroYearDay, Hour, Hour12, ZeroHour12, Minute, ZeroMinute, Second, ZeroSecond, LongYear, Year, PM, Pm, TZ,
-        ISO8601TZ, ISO8601SecondsTZ, ISO8601ShortTZ, ISO8601ColonTZ, ISO8601ColonSecondsTZ, NumTZ, NumSecondsTz,
-        NumShortTZ, NumColonTZ, NumColonSecondsTZ, FracSecond0, FracSecond9,
+        Iso8601Tz, Iso8601SecondsTz, Iso8601ShortTz, Iso8601ColonTz, Iso8601ColonSecondsTz, NumTz, NumSecondsTz,
+        NumShortTz, NumColonTz, NumColonSecondsTz, FracSecond0, FracSecond9,
     }
 
     data class Chunk(val kind: Kind, val digits: Int = 0, val separator: Char = '.')
@@ -15,15 +15,15 @@ internal object Layout {
 
     private val ZoneChunks = listOf(
         "-070000" to Kind.NumSecondsTz,
-        "-07:00:00" to Kind.NumColonSecondsTZ,
-        "-0700" to Kind.NumTZ,
-        "-07:00" to Kind.NumColonTZ,
-        "-07" to Kind.NumShortTZ,
-        "Z070000" to Kind.ISO8601SecondsTZ,
-        "Z07:00:00" to Kind.ISO8601ColonSecondsTZ,
-        "Z0700" to Kind.ISO8601TZ,
-        "Z07:00" to Kind.ISO8601ColonTZ,
-        "Z07" to Kind.ISO8601ShortTZ,
+        "-07:00:00" to Kind.NumColonSecondsTz,
+        "-0700" to Kind.NumTz,
+        "-07:00" to Kind.NumColonTz,
+        "-07" to Kind.NumShortTz,
+        "Z070000" to Kind.Iso8601SecondsTz,
+        "Z07:00:00" to Kind.Iso8601ColonSecondsTz,
+        "Z0700" to Kind.Iso8601Tz,
+        "Z07:00" to Kind.Iso8601ColonTz,
+        "Z07" to Kind.Iso8601ShortTz,
     )
 
     private fun startsWithLowerCase(s: String, at: Int): Boolean = at < s.length && s[at] in 'a'..'z'

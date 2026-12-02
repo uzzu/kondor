@@ -357,12 +357,13 @@ class GoTemplates(
             if (e.lambda != null) {
                 fail(e, "${e.name} { … } has no Go equivalent")
             }
-            if (e.name in MemberFunctions && args != null) {
+            val memberFunction = MemberFunctions[e.name]
+            if (memberFunction != null && args != null) {
                 val all = buildList {
                     args.forEach { add(expr(it, scope).go) }
                     add(target.go)
                 }
-                return Value("(${e.name} ${all.joinToString(" ")})", Kind.Object)
+                return Value("($memberFunction ${all.joinToString(" ")})", Kind.Object)
             }
             if (target.kind == Kind.Map) {
                 if (args != null) {
@@ -462,7 +463,7 @@ class GoTemplates(
                     Value("(slice${args.joinToString("") { " $it" }})", Kind.Object)
                 }
                 e.name in MemberFunctions || e.name in OtherFunctions -> {
-                    Value("(${e.name}${args.joinToString("") { " $it" }})", Kind.Object)
+                    Value("(${MemberFunctions[e.name] ?: e.name}${args.joinToString("") { " $it" }})", Kind.Object)
                 }
                 else -> {
                     fail(e, "the function ${e.name} has no Go equivalent here")
@@ -550,9 +551,12 @@ class GoTemplates(
         private val Escapes = mapOf('\\' to "\\\\", '"' to "\\\"", '\n' to "\\n", '\t' to "\\t", '\r' to "\\r")
 
         /** Functions that kondor and Hugo share, which can also be called as members: `tag.urlize()`. */
-        private val MemberFunctions = setOf(
-            "absURL", "relURL", "urlize", "plainify", "markdownify", "htmlEscape", "htmlUnescape", "safeHTML",
-            "safeHTMLAttr", "safeURL", "safeJS", "safeCSS", "lower", "upper", "title", "humanize", "jsonify", "trim",
+        private val MemberFunctions = mapOf(
+            "absUrl" to "absURL", "relUrl" to "relURL", "urlize" to "urlize", "plainify" to "plainify",
+            "markdownify" to "markdownify", "htmlEscape" to "htmlEscape", "htmlUnescape" to "htmlUnescape",
+            "safeHtml" to "safeHTML", "safeHtmlAttr" to "safeHTMLAttr", "safeUrl" to "safeURL", "safeJs" to "safeJS",
+            "safeCss" to "safeCSS", "lower" to "lower", "upper" to "upper", "title" to "title",
+            "humanize" to "humanize", "jsonify" to "jsonify", "trim" to "trim",
         )
 
         private val OtherFunctions = setOf("replace", "printf", "print", "delimit", "dict", "slice", "add", "sub", "mul", "div")

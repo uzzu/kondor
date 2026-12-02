@@ -1,8 +1,8 @@
-${safeHTML("<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>")}
+${safeHtml("<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>")}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${"  "}${ for (p in context.pages.filter { it.sitemap.disable != true }) {${ if (p.permalink.isNotEmpty()) {<url>
-    <loc>${p.permalink}</loc>${ if (!p.lastmod.isZero) {${"\n"}    <lastmod>${safeHTML(p.lastmod.format("yyyy-MM-dd'T'HH:mm:ssxxx"))}</lastmod>} }${ p.sitemap.changeFreq.takeIf { it.isNotEmpty() }?.let {${"\n"}    <changefreq>${it}</changefreq>} }${ if (p.sitemap.priority >= 0.0) {${"\n"}    <priority>${p.sitemap.priority}</priority>} }${ if (p.isTranslated) {${ for (t in p.translations) {${"\n"}    <xhtml:link
+    <loc>${p.permalink}</loc>${ if (!p.lastmod.isZero) {${"\n"}    <lastmod>${safeHtml(p.lastmod.format("yyyy-MM-dd'T'HH:mm:ssxxx"))}</lastmod>} }${ p.sitemap.changeFreq.takeIf { it.isNotEmpty() }?.let {${"\n"}    <changefreq>${it}</changefreq>} }${ if (p.sitemap.priority >= 0.0) {${"\n"}    <priority>${p.sitemap.priority}</priority>} }${ if (p.isTranslated) {${ for (t in p.translations) {${"\n"}    <xhtml:link
                 rel="alternate"
                 hreflang="${t.language.languageCode}"
                 href="${t.permalink}"

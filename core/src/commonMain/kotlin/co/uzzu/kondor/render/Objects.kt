@@ -1,7 +1,7 @@
 package co.uzzu.kondor.render
 
 import co.uzzu.kondor.template.Params
-import co.uzzu.kondor.template.SafeHTML
+import co.uzzu.kondor.template.SafeHtml
 import co.uzzu.kondor.template.TemplateFunction
 import co.uzzu.kondor.template.TemplateObject
 import co.uzzu.kondor.time.GoTime
@@ -88,12 +88,12 @@ data class OutputFormatSpec(
     val mediaType: String,
     val suffix: String,
     val rel: String,
-    val isHTML: Boolean,
+    val isHtml: Boolean,
 ) {
     companion object {
-        val HTML = OutputFormatSpec("html", "text/html", "html", "canonical", isHTML = true)
-        val RSS = OutputFormatSpec("rss", "application/rss+xml", "xml", "alternate", isHTML = false)
-        val Sitemap = OutputFormatSpec("sitemap", "application/xml", "xml", "sitemap", isHTML = false)
+        val Html = OutputFormatSpec("html", "text/html", "html", "canonical", isHtml = true)
+        val Rss = OutputFormatSpec("rss", "application/rss+xml", "xml", "alternate", isHtml = false)
+        val Sitemap = OutputFormatSpec("sitemap", "application/xml", "xml", "sitemap", isHtml = false)
     }
 }
 
@@ -195,10 +195,10 @@ object PageSort {
 
 /** Content of a page, rendered once. */
 class PageContent(val content: String, val summary: String, val truncated: Boolean) {
-    val plain: String by lazy { Text.stripHTML(content) }
+    val plain: String by lazy { Text.stripHtml(content) }
 }
 
-internal fun safe(s: String) = SafeHTML(s)
+internal fun safe(s: String) = SafeHtml(s)
 
 internal fun params(map: Map<String, Any?>) = Params(map)
 

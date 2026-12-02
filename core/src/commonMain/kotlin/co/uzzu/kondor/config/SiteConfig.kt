@@ -31,7 +31,7 @@ data class SiteConfig(
     val title: String = "",
     val languageCode: String = "",
     val theme: String? = null,
-    val uglyURLs: Boolean = false,
+    val uglyUrls: Boolean = false,
     /** section -> pattern, e.g. `post` -> `post/:slug`. */
     val permalinks: Map<String, String> = emptyMap(),
     /** singular -> plural, e.g. `tag` -> `tags`. */
@@ -66,7 +66,7 @@ data class SiteConfig(
                 title = string("title") ?: "",
                 languageCode = string("languageCode") ?: "",
                 theme = string("theme"),
-                uglyURLs = bool("uglyURLs"),
+                uglyUrls = bool("uglyUrls"),
                 permalinks = table("permalinks").mapValues { it.value.toString() },
                 taxonomies = if ("taxonomies" in m) {
                     table("taxonomies").mapValues { it.value.toString() }

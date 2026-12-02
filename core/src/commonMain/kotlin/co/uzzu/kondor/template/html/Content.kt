@@ -1,16 +1,16 @@
 package co.uzzu.kondor.template.html
 
 import co.uzzu.kondor.template.Fmt
-import co.uzzu.kondor.template.SafeCSS
+import co.uzzu.kondor.template.SafeCss
 import co.uzzu.kondor.template.SafeContent
-import co.uzzu.kondor.template.SafeHTML
-import co.uzzu.kondor.template.SafeHTMLAttr
-import co.uzzu.kondor.template.SafeJS
-import co.uzzu.kondor.template.SafeJSStr
+import co.uzzu.kondor.template.SafeHtml
+import co.uzzu.kondor.template.SafeHtmlAttr
+import co.uzzu.kondor.template.SafeJs
+import co.uzzu.kondor.template.SafeJsStr
 import co.uzzu.kondor.template.SafeSrcset
-import co.uzzu.kondor.template.SafeURL
+import co.uzzu.kondor.template.SafeUrl
 
-internal enum class ContentType { Plain, CSS, HTML, HTMLAttr, JS, JSStr, URL, Srcset, Unsafe }
+internal enum class ContentType { Plain, Css, Html, HtmlAttr, Js, JsStr, Url, Srcset, Unsafe }
 
 internal object Content {
     /** Converts escaper arguments to a string and its content type, like Go's `stringify`. */
@@ -30,23 +30,23 @@ internal object Content {
     }
 
     private fun typeOf(a: SafeContent): ContentType = when (a) {
-        is SafeCSS -> {
-            ContentType.CSS
+        is SafeCss -> {
+            ContentType.Css
         }
-        is SafeHTML -> {
-            ContentType.HTML
+        is SafeHtml -> {
+            ContentType.Html
         }
-        is SafeHTMLAttr -> {
-            ContentType.HTMLAttr
+        is SafeHtmlAttr -> {
+            ContentType.HtmlAttr
         }
-        is SafeJS -> {
-            ContentType.JS
+        is SafeJs -> {
+            ContentType.Js
         }
-        is SafeJSStr -> {
-            ContentType.JSStr
+        is SafeJsStr -> {
+            ContentType.JsStr
         }
-        is SafeURL -> {
-            ContentType.URL
+        is SafeUrl -> {
+            ContentType.Url
         }
         is SafeSrcset -> {
             ContentType.Srcset
@@ -67,10 +67,10 @@ private val AttrTypes: Map<String, ContentType> = buildMap {
         "profile src usemap xmlns"
     plain.split(' ').forEach { put(it, ContentType.Plain) }
     unsafe.split(' ').forEach { put(it, ContentType.Unsafe) }
-    url.split(' ').forEach { put(it, ContentType.URL) }
-    put("srcdoc", ContentType.HTML)
+    url.split(' ').forEach { put(it, ContentType.Url) }
+    put("srcdoc", ContentType.Html)
     put("srcset", ContentType.Srcset)
-    put("style", ContentType.CSS)
+    put("style", ContentType.Css)
 }
 
 /** Returns the content type of an attribute value, like Go's `attrType`. */
@@ -82,16 +82,16 @@ internal fun attrType(attrName: String): ContentType {
     } else if (name.contains(':')) {
         val prefix = name.substringBefore(':')
         if (prefix == "xmlns") {
-            return ContentType.URL
+            return ContentType.Url
         }
         name = name.substringAfter(':')
     }
     AttrTypes[name]?.let { return it }
     if (name.startsWith("on")) {
-        return ContentType.JS
+        return ContentType.Js
     }
     if (name.contains("src") || name.contains("uri") || name.contains("url")) {
-        return ContentType.URL
+        return ContentType.Url
     }
     return ContentType.Plain
 }

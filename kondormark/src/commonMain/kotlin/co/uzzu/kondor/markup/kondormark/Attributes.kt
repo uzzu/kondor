@@ -95,7 +95,7 @@ private data class Value(val value: Any?)
 private fun parseAttributeValue(reader: Reader): Value? {
     reader.skipSpaces()
     return when (val c = reader.peek()) {
-        EOF -> { null }
+        Eof -> { null }
         '{' -> { parseAttributes(reader)?.let { Value(it) } }
         '[' -> { parseAttributeArray(reader)?.let { Value(it) } }
         '"' -> { parseAttributeString(reader)?.let { Value(it) } }

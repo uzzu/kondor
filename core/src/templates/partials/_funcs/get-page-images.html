@@ -12,6 +12,6 @@ ${ /* Parse page's images parameter. */ }
 ${ val paramImgs = (params ?: listOf()).map { img ->
     if (parseUrl(img).scheme != "") mapOf("relPermalink" to img, "permalink" to img)
     else resources.getMatch(img)?.let { r -> mapOf("image" to r, "relPermalink" to r.relPermalink, "permalink" to r.permalink) }
-        ?: mapOf("relPermalink" to relURL(img), "permalink" to absURL(img))
+        ?: mapOf("relPermalink" to relUrl(img), "permalink" to absUrl(img))
 } }
 ${ return if (featuredImgs.isNotEmpty()) featuredImgs else paramImgs }

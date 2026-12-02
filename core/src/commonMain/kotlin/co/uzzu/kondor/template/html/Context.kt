@@ -3,46 +3,45 @@ package co.uzzu.kondor.template.html
 import co.uzzu.kondor.template.parse.Node
 
 /** Parser states of the HTML escaper, named after Go's html/template states. */
-@Suppress("EnumNaming")
 enum class EscState(val goName: String) {
     Text("stateText"),
     Tag("stateTag"),
     AttrName("stateAttrName"),
     AfterName("stateAfterName"),
     BeforeValue("stateBeforeValue"),
-    HTMLCmt("stateHTMLCmt"),
-    RCDATA("stateRCDATA"),
+    HtmlCmt("stateHTMLCmt"),
+    Rcdata("stateRCDATA"),
     Attr("stateAttr"),
-    URL("stateURL"),
+    Url("stateURL"),
     Srcset("stateSrcset"),
-    JS("stateJS"),
-    JSDqStr("stateJSDqStr"),
-    JSSqStr("stateJSSqStr"),
-    JSTmplLit("stateJSTmplLit"),
-    JSRegexp("stateJSRegexp"),
-    JSBlockCmt("stateJSBlockCmt"),
-    JSLineCmt("stateJSLineCmt"),
-    JSHTMLOpenCmt("stateJSHTMLOpenCmt"),
-    JSHTMLCloseCmt("stateJSHTMLCloseCmt"),
-    CSS("stateCSS"),
-    CSSDqStr("stateCSSDqStr"),
-    CSSSqStr("stateCSSSqStr"),
-    CSSDqURL("stateCSSDqURL"),
-    CSSSqURL("stateCSSSqURL"),
-    CSSURL("stateCSSURL"),
-    CSSBlockCmt("stateCSSBlockCmt"),
-    CSSLineCmt("stateCSSLineCmt"),
+    Js("stateJS"),
+    JsDqStr("stateJSDqStr"),
+    JsSqStr("stateJSSqStr"),
+    JsTmplLit("stateJSTmplLit"),
+    JsRegexp("stateJSRegexp"),
+    JsBlockCmt("stateJSBlockCmt"),
+    JsLineCmt("stateJSLineCmt"),
+    JsHtmlOpenCmt("stateJSHTMLOpenCmt"),
+    JsHtmlCloseCmt("stateJSHTMLCloseCmt"),
+    Css("stateCSS"),
+    CssDqStr("stateCSSDqStr"),
+    CssSqStr("stateCSSSqStr"),
+    CssDqUrl("stateCSSDqURL"),
+    CssSqUrl("stateCSSSqURL"),
+    CssUrl("stateCSSURL"),
+    CssBlockCmt("stateCSSBlockCmt"),
+    CssLineCmt("stateCSSLineCmt"),
     Error("stateError"),
     Dead("stateDead"),
     ;
 
     val isComment: Boolean
-        get() = this == HTMLCmt || this == JSBlockCmt || this == JSLineCmt || this == JSHTMLOpenCmt ||
-            this == JSHTMLCloseCmt || this == CSSBlockCmt || this == CSSLineCmt
+        get() = this == HtmlCmt || this == JsBlockCmt || this == JsLineCmt || this == JsHtmlOpenCmt ||
+            this == JsHtmlCloseCmt || this == CssBlockCmt || this == CssLineCmt
 
     val isInTag: Boolean get() = this == Tag || this == AttrName || this == AfterName || this == BeforeValue || this == Attr
 
-    val isInScriptLiteral: Boolean get() = this == JSDqStr || this == JSSqStr || this == JSTmplLit || this == JSRegexp
+    val isInScriptLiteral: Boolean get() = this == JsDqStr || this == JsSqStr || this == JsTmplLit || this == JsRegexp
 }
 
 enum class Delim(val goName: String) {
@@ -78,7 +77,7 @@ enum class Attr(val goName: String) {
     Script("attrScript"),
     ScriptType("attrScriptType"),
     Style("attrStyle"),
-    URL("attrURL"),
+    Url("attrURL"),
     Srcset("attrSrcset"),
 }
 

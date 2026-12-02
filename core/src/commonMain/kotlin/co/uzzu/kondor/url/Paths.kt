@@ -4,7 +4,7 @@ import co.uzzu.kondor.config.SiteConfig
 import co.uzzu.kondor.content.Page
 import co.uzzu.kondor.content.PageKind
 
-enum class OutputFormat { HTML, RSS }
+enum class OutputFormat { Html, Rss }
 
 /** A file to write, relative to the publish directory. */
 data class Output(val path: String, val format: OutputFormat)
@@ -15,23 +15,23 @@ class Paths(private val config: SiteConfig) {
 
     fun permalink(page: Page): String = baseUrl + relPermalink(page)
 
-    fun absURL(relative: String): String = baseUrl + "/" + relative.trimStart('/')
+    fun absUrl(relative: String): String = baseUrl + "/" + relative.trimStart('/')
 
     fun relPermalink(page: Page): String = when (page.kind) {
         PageKind.HOME -> {
             "/"
         }
         PageKind.SECTION -> {
-            listURL(page.section)
+            listUrl(page.section)
         }
         PageKind.TAXONOMY -> {
-            listURL(page.taxonomy!!)
+            listUrl(page.taxonomy!!)
         }
         PageKind.TERM -> {
-            listURL("${page.taxonomy}/${page.term}")
+            listUrl("${page.taxonomy}/${page.term}")
         }
         PageKind.PAGE -> {
-            pageURL(page)
+            pageUrl(page)
         }
         PageKind.NOT_FOUND -> {
             "/404.html"
@@ -39,22 +39,22 @@ class Paths(private val config: SiteConfig) {
     }
 
     fun outputs(page: Page): List<Output> {
-        val html = Output(fileFor(relPermalink(page)), OutputFormat.HTML)
+        val html = Output(fileFor(relPermalink(page)), OutputFormat.Html)
         return when (page.kind) {
             PageKind.PAGE, PageKind.NOT_FOUND -> {
                 listOf(html)
             }
             PageKind.HOME -> {
-                listOf(html, Output("index.xml", OutputFormat.RSS))
+                listOf(html, Output("index.xml", OutputFormat.Rss))
             }
             PageKind.SECTION -> {
-                listOf(html, Output("${page.section}/index.xml", OutputFormat.RSS))
+                listOf(html, Output("${page.section}/index.xml", OutputFormat.Rss))
             }
             PageKind.TAXONOMY -> {
-                listOf(html, Output("${page.taxonomy}/index.xml", OutputFormat.RSS))
+                listOf(html, Output("${page.taxonomy}/index.xml", OutputFormat.Rss))
             }
             PageKind.TERM -> {
-                listOf(html, Output("${page.taxonomy}/${page.term}/index.xml", OutputFormat.RSS))
+                listOf(html, Output("${page.taxonomy}/${page.term}/index.xml", OutputFormat.Rss))
             }
         }
     }
@@ -69,7 +69,7 @@ class Paths(private val config: SiteConfig) {
             a.substringAfterLast('/').contains('.') -> {
                 a.removePrefix("/")
             }
-            config.uglyURLs -> {
+            config.uglyUrls -> {
                 a.removePrefix("/") + ".html"
             }
             else -> {
@@ -78,9 +78,9 @@ class Paths(private val config: SiteConfig) {
         }
     }
 
-    private fun listURL(dir: String) = if (config.uglyURLs) { "/$dir.html" } else { "/$dir/" }
+    private fun listUrl(dir: String) = if (config.uglyUrls) { "/$dir.html" } else { "/$dir/" }
 
-    private fun pageURL(page: Page): String {
+    private fun pageUrl(page: Page): String {
         val pattern = config.permalinks[page.section]
         val raw = if (pattern != null) {
             expand(pattern, page)
@@ -94,7 +94,7 @@ class Paths(private val config: SiteConfig) {
             path.substringAfterLast('/').contains('.') -> {
                 path
             }
-            config.uglyURLs -> {
+            config.uglyUrls -> {
                 "$path.html"
             }
             else -> {

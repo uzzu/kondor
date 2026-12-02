@@ -3,12 +3,12 @@ package co.uzzu.kondor.render
 import co.uzzu.kondor.template.Builtins
 import co.uzzu.kondor.template.Fmt
 import co.uzzu.kondor.template.RangeSource
-import co.uzzu.kondor.template.SafeCSS
+import co.uzzu.kondor.template.SafeCss
 import co.uzzu.kondor.template.SafeContent
-import co.uzzu.kondor.template.SafeHTML
-import co.uzzu.kondor.template.SafeHTMLAttr
-import co.uzzu.kondor.template.SafeJS
-import co.uzzu.kondor.template.SafeURL
+import co.uzzu.kondor.template.SafeHtml
+import co.uzzu.kondor.template.SafeHtmlAttr
+import co.uzzu.kondor.template.SafeJs
+import co.uzzu.kondor.template.SafeUrl
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.TemplateFunction
 import co.uzzu.kondor.template.TemplateObject
@@ -33,8 +33,8 @@ class Functions(private val rs: RenderSite) {
         "urls.Namespace",
         mapOf(
             "Parse" to fn { args -> UrlObject.parse(str(args[0])) },
-            "AbsURL" to fn { args -> absURL(str(args[0])) },
-            "RelURL" to fn { args -> relURL(str(args[0])) },
+            "AbsURL" to fn { args -> absUrl(str(args[0])) },
+            "RelURL" to fn { args -> relUrl(str(args[0])) },
         ),
     )
 
@@ -44,7 +44,7 @@ class Functions(private val rs: RenderSite) {
             "XMLEscape" to fn { args -> xmlEscape(str(args[0])) },
             "HTMLEscape" to fn { args -> htmlEscape(str(args[0])) },
             "HTMLUnescape" to fn { args -> HtmlEntities.unescape(str(args[0])) },
-            "Plainify" to fn { args -> SafeHTML(Text.stripHTML(str(args[0]))) },
+            "Plainify" to fn { args -> SafeHtml(Text.stripHtml(str(args[0]))) },
         ),
     )
 
@@ -92,16 +92,16 @@ class Functions(private val rs: RenderSite) {
         "println" to fn { args -> Fmt.sprintln(args) },
         "errorf" to fn { args -> throw TemplateException(Fmt.sprintf(str(args[0]), args.drop(1))) },
         "warnf" to fn { "" },
-        "safeHTML" to fn { args -> SafeHTML(str(args[0])) },
-        "safeHTMLAttr" to fn { args -> SafeHTMLAttr(str(args[0])) },
-        "safeURL" to fn { args -> SafeURL(str(args[0])) },
-        "safeJS" to fn { args -> SafeJS(str(args[0])) },
-        "safeCSS" to fn { args -> SafeCSS(str(args[0])) },
-        "absURL" to fn { args -> absURL(str(args[0])) },
-        "relURL" to fn { args -> relURL(str(args[0])) },
+        "safeHtml" to fn { args -> SafeHtml(str(args[0])) },
+        "safeHtmlAttr" to fn { args -> SafeHtmlAttr(str(args[0])) },
+        "safeUrl" to fn { args -> SafeUrl(str(args[0])) },
+        "safeJs" to fn { args -> SafeJs(str(args[0])) },
+        "safeCss" to fn { args -> SafeCss(str(args[0])) },
+        "absUrl" to fn { args -> absUrl(str(args[0])) },
+        "relUrl" to fn { args -> relUrl(str(args[0])) },
         "urlize" to fn { args -> Urls.urlize(str(args[0])) },
-        "plainify" to fn { args -> SafeHTML(Text.stripHTML(str(args[0]))) },
-        "markdownify" to fn { args -> SafeHTML(rs.markdownify(str(args[0]))) },
+        "plainify" to fn { args -> SafeHtml(Text.stripHtml(str(args[0]))) },
+        "markdownify" to fn { args -> SafeHtml(rs.markdownify(str(args[0]))) },
         "htmlUnescape" to fn { args -> HtmlEntities.unescape(str(args[0])) },
         "htmlEscape" to fn { args -> htmlEscape(str(args[0])) },
         "xmlEscape" to fn { args -> xmlEscape(str(args[0])) },
@@ -112,7 +112,7 @@ class Functions(private val rs: RenderSite) {
         "upper" to fn { args -> str(args[0]).uppercase() },
         "title" to fn { args -> Text.title(str(args[0])) },
         "humanize" to fn { args -> str(args[0]).replace('-', ' ').replace('_', ' ').replaceFirstChar { it.uppercase() } },
-        "jsonify" to fn { args -> SafeHTML(co.uzzu.kondor.template.html.Json.marshal(args.last())) },
+        "jsonify" to fn { args -> SafeHtml(co.uzzu.kondor.template.html.Json.marshal(args.last())) },
         "add" to fn { args -> Arith.apply('+', args[0], args[1]) },
         "sub" to fn { args -> Arith.apply('-', args[0], args[1]) },
         "mul" to fn { args -> Arith.apply('*', args[0], args[1]) },
@@ -127,7 +127,7 @@ class Functions(private val rs: RenderSite) {
 
     private fun fn(f: (List<Any?>) -> Any?) = TemplateFunction { f(it) }
 
-    private fun absURL(s: String): String {
+    private fun absUrl(s: String): String {
         if (hasScheme(s)) {
             return s
         }
@@ -139,7 +139,7 @@ class Functions(private val rs: RenderSite) {
         return base.trimEnd('/') + "/" + s
     }
 
-    private fun relURL(s: String): String {
+    private fun relUrl(s: String): String {
         if (hasScheme(s)) {
             return s
         }
@@ -316,13 +316,13 @@ class Functions(private val rs: RenderSite) {
             }
         }
 
-        private fun delimit(args: List<Any?>): SafeHTML {
+        private fun delimit(args: List<Any?>): SafeHtml {
             val list = items(args[0]).map { str(it) }
             val sep = str(args[1])
             if (args.size > 2 && list.size >= 2) {
-                return SafeHTML(list.dropLast(1).joinToString(sep) + str(args[2]) + list.last())
+                return SafeHtml(list.dropLast(1).joinToString(sep) + str(args[2]) + list.last())
             }
-            return SafeHTML(list.joinToString(sep))
+            return SafeHtml(list.joinToString(sep))
         }
 
         private fun replace(args: List<Any?>): String {

@@ -64,17 +64,17 @@ sealed class SafeContent(val value: String) {
     override fun hashCode(): Int = value.hashCode()
 }
 
-class SafeHTML(value: String) : SafeContent(value)
+class SafeHtml(value: String) : SafeContent(value)
 
-class SafeHTMLAttr(value: String) : SafeContent(value)
+class SafeHtmlAttr(value: String) : SafeContent(value)
 
-class SafeCSS(value: String) : SafeContent(value)
+class SafeCss(value: String) : SafeContent(value)
 
-class SafeJS(value: String) : SafeContent(value)
+class SafeJs(value: String) : SafeContent(value)
 
-class SafeJSStr(value: String) : SafeContent(value)
+class SafeJsStr(value: String) : SafeContent(value)
 
-class SafeURL(value: String) : SafeContent(value)
+class SafeUrl(value: String) : SafeContent(value)
 
 class SafeSrcset(value: String) : SafeContent(value)
 

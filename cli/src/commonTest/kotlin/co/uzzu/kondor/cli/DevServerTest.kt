@@ -83,7 +83,7 @@ class DevServerTest {
     }
 
     @Test
-    fun notifiesOpenPagesAfterARebuild() = runBlocking {
+    fun notifiesOpenPagesAfterRebuild() = runBlocking {
         withTimeout(TimeoutMillis) {
             client.prepareGet(url("/__kondor/reload")).execute { response ->
                 val events = response.bodyAsChannel()

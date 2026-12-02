@@ -140,6 +140,12 @@ class KotlinSyntaxTest {
     }
 
     @Test
+    fun oldFunctionNamesPointToTheNewOnes() {
+        val old = assertFailsWith<TemplateException> { render("\${safeHTML(\"x\")}") }
+        assertTrue(old.message!!.endsWith("safeHTML is now called safeHtml"), old.message)
+    }
+
+    @Test
     fun acronymsAreWrittenAsWords() {
         assertEquals("BaseURL", KotlinEvaluator.objectName("baseUrl"))
         assertEquals("RSS", KotlinEvaluator.objectName("rss"))
@@ -187,7 +193,7 @@ class KotlinSyntaxTest {
     }
 
     @Test
-    fun extendsABase() {
+    fun extendsBase() {
         val base = """<html>${'$'}{ block("main") {default} }|${'$'}{ block("side") {side} }</html>"""
         val source = """
             ${'$'}{ extends("baseof") }

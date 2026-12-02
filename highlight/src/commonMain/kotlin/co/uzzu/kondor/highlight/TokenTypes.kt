@@ -9,7 +9,7 @@ internal enum class TokenType(val code: Int) {
     Error(-11),
     CodeLine(-10),
     LineLink(-9),
-    LineTableTD(-8),
+    LineTableTd(-8),
     LineTable(-7),
     LineHighlight(-6),
     LineNumbersTable(-5),
@@ -100,7 +100,7 @@ internal const val MonokaiPreStyle = "color:#f8f8f2;background-color:#272822;-mo
 internal val MonokaiStyles: Map<TokenType, String> = mapOf(
     TokenType.Error to "color:#960050;background-color:#1e0010",
     TokenType.LineLink to "outline:none;text-decoration:none;color:inherit",
-    TokenType.LineTableTD to "vertical-align:top;padding:0;margin:0;border:0;",
+    TokenType.LineTableTd to "vertical-align:top;padding:0;margin:0;border:0;",
     TokenType.LineTable to "border-spacing:0;padding:0;margin:0;border:0;",
     TokenType.LineHighlight to "background-color:#3c3d38",
     TokenType.LineNumbersTable to "white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f",

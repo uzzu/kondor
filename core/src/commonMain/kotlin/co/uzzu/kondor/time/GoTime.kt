@@ -218,16 +218,16 @@ class GoTime(
             return "Z"
         }
         return when (kind) {
-            Layout.Kind.NumTZ, Layout.Kind.ISO8601TZ -> {
+            Layout.Kind.NumTz, Layout.Kind.Iso8601Tz -> {
                 offset(colon = false, seconds = false, short = false)
             }
-            Layout.Kind.NumColonTZ, Layout.Kind.ISO8601ColonTZ -> {
+            Layout.Kind.NumColonTz, Layout.Kind.Iso8601ColonTz -> {
                 offset(colon = true, seconds = false, short = false)
             }
-            Layout.Kind.NumShortTZ, Layout.Kind.ISO8601ShortTZ -> {
+            Layout.Kind.NumShortTz, Layout.Kind.Iso8601ShortTz -> {
                 offset(colon = false, seconds = false, short = true)
             }
-            Layout.Kind.NumSecondsTz, Layout.Kind.ISO8601SecondsTZ -> {
+            Layout.Kind.NumSecondsTz, Layout.Kind.Iso8601SecondsTz -> {
                 offset(colon = false, seconds = true, short = false)
             }
             else -> {

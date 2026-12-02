@@ -341,7 +341,7 @@ private fun parseLastLineAttributes(node: BlockNode, reader: Reader) {
     var end = Segment(0, 0)
     while (true) {
         val c = lr.peek()
-        if (c == EOF) {
+        if (c == Eof) {
             break
         }
         if (c == '\\') {

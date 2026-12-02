@@ -1,6 +1,6 @@
 package co.uzzu.kondor.render
 
-import co.uzzu.kondor.template.SafeHTML
+import co.uzzu.kondor.template.SafeHtml
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.TemplateFunction
 import co.uzzu.kondor.template.TemplateSignal
@@ -90,7 +90,7 @@ class TemplateStore(
             ?: BuiltinPartials.names[name]?.takeIf { it in plain }
             ?: throw TemplateException("partial \"$name\" not found")
         return try {
-            SafeHTML(main.execute(found, context))
+            SafeHtml(main.execute(found, context))
         } catch (r: ReturnSignal) {
             r.value
         }

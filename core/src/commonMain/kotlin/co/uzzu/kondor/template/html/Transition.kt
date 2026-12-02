@@ -34,38 +34,38 @@ internal object Transition {
         EscState.BeforeValue -> {
             tBeforeValue(c, s)
         }
-        EscState.HTMLCmt -> {
-            tHTMLCmt(c, s)
+        EscState.HtmlCmt -> {
+            tHtmlCmt(c, s)
         }
-        EscState.RCDATA -> {
+        EscState.Rcdata -> {
             tSpecialTagEnd(c, s)
         }
         EscState.Attr -> {
             c to s.length
         }
-        EscState.URL, EscState.Srcset -> {
-            tURL(c, s)
+        EscState.Url, EscState.Srcset -> {
+            tUrl(c, s)
         }
-        EscState.JS -> {
-            tJS(c, s)
+        EscState.Js -> {
+            tJs(c, s)
         }
-        EscState.JSDqStr, EscState.JSSqStr, EscState.JSRegexp -> {
-            tJSDelimited(c, s)
+        EscState.JsDqStr, EscState.JsSqStr, EscState.JsRegexp -> {
+            tJsDelimited(c, s)
         }
-        EscState.JSTmplLit -> {
-            tJSTmpl(c, s)
+        EscState.JsTmplLit -> {
+            tJsTmpl(c, s)
         }
-        EscState.JSBlockCmt, EscState.CSSBlockCmt -> {
+        EscState.JsBlockCmt, EscState.CssBlockCmt -> {
             tBlockCmt(c, s)
         }
-        EscState.JSLineCmt, EscState.JSHTMLOpenCmt, EscState.JSHTMLCloseCmt, EscState.CSSLineCmt -> {
+        EscState.JsLineCmt, EscState.JsHtmlOpenCmt, EscState.JsHtmlCloseCmt, EscState.CssLineCmt -> {
             tLineCmt(c, s)
         }
-        EscState.CSS -> {
-            tCSS(c, s)
+        EscState.Css -> {
+            tCss(c, s)
         }
-        EscState.CSSDqStr, EscState.CSSSqStr, EscState.CSSDqURL, EscState.CSSSqURL, EscState.CSSURL -> {
-            tCSSStr(c, s)
+        EscState.CssDqStr, EscState.CssSqStr, EscState.CssDqUrl, EscState.CssSqUrl, EscState.CssUrl -> {
+            tCssStr(c, s)
         }
         EscState.Error, EscState.Dead -> {
             c to s.length
@@ -81,7 +81,7 @@ internal object Transition {
                 return c to s.length
             }
             if (s.startsWith(CommentStart, found)) {
-                return Context(state = EscState.HTMLCmt) to found + CommentStart.length
+                return Context(state = EscState.HtmlCmt) to found + CommentStart.length
             }
             var i = found + 1
             var end = false
@@ -105,13 +105,13 @@ internal object Transition {
             EscState.Text
         }
         Element.Script -> {
-            EscState.JS
+            EscState.Js
         }
         Element.Style -> {
-            EscState.CSS
+            EscState.Css
         }
         Element.Textarea, Element.Title -> {
-            EscState.RCDATA
+            EscState.Rcdata
         }
     }
 
@@ -133,13 +133,13 @@ internal object Transition {
             Attr.ScriptType
         } else {
             when (attrType(attrName)) {
-                ContentType.URL -> {
-                    Attr.URL
+                ContentType.Url -> {
+                    Attr.Url
                 }
-                ContentType.CSS -> {
+                ContentType.Css -> {
                     Attr.Style
                 }
-                ContentType.JS -> {
+                ContentType.Js -> {
                     Attr.Script
                 }
                 ContentType.Srcset -> {
@@ -181,13 +181,13 @@ internal object Transition {
             EscState.Attr
         }
         Attr.Script -> {
-            EscState.JS
+            EscState.Js
         }
         Attr.Style -> {
-            EscState.CSS
+            EscState.Css
         }
-        Attr.URL -> {
-            EscState.URL
+        Attr.Url -> {
+            EscState.Url
         }
         Attr.Srcset -> {
             EscState.Srcset
@@ -213,7 +213,7 @@ internal object Transition {
         return c.copy(state = attrStartState(c.attr), delim = delim) to i
     }
 
-    private fun tHTMLCmt(c: Context, s: String): Pair<Context, Int> {
+    private fun tHtmlCmt(c: Context, s: String): Pair<Context, Int> {
         val i = s.indexOf(CommentEnd)
         if (i != -1) {
             return Context() to i + CommentEnd.length
@@ -276,7 +276,7 @@ internal object Transition {
         return -1
     }
 
-    fun tURL(c: Context, s: String): Pair<Context, Int> {
+    fun tUrl(c: Context, s: String): Pair<Context, Int> {
         val next = when {
             s.any { it == '#' || it == '?' } -> {
                 c.copy(urlPart = UrlPart.QueryOrFrag)
@@ -292,35 +292,35 @@ internal object Transition {
     }
 
     @Suppress("CyclomaticComplexMethod", "LongMethod", "ReturnCount", "MagicNumber")
-    private fun tJS(context: Context, s: String): Pair<Context, Int> {
+    private fun tJs(context: Context, s: String): Pair<Context, Int> {
         var c = context
         var i = s.indexOfAny("\"`'/{}<-#".toCharArray())
         if (i == -1) {
-            return c.copy(jsCtx = Js.nextJSCtx(s, c.jsCtx)) to s.length
+            return c.copy(jsCtx = Js.nextJsCtx(s, c.jsCtx)) to s.length
         }
-        c = c.copy(jsCtx = Js.nextJSCtx(s.substring(0, i), c.jsCtx))
+        c = c.copy(jsCtx = Js.nextJsCtx(s.substring(0, i), c.jsCtx))
         when (s[i]) {
             '"' -> {
-                c = c.copy(state = EscState.JSDqStr, jsCtx = JsCtx.Regexp)
+                c = c.copy(state = EscState.JsDqStr, jsCtx = JsCtx.Regexp)
             }
             '\'' -> {
-                c = c.copy(state = EscState.JSSqStr, jsCtx = JsCtx.Regexp)
+                c = c.copy(state = EscState.JsSqStr, jsCtx = JsCtx.Regexp)
             }
             '`' -> {
-                c = c.copy(state = EscState.JSTmplLit, jsCtx = JsCtx.Regexp)
+                c = c.copy(state = EscState.JsTmplLit, jsCtx = JsCtx.Regexp)
             }
             '/' -> {
                 when {
                     i + 1 < s.length && s[i + 1] == '/' -> {
-                        c = c.copy(state = EscState.JSLineCmt)
+                        c = c.copy(state = EscState.JsLineCmt)
                         i++
                     }
                     i + 1 < s.length && s[i + 1] == '*' -> {
-                        c = c.copy(state = EscState.JSBlockCmt)
+                        c = c.copy(state = EscState.JsBlockCmt)
                         i++
                     }
                     c.jsCtx == JsCtx.Regexp -> {
-                        c = c.copy(state = EscState.JSRegexp)
+                        c = c.copy(state = EscState.JsRegexp)
                     }
                     c.jsCtx == JsCtx.DivOp -> {
                         c = c.copy(jsCtx = JsCtx.Regexp)
@@ -333,19 +333,19 @@ internal object Transition {
             }
             '<' -> {
                 if (i + 3 < s.length && s.startsWith(CommentStart, i)) {
-                    c = c.copy(state = EscState.JSHTMLOpenCmt)
+                    c = c.copy(state = EscState.JsHtmlOpenCmt)
                     i += 3
                 }
             }
             '-' -> {
                 if (i + 2 < s.length && s.startsWith(CommentEnd, i)) {
-                    c = c.copy(state = EscState.JSHTMLCloseCmt)
+                    c = c.copy(state = EscState.JsHtmlCloseCmt)
                     i += 2
                 }
             }
             '#' -> {
                 if (i + 1 < s.length && s[i + 1] == '!') {
-                    c = c.copy(state = EscState.JSLineCmt)
+                    c = c.copy(state = EscState.JsLineCmt)
                     i++
                 }
             }
@@ -363,14 +363,14 @@ internal object Transition {
                 if (depth >= 0) {
                     return c.copy(jsBraceDepth = c.jsBraceDepth.dropLast(1) + depth) to i + 1
                 }
-                c = c.copy(jsBraceDepth = c.jsBraceDepth.dropLast(1), state = EscState.JSTmplLit)
+                c = c.copy(jsBraceDepth = c.jsBraceDepth.dropLast(1), state = EscState.JsTmplLit)
             }
         }
         return c to i + 1
     }
 
     @Suppress("ReturnCount")
-    private fun tJSTmpl(context: Context, s: String): Pair<Context, Int> {
+    private fun tJsTmpl(context: Context, s: String): Pair<Context, Int> {
         var c = context
         var k = 0
         while (true) {
@@ -387,12 +387,12 @@ internal object Transition {
                 }
                 '$' -> {
                     if (s.length >= i + 2 && s[i + 1] == '{') {
-                        c = c.copy(jsBraceDepth = c.jsBraceDepth + 0, state = EscState.JS)
+                        c = c.copy(jsBraceDepth = c.jsBraceDepth + 0, state = EscState.Js)
                         return c to i + 2
                     }
                 }
                 '`' -> {
-                    return c.copy(state = EscState.JS) to i + 1
+                    return c.copy(state = EscState.Js) to i + 1
                 }
             }
             k = i + 1
@@ -401,12 +401,12 @@ internal object Transition {
     }
 
     @Suppress("CyclomaticComplexMethod", "NestedBlockDepth", "ComplexCondition", "MagicNumber", "ReturnCount")
-    private fun tJSDelimited(c: Context, s: String): Pair<Context, Int> {
+    private fun tJsDelimited(c: Context, s: String): Pair<Context, Int> {
         val specials = when (c.state) {
-            EscState.JSSqStr -> {
+            EscState.JsSqStr -> {
                 "\\'"
             }
-            EscState.JSRegexp -> {
+            EscState.JsRegexp -> {
                 "\\/[]"
             }
             else -> {
@@ -437,12 +437,12 @@ internal object Transition {
                     if (i > 0 && i + 7 <= s.length && s.substring(i - 1, i + 7).lowercase() == "</script") {
                         i++
                     } else if (!inCharset) {
-                        return c.copy(state = EscState.JS, jsCtx = JsCtx.DivOp) to i + 1
+                        return c.copy(state = EscState.Js, jsCtx = JsCtx.DivOp) to i + 1
                     }
                 }
                 else -> {
                     if (!inCharset) {
-                        return c.copy(state = EscState.JS, jsCtx = JsCtx.DivOp) to i + 1
+                        return c.copy(state = EscState.Js, jsCtx = JsCtx.DivOp) to i + 1
                     }
                 }
             }
@@ -459,15 +459,15 @@ internal object Transition {
         if (i == -1) {
             return c to s.length
         }
-        val state = if (c.state == EscState.JSBlockCmt) { EscState.JS } else EscState.CSS
+        val state = if (c.state == EscState.JsBlockCmt) { EscState.Js } else EscState.Css
         return c.copy(state = state) to i + 2
     }
 
     private fun tLineCmt(c: Context, s: String): Pair<Context, Int> {
-        val (terminators, endState) = if (c.state == EscState.CSSLineCmt) {
-            "\n\u000c\r" to EscState.CSS
+        val (terminators, endState) = if (c.state == EscState.CssLineCmt) {
+            "\n\u000c\r" to EscState.Css
         } else {
-            "\n\r  " to EscState.JS
+            "\n\r  " to EscState.Js
         }
         val i = s.indexOfAny(terminators.toCharArray())
         if (i == -1) {
@@ -477,7 +477,7 @@ internal object Transition {
     }
 
     @Suppress("CyclomaticComplexMethod", "NestedBlockDepth", "ReturnCount")
-    private fun tCSS(c: Context, s: String): Pair<Context, Int> {
+    private fun tCss(c: Context, s: String): Pair<Context, Int> {
         var k = 0
         while (true) {
             val i = s.indexOfAny("(\"'/".toCharArray(), k)
@@ -487,19 +487,19 @@ internal object Transition {
             when (s[i]) {
                 '(' -> {
                     val p = s.substring(0, i).trimEnd { it in CssSpace }
-                    if (Css.endsWithCSSKeyword(p, "url")) {
+                    if (Css.endsWithCssKeyword(p, "url")) {
                         var j = s.length - s.substring(i + 1).trimStart { it in CssSpace }.length
                         val state = when {
                             j != s.length && s[j] == '"' -> {
                                 j++
-                                EscState.CSSDqURL
+                                EscState.CssDqUrl
                             }
                             j != s.length && s[j] == '\'' -> {
                                 j++
-                                EscState.CSSSqURL
+                                EscState.CssSqUrl
                             }
                             else -> {
-                                EscState.CSSURL
+                                EscState.CssUrl
                             }
                         }
                         return c.copy(state = state) to j
@@ -509,19 +509,19 @@ internal object Transition {
                     if (i + 1 < s.length) {
                         when (s[i + 1]) {
                             '/' -> {
-                                return c.copy(state = EscState.CSSLineCmt) to i + 2
+                                return c.copy(state = EscState.CssLineCmt) to i + 2
                             }
                             '*' -> {
-                                return c.copy(state = EscState.CSSBlockCmt) to i + 2
+                                return c.copy(state = EscState.CssBlockCmt) to i + 2
                             }
                         }
                     }
                 }
                 '"' -> {
-                    return c.copy(state = EscState.CSSDqStr) to i + 1
+                    return c.copy(state = EscState.CssDqStr) to i + 1
                 }
                 '\'' -> {
-                    return c.copy(state = EscState.CSSSqStr) to i + 1
+                    return c.copy(state = EscState.CssSqStr) to i + 1
                 }
             }
             k = i + 1
@@ -529,13 +529,13 @@ internal object Transition {
     }
 
     @Suppress("ReturnCount")
-    private fun tCSSStr(context: Context, s: String): Pair<Context, Int> {
+    private fun tCssStr(context: Context, s: String): Pair<Context, Int> {
         var c = context
         val endAndEsc = when (c.state) {
-            EscState.CSSDqStr, EscState.CSSDqURL -> {
+            EscState.CssDqStr, EscState.CssDqUrl -> {
                 "\\\""
             }
-            EscState.CSSSqStr, EscState.CSSSqURL -> {
+            EscState.CssSqStr, EscState.CssSqUrl -> {
                 "\\'"
             }
             else -> {
@@ -546,7 +546,7 @@ internal object Transition {
         while (true) {
             var i = s.indexOfAny(endAndEsc.toCharArray(), k)
             if (i < 0) {
-                val (c2, nread) = tURL(c, Css.decodeCSS(s.substring(k)))
+                val (c2, nread) = tUrl(c, Css.decodeCss(s.substring(k)))
                 return c2 to k + nread
             }
             if (s[i] == '\\') {
@@ -555,9 +555,9 @@ internal object Transition {
                     return Context.error("unfinished escape sequence in CSS string: ${goQuote(s)}") to s.length
                 }
             } else {
-                return c.copy(state = EscState.CSS) to i + 1
+                return c.copy(state = EscState.Css) to i + 1
             }
-            c = tURL(c, Css.decodeCSS(s.substring(0, i + 1))).first
+            c = tUrl(c, Css.decodeCss(s.substring(0, i + 1))).first
             k = i + 1
         }
     }

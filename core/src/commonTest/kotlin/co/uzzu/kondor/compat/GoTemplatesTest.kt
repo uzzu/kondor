@@ -20,7 +20,7 @@ class GoTemplatesTest {
             assertEquals("{{ site.Params.author.email }}", write("\${site.params.author?.email}"))
             assertEquals("{{ (\$.Page.Date.Format \"02 Jan 2006\") }}", write("\${page.date.format(\"dd MMM yyyy\")}"))
             assertEquals("{{ (now.Format \"2006\") }}", write("\${now().format(\"yyyy\")}"))
-            assertEquals("{{ (absURL (index site.Params.images 0)) }}", write("\${absURL(site.params.images[0])}"))
+            assertEquals("{{ (absURL (index site.Params.images 0)) }}", write("\${absUrl(site.params.images[0])}"))
             assertEquals("{{ (urlize \$.Page.Title) }}", write("\${page.title.urlize()}"))
             assertEquals("{{ site.BaseURL }}", write("\${site.baseUrl}"))
             assertEquals("{{ (default \"Basics\" site.Title) }}", write("\${site.title.ifEmpty { \"Basics\" }}"))

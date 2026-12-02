@@ -27,7 +27,7 @@ mise picks the archive for your OS and CPU, checks it against the release checks
 | --- | --- |
 | `core` | Reading and writing sites |
 | `cli` | The `kondor` command |
-| `compat` | Scripts for output comparison tests |
+| `compat` | Scripts that generate test cases from the reference (Markdown, syntax highlighting) |
 
 ## Development
 
@@ -38,14 +38,6 @@ mise picks the archive for your OS and CPU, checks it against the release checks
 ./gradlew :cli:linkReleaseExecutableMingwX64       # Windows binary (on Windows)
 ./gradlew :cli:runJvm --args="--help"              # run the CLI on the JVM
 ./gradlew :cli:runJvm --args="serve -s mysite"     # serve a site with live reload on http://127.0.0.1:1313
-```
-
-## Output comparison tests
-
-```sh
-cp compat/sites.example.txt compat/sites.txt   # then list your sites (not committed)
-compat/build-expected.sh                       # build the expected output (under compat/work/)
-compat/run.sh                                  # build with kondor and compare
 ```
 
 ## Releasing

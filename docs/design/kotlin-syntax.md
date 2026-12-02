@@ -2,6 +2,8 @@
 
 Status: implemented · Last updated: 2026-11-29
 
+> **Update 2026-12-02:** the compatibility syntax has been retired. Layouts, shortcode templates and content are written in the Kotlin-style syntax only; `syntax` may be left out or set to `kotlin`, and `syntax = "go"` is an error. What this document says about compatibility layouts and the `go` setting describes the state before then.
+
 Step 4 adds a second way to write layouts and date formats. The compatibility mode from step 3 stays as it is: existing layouts keep building with the same output, and both kinds of layout can be used in the same site.
 
 The work comes in three parts, in this order:

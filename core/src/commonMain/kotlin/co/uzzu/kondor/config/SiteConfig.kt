@@ -1,27 +1,25 @@
 package co.uzzu.kondor.config
 
-/** The template syntax of a site's or theme's files. */
-enum class Syntax {
-    /** The compatibility syntax: Go templates in layouts and `{{< >}}` shortcodes in content. */
-    Go,
+/**
+ * The `syntax` key of the site config and `theme.toml`. Layouts and content are written in the Kotlin-style
+ * syntax; the key may be left out or set to `kotlin`.
+ */
+object Syntax {
+    const val Key = "syntax"
 
-    /** The Kotlin-style syntax: `${ }` in layouts and content. */
-    Kotlin,
-    ;
-
-    companion object {
-        const val Key = "syntax"
-
-        /** Reads the `syntax` value of a config file; [file] names it in the error. */
-        fun of(value: Any?, file: String): Syntax = when (value?.toString()) {
-            null, "go" -> {
-                Go
+    /** Checks the `syntax` value of a config file; [file] names it in the error. */
+    fun check(value: Any?, file: String) {
+        when (value?.toString()) {
+            null, "kotlin" -> {
+                // The only syntax.
             }
-            "kotlin" -> {
-                Kotlin
+            "go" -> {
+                throw IllegalArgumentException(
+                    """$file: syntax = "go" is no longer supported; write the layouts and content in the Kotlin-style syntax""",
+                )
             }
             else -> {
-                throw IllegalArgumentException("""$file: syntax must be "go" or "kotlin", not "$value"""")
+                throw IllegalArgumentException("""$file: syntax must be "kotlin", not "$value"""")
             }
         }
     }
@@ -41,8 +39,6 @@ data class SiteConfig(
     val params: Map<String, Any?> = emptyMap(),
     val buildDrafts: Boolean = false,
     val markdownUnsafe: Boolean = false,
-    /** The syntax of the site's content and layouts. */
-    val syntax: Syntax = Syntax.Go,
     val raw: Map<String, Any?> = emptyMap(),
 ) {
     companion object {
@@ -64,6 +60,7 @@ data class SiteConfig(
                 .let { it as? Map<*, *> }?.get("renderer")
                 .let { it as? Map<*, *> }?.get("unsafe") as? Boolean ?: false
 
+            Syntax.check(m[Syntax.Key], file)
             return SiteConfig(
                 baseURL = string("baseURL") ?: "",
                 title = string("title") ?: "",
@@ -79,7 +76,6 @@ data class SiteConfig(
                 params = table("params"),
                 buildDrafts = bool("buildDrafts"),
                 markdownUnsafe = unsafe,
-                syntax = Syntax.of(m[Syntax.Key], file),
                 raw = map,
             )
         }

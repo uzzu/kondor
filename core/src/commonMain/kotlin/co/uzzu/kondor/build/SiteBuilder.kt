@@ -10,7 +10,6 @@ import co.uzzu.kondor.content.Site
 import co.uzzu.kondor.markup.HugoMarkdownRenderer
 import co.uzzu.kondor.markup.MarkdownRenderer
 import co.uzzu.kondor.render.AbsURLReplacer
-import co.uzzu.kondor.render.LayoutSource
 import co.uzzu.kondor.render.OutputFormatSpec
 import co.uzzu.kondor.render.SiteRenderer
 import co.uzzu.kondor.time.GoTime
@@ -47,10 +46,11 @@ class SiteBuilder(
         val site = Site.load(fs, Path(source, "content"), config)
         val paths = Paths(config)
         val themeDir = config.theme?.let { Path(source, "themes", it) }
-        // The site's layouts win over the theme's. Each is read in its own syntax.
-        val layouts = LinkedHashMap(layoutsIn(Path(source, "layouts"), config.syntax))
+        // The site's layouts win over the theme's.
+        val layouts = LinkedHashMap(layoutsIn(Path(source, "layouts")))
         themeDir?.let { dir ->
-            layoutsIn(Path(dir, "layouts"), themeSyntax(dir)).forEach { (name, layout) -> layouts.getOrPut(name) { layout } }
+            checkThemeSyntax(dir)
+            layoutsIn(Path(dir, "layouts")).forEach { (name, layout) -> layouts.getOrPut(name) { layout } }
         }
         val renderer = SiteRenderer(site, paths, markdown ?: HugoMarkdownRenderer(config.markdownUnsafe), options.now, layouts)
         val written = mutableListOf<String>()
@@ -110,21 +110,21 @@ class SiteBuilder(
         return SiteConfig.fromToml(fs.readText(file), file.name)
     }
 
-    /** The syntax a theme's `theme.toml` declares; `go` without the file or the key. */
-    private fun themeSyntax(themeDir: Path): Syntax {
+    /** Checks the `syntax` a theme's `theme.toml` declares, if it has the file. */
+    private fun checkThemeSyntax(themeDir: Path) {
         val file = Path(themeDir, ThemeFile)
         if (!fs.exists(file)) {
-            return Syntax.Go
+            return
         }
         val values = Toml.parse(fs.readText(file)).mapKeys { it.key.lowercase() }
-        return Syntax.of(values[Syntax.Key], "${themeDir.name}/$ThemeFile")
+        Syntax.check(values[Syntax.Key], "${themeDir.name}/$ThemeFile")
     }
 
-    /** The layouts under [dir], written in [syntax], keyed by their `/`-separated relative paths. */
-    private fun layoutsIn(dir: Path, syntax: Syntax): Map<String, LayoutSource> =
+    /** The layouts under [dir], keyed by their `/`-separated relative paths. */
+    private fun layoutsIn(dir: Path): Map<String, String> =
         fs.listFilesRecursively(dir)
             .filter { rel -> rel.split('/').none { it.startsWith(".") } }
-            .associateWith { rel -> LayoutSource(fs.readText(Path(dir, rel)).removePrefix("\uFEFF"), syntax) }
+            .associateWith { rel -> fs.readText(Path(dir, rel)).removePrefix("\uFEFF") }
 
     /** Copies every file under [from] to the same place under [to]; returns their relative paths. */
     private fun copyTree(from: Path, to: Path): List<String> =

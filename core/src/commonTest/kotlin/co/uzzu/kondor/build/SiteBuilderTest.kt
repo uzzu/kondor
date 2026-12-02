@@ -87,26 +87,42 @@ class SiteBuilderTest {
             Path(src, "themes/t/layouts/_default/baseof.html"),
             """
             <!DOCTYPE html>
-            <html><head><title>{{ block "title" . }}{{ .Site.Title }}{{ end }}</title></head>
-            <body>{{ block "main" . }}{{ end }}</body></html>
+            <html><head><title>${'$'}{ block("title") {${'$'}{site.title}} }</title></head>
+            <body>${'$'}{ block("main") }</body></html>
             """.trimIndent(),
         )
         write(
             Path(src, "themes/t/layouts/_default/single.html"),
-            """{{ define "title" }}{{ .Title }} | {{ .Site.Title }}{{ end }}""" +
-                """{{ define "main" }}<article>{{ .Content }}</article>{{ end }}""",
+            """
+            ${'$'}{ extends("baseof") }
+            ${'$'}{ block("title") {${'$'}{page.title} | ${'$'}{site.title}} }
+            ${'$'}{ block("main") {<article>${'$'}{page.content}</article>} }
+            """.trimIndent(),
         )
         write(
             Path(src, "themes/t/layouts/_default/list.html"),
             """
-            {{ define "main" }}<h1>{{ .Title }}</h1>
-            {{ range .Pages }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
+            ${'$'}{ extends("baseof") }
+            ${'$'}{ block("main") {<h1>${'$'}{page.title}</h1>
+            ${'$'}{ for (p in page.pages) {<a href="${'$'}{p.relPermalink}">${'$'}{p.title}</a>} }} }
             """.trimIndent(),
         )
-        write(Path(src, "themes/t/layouts/404.html"), """{{ define "main" }}not found{{ end }}""")
+        write(
+            Path(src, "themes/t/layouts/404.html"),
+            """
+            ${'$'}{ extends("baseof") }
+            ${'$'}{ block("main") {not found} }
+            """.trimIndent(),
+        )
         // The site's own layouts win over the theme's.
-        write(Path(src, "layouts/404.html"), """{{ define "main" }}{{ partial "nf.html" . }}{{ end }}""")
-        write(Path(src, "layouts/partials/nf.html"), """gone: {{ .Title }}""")
+        write(
+            Path(src, "layouts/404.html"),
+            """
+            ${'$'}{ extends("baseof") }
+            ${'$'}{ block("main") {${'$'}{ partial("nf.html") }} }
+            """.trimIndent(),
+        )
+        write(Path(src, "layouts/partials/nf.html"), "gone: \${context.title}")
     }
 
     private fun read(rel: String) = fs.readText(Path(out, rel))

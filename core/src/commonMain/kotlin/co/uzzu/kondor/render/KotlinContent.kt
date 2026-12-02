@@ -31,8 +31,8 @@ class KotlinContent(
             }
             if (text.startsWith("{{<", i) || text.startsWith("{{%", i)) {
                 warn(
-                    "${location(offset + i)}: ${text.substring(i, i + LegacyOpen)} … is plain text with " +
-                        "syntax = \"kotlin\"; write the call as \${ name(...) }",
+                    "${location(offset + i)}: ${text.substring(i, i + LegacyOpen)} … is plain text; " +
+                        "write the call as \${ name(...) }",
                 )
             }
             if (!text.startsWith("\${", i)) {

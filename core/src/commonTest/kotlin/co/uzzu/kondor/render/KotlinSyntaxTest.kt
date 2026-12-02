@@ -2,7 +2,6 @@
 
 package co.uzzu.kondor.render
 
-import co.uzzu.kondor.config.Syntax
 import co.uzzu.kondor.template.TemplateException
 import co.uzzu.kondor.template.TemplateFunction
 import kotlin.test.Test
@@ -12,7 +11,13 @@ import kotlin.test.assertTrue
 
 class KotlinSyntaxTest {
     private fun render(source: String, data: Any? = Data, others: Map<String, String> = emptyMap()): String {
-        val store = TemplateStore(layouts(mapOf("t.kt.html" to source) + others), embedded = false)
+        val store = TemplateStore(
+            buildMap {
+                put("t.html", source)
+                putAll(others)
+            },
+            embedded = emptyMap(),
+        )
         val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
         store.initialize(Functions + ("partial" to partial)) { mapOf("Title" to "Site") }
         return store.lookup(listOf("t.html"), listOf("baseof.html"))!!.execute(data)
@@ -122,8 +127,8 @@ class KotlinSyntaxTest {
     @Test
     fun templateFunctionsAndPartials() {
         val others = mapOf(
-            "partials/p.html" to "[{{ .name }}]",
-            "partials/q.kt.html" to "(\${context.name})",
+            "partials/p.html" to "[\${context.name}]",
+            "partials/q.html" to "(\${context.name})",
         )
         val data = mapOf("name" to "n")
         assertEquals("[n](n)", render("\${partial(\"p.html\", context)}\${partial(\"q.html\")}", data, others))
@@ -133,7 +138,7 @@ class KotlinSyntaxTest {
 
     @Test
     fun extendsABase() {
-        val base = """<html>{{ block "main" . }}default{{ end }}|{{ block "side" . }}side{{ end }}</html>"""
+        val base = """<html>${'$'}{ block("main") {default} }|${'$'}{ block("side") {side} }</html>"""
         val source = """
             ${'$'}{ extends("baseof") }
 
@@ -145,26 +150,14 @@ class KotlinSyntaxTest {
     }
 
     @Test
-    fun kotlinBaseTemplate() {
-        val base = "<html>\${ block(\"main\") { default } }</html>"
-        val overlay = "{{ define \"main\" }}<p>{{ .name }}</p>{{ end }}"
-        val store = TemplateStore(layouts(mapOf("baseof.kt.html" to base, "t.html" to overlay)), embedded = false)
-        store.initialize(Functions)
-        assertEquals("<html><p>n</p></html>", store.lookup(listOf("t.html"), listOf("baseof.html"))!!.execute(mapOf("name" to "n")))
-    }
-
-    @Test
     fun partialFindsBuiltInTemplatesByShortName() {
-        fun store(sources: Map<String, String>) = TemplateStore(layouts(sources), embedded = false).also { store ->
+        val embedded = mapOf("_internal/disqus.html" to "built-in", "_internal/alias.html" to "alias")
+        fun store(sources: Map<String, String>) = TemplateStore(sources, embedded).also { store ->
             val partial = TemplateFunction { store.partial(it[0].toString(), it.getOrNull(1)) }
             store.initialize(mapOf("partial" to partial))
         }
         val page = "[\${partial(\"disqus.html\")}]"
-        val builtIn = buildMap {
-            put("t.kt.html", page)
-            put("_internal/disqus.html", "built-in")
-            put("_internal/alias.html", "alias")
-        }
+        val builtIn = mapOf("t.html" to page)
 
         assertEquals("[built-in]", store(builtIn).lookup(listOf("t.html"), emptyList())!!.execute(Data))
 
@@ -191,14 +184,5 @@ class KotlinSyntaxTest {
     private companion object {
         val Data = mapOf("name" to "n")
         val Functions = mapOf("lower" to TemplateFunction { it[0].toString().lowercase() })
-
-        /** Layouts for the tests: a name with `.kt` before its extension is in the Kotlin-style syntax. */
-        fun layouts(sources: Map<String, String>): Map<String, LayoutSource> = sources.entries.associate { (name, text) ->
-            if (".kt." in name) {
-                name.replace(".kt.", ".") to LayoutSource(text, Syntax.Kotlin)
-            } else {
-                name to LayoutSource(text)
-            }
-        }
     }
 }

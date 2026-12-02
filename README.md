@@ -27,7 +27,7 @@ mise picks the archive for your OS and CPU, checks it against the release checks
 | --- | --- |
 | `core` | Reading and writing sites |
 | `cli` | The `kondor` command |
-| `compat` | Scripts that generate test cases from the reference (Markdown, syntax highlighting) |
+| `compat` | Output comparison with the reference, and scripts that generate test cases from it (Markdown, syntax highlighting) |
 
 ## Development
 
@@ -39,6 +39,18 @@ mise picks the archive for your OS and CPU, checks it against the release checks
 ./gradlew :cli:runJvm --args="--help"              # run the CLI on the JVM
 ./gradlew :cli:runJvm --args="serve -s mysite"     # serve a site with live reload on http://127.0.0.1:1313
 ```
+
+## Output comparison tests
+
+Sites are written in the Kotlin-style syntax, which the reference cannot read. `kondor compat-export` writes a copy of a site with its layouts and shortcode calls in the reference's syntax; the reference builds that copy, and kondor builds the original. Only constructs with an exact equivalent are written, and anything else stops the export with its position, so that an approximation cannot make the two outputs agree by accident.
+
+```sh
+cp compat/sites.example.txt compat/sites.txt   # then list your sites (not committed)
+compat/build-expected.sh                       # export each site and build it with the reference (under compat/work/)
+compat/run.sh                                  # build with kondor and compare
+```
+
+Both scripts use the Linux release binary; set `KONDOR` to use another one.
 
 ## Releasing
 

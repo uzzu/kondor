@@ -13,6 +13,9 @@ data class Output(val path: String, val format: OutputFormat)
 class Paths(private val config: SiteConfig) {
     private val baseUrl = config.baseUrl.trimEnd('/')
 
+    /** The path of `baseUrl`, such as `/blog`, or empty when the site is at the root of its host. */
+    val basePath: String = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://[^/]*").replace(baseUrl, "")
+
     fun permalink(page: Page): String = baseUrl + relPermalink(page)
 
     fun absUrl(relative: String): String = baseUrl + "/" + relative.trimStart('/')

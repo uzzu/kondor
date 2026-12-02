@@ -143,8 +143,7 @@ class Functions(private val rs: RenderSite) {
         if (hasScheme(s)) {
             return s
         }
-        val basePath = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://[^/]*").replace(rs.config.baseUrl, "").trimEnd('/')
-        return if (s.startsWith("/")) { s } else { "$basePath/$s" }
+        return if (s.startsWith("/")) { s } else { "${rs.paths.basePath}/$s" }
     }
 
     private fun hasScheme(s: String) = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(s)

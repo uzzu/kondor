@@ -82,9 +82,14 @@ class RenderSite(
     }
 
     fun permalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.Html): String =
-        paths.absUrl(relPermalink(page, format))
+        paths.absUrl(sitePath(page, format))
 
-    fun relPermalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.Html): String {
+    /** The path of [page] on the server: with the path of `baseUrl` in front, as in `/blog/post/a/`. */
+    fun relPermalink(page: Page, format: OutputFormatSpec = OutputFormatSpec.Html): String =
+        paths.basePath + sitePath(page, format)
+
+    /** The path of [page] within the site, without the path of `baseUrl`. */
+    private fun sitePath(page: Page, format: OutputFormatSpec): String {
         if (page.kind == PageKind.NOT_FOUND) {
             return "/404.html"
         }

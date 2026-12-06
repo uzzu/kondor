@@ -148,6 +148,11 @@ internal object HugoCases004 {
             "<p><a href=\"/%CF%86%CE%BF%CF%85\">αγω</a></p>\n",
         ),
         HugoCase(
+            "spec 207 (Link reference definitions)",
+            "[foo]: /url\n",
+            "",
+        ),
+        HugoCase(
             "spec 208 (Link reference definitions)",
             "[\nfoo\n]: /url\nbar\n",
             "<p>bar</p>\n",
@@ -311,11 +316,6 @@ internal object HugoCases004 {
             "spec 240 (Block quotes)",
             ">\n>  \n> \n",
             "<blockquote>\n</blockquote>\n",
-        ),
-        HugoCase(
-            "spec 241 (Block quotes)",
-            ">\n> foo\n>  \n",
-            "<blockquote>\n<p>foo</p>\n</blockquote>\n",
         ),
     )
 }

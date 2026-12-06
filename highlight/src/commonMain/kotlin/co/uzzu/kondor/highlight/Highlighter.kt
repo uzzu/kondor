@@ -18,7 +18,9 @@ object Highlighter {
         return buildString {
             append("""<div class="highlight">""")
             append("""<pre tabindex="0" style="""").append(MonokaiPreStyle).append("\">")
-            append("""<code class="language-""").append(lang).append("""" data-lang="""").append(lang).append("\">")
+            val escapedLang = escapeGoHtml(lang)
+            append("""<code class="language-""").append(escapedLang)
+            append("""" data-lang="""").append(escapedLang).append("\">")
             for (line in splitIntoLines(tokens)) {
                 append("""<span style="""").append(MonokaiStyles.getValue(TokenType.Line)).append("\"><span>")
                 for (token in line) {
@@ -44,14 +46,19 @@ object Highlighter {
         var line = mutableListOf<Token>()
         for (token in tokens) {
             var value = token.value
+            var split = false
             while ('\n' in value) {
                 val i = value.indexOf('\n') + 1
                 line.add(Token(token.type, value.substring(0, i)))
                 value = value.substring(i)
                 out.add(line)
                 line = mutableListOf()
+                split = true
             }
-            line.add(Token(token.type, value))
+            // An empty tail left after a line break is not kept.
+            if (!split || value.isNotEmpty()) {
+                line.add(Token(token.type, value))
+            }
         }
         if (line.isNotEmpty()) {
             out.add(line)

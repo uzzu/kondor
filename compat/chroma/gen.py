@@ -196,7 +196,7 @@ def kstr(s):
 def emitter(el):
     tag = el.tag
     if tag == 'token':
-        return f'TokenEmitter(TokenType.{el.get("type")})'
+        return f'TokenEmitter(TokenType.{words(el.get("type"))})'
     if tag == 'bygroups':
         return 'ByGroups(' + ', '.join(emitter(c) for c in el) + ')'
     if tag == 'usingself':
@@ -230,6 +230,15 @@ for line in dump.splitlines():
     if m.group(1) is not None:
         style_attrs[name] = m.group(1)
 pre = re.match(r'<pre style="([^"]*)">', dump.splitlines()[0].split('\t')[2]).group(1)
+
+
+def words(name):
+    """Writes acronyms as words, as kondor's code style asks: `LineTableTD` -> `LineTableTd`, `XML` -> `Xml`."""
+    return re.sub(r'[A-Z]{2,}', lambda m: m.group(0)[0] + m.group(0)[1:].lower(), name)
+
+
+types = [(words(t), c) for t, c in types]
+style_attrs = {words(t): v for t, v in style_attrs.items()}
 type_names = {t for t, _ in types}
 
 with open(os.path.join(DEST, 'TokenTypes.kt'), 'w') as f:
@@ -255,7 +264,7 @@ with open(os.path.join(DEST, 'Lexers.kt'), 'w') as f:
         root = ET.parse(os.path.join(CHROMA, 'lexers/embedded', lx + '.xml')).getroot()
         cfg = root.find('config')
         name = cfg.findtext('name')
-        ident = re.sub(r'[^A-Za-z0-9]', '', name.replace('#', 'Sharp')) + 'Lexer'
+        ident = words(re.sub(r'[^A-Za-z0-9]', '', name.replace('#', 'Sharp'))) + 'Lexer'
         names.append(ident)
         dot_all = cfg.findtext('dot_all') == 'true'
         for key in ['not_multiline', 'case_insensitive']:

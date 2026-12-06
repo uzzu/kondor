@@ -39,7 +39,7 @@ class Goldmark(
             TypographerParser,
         ),
         paragraphTransformers = listOf(LinkReferenceParagraphTransformer, TableParagraphTransformer),
-        astTransformers = listOf(TableAstTransformer, FootnoteAstTransformer),
+        astTransformers = listOf(TableAstTransformer, FootnoteAstTransformer, HugoAttributesTransformer),
         closeBlockers = listOf(LinkParser),
     )
 

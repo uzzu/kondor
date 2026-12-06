@@ -309,60 +309,49 @@ internal fun matchesSetextHeadingBar(line: String, from: Int = 0): Char? {
     return c
 }
 
-/** Heading options: Hugo turns on both automatic ids and `{#id}` attributes. */
-private fun closeHeading(heading: Heading, reader: Reader, pc: Context, setext: Boolean) {
-    if (setext || !heading.hasAttribute("id")) {
+/** Hugo turns on `{#id}` attributes for headings; their ids are generated afterwards (see [HugoAttributesTransformer]). */
+private fun closeHeading(heading: Heading, reader: Reader, setext: Boolean) {
+    if (setext) {
         parseLastLineAttributes(heading, reader)
     }
-    val id = heading.attribute("id")
-    if (!heading.hasAttribute("id")) {
-        generateAutoHeadingId(heading, reader, pc)
-    } else {
-        pc.ids.put(id as? String ?: "")
-    }
-}
-
-private fun generateAutoHeadingId(node: Heading, reader: Reader, pc: Context) {
-    val lastIndex = node.lines.len - 1
-    val line = if (lastIndex > -1) { node.lines.at(lastIndex).value(reader.source) } else { "" }
-    node.setAttribute("id", pc.ids.generate(line, true))
 }
 
 private fun parseLastLineAttributes(node: BlockNode, reader: Reader) {
     val lastIndex = node.lines.len - 1
-    if (lastIndex < 0) {
+    if (lastIndex < 0) { // empty headings
         return
     }
     val lastLine = node.lines.at(lastIndex)
     val line = lastLine.value(reader.source)
     val lr = SourceReader(line)
-    var attrs: List<Attribute>? = null
-    var start = Segment(0, 0)
-    var end = Segment(0, 0)
     while (true) {
         val c = lr.peek()
-        if (c == Eof) {
+        if (c == Eof || c == '\n') {
             break
         }
         if (c == '\\') {
             lr.advance(1)
-            if (lr.peek() == '{') {
+            if (isPunct(lr.peek())) {
                 lr.advance(1)
             }
             continue
         }
         if (c == '{') {
             val sl = lr.line
-            start = lr.pos
-            attrs = parseAttributes(lr)
-            end = lr.pos
+            val start = lr.pos
+            val attrs = parseAttributes(lr)
+            if (attrs != null) {
+                val nl = lr.peekLine()
+                if (nl == null || isBlank(nl)) {
+                    attrs.forEach { node.setAttribute(it.name, it.value) }
+                    val trimmed = lastLine.copy(stop = lastLine.start + start.start).trimRightSpace(reader.source)
+                    node.lines.set(lastIndex, trimmed)
+                    return
+                }
+            }
             lr.setPosition(sl, start)
         }
         lr.advance(1)
-    }
-    if (attrs != null && isBlank(line.substring(minOf(end.start, line.length)))) {
-        attrs.forEach { node.setAttribute(it.name, it.value) }
-        node.lines.set(lastIndex, lastLine.copy(stop = lastLine.start + start.start))
     }
 }
 
@@ -409,7 +398,7 @@ internal object SetextHeadingParser : BlockParser {
             heading.hasBlankPreviousLines = tmp.hasBlankPreviousLines
             tmp.parent?.removeChild(tmp)
         }
-        closeHeading(heading, reader, pc, setext = true)
+        closeHeading(heading, reader, setext = true)
     }
 }
 
@@ -440,71 +429,45 @@ internal object AtxHeadingParser : BlockParser {
         if (l == 0) {
             return null
         }
-        var start = minOf(i + l, line.length - 1)
-        val origstart = start
-        var stop = line.length - trimRightSpaceLength(line)
+        val start = minOf(i + l, line.length - 1)
         val node = Heading(level)
-        var parsed = false
-        // Handles `### heading ### {#id}`.
-        start--
-        var closureClose = -1
-        var closureOpen = -1
-        var j = start
-        while (j < stop) {
-            val c = line[j]
-            if (isEscapedPunctuation(line, j)) {
-                j += 2
-            } else if (isSpace(c) && j < stop - 1 && line[j + 1] == '#') {
-                closureOpen = j + 1
-                var k = j + 1
-                while (k < stop && line[k] == '#') {
-                    k++
-                }
-                closureClose = k
-                break
-            } else {
-                j++
-            }
+        var hl = Segment(segment.start + start - segment.padding, segment.start + line.length - segment.padding)
+            .trimRightSpace(reader.source)
+        if (hl.len == 0) {
+            reader.advanceToEol()
+            return Opened(node, StateNoChildren)
         }
-        if (closureClose > 0) {
-            reader.advance(closureClose)
-            val attrs = parseAttributes(reader)
-            val rest = reader.peekLine()
-            parsed = attrs != null && isBlank(rest.orEmpty())
-            if (parsed) {
-                checkNotNull(attrs).forEach { node.setAttribute(it.name, it.value) }
-                node.lines.append(
-                    Segment(segment.start + start + 1 - segment.padding, segment.start + closureOpen - segment.padding),
-                )
+        // Hugo turns on attributes for headings: `## Heading {#id}`.
+        node.lines.append(hl)
+        parseLastLineAttributes(node, reader)
+        hl = node.lines.at(0)
+        node.lines.clear()
+        // The closing sequence of '#' characters.
+        val text = hl.value(reader.source)
+        var stop = text.length
+        if (stop != 0) {
+            i = stop - 1
+            while (text[i] == '#' && i > 0) {
+                i--
             }
-        }
-        if (!parsed) {
-            start = origstart
-            stop = line.length - trimRightSpaceLength(line)
-            if (stop <= start) {
-                stop = start
-            } else {
-                i = stop - 1
-                while (line[i] == '#' && i >= start) {
-                    i--
-                }
-                if (i != stop - 1 && !isSpace(line[i])) {
-                    i = stop - 1
-                }
-                i++
+            if (i == 0 && text[0] == '#') { // empty headings like '### ###'
+                reader.advanceToEol()
+                return Opened(node, StateNoChildren)
+            }
+            if (i != stop - 1 && isSpace(text[i])) {
                 stop = i
-            }
-            if (trimRightChars(line.substring(start, stop), "#").isNotEmpty()) {
-                node.lines.append(Segment(segment.start + start - segment.padding, segment.start + stop - segment.padding))
+                stop -= trimRightSpaceLength(text, 0, stop)
             }
         }
+        node.lines.append(hl.copy(stop = hl.start + stop))
+        reader.advanceToEol()
         return Opened(node, StateNoChildren)
     }
 
     override fun continueBlock(node: BlockNode, reader: Reader, pc: Context): Int = StateClose
 
     override fun close(node: BlockNode, reader: Reader, pc: Context) {
-        closeHeading(node as Heading, reader, pc, setext = false)
+        closeHeading(node as Heading, reader, setext = false)
     }
 }
 
@@ -833,7 +796,7 @@ internal object HtmlBlockParser : BlockParser {
             }
         }
         if (node != null) {
-            reader.advance(segment.len - trimRightSpaceLength(line))
+            reader.advanceToEol()
             node.lines.append(segment)
             return Opened(node, StateNoChildren)
         }
@@ -858,7 +821,7 @@ internal object HtmlBlockParser : BlockParser {
             }
             if (Type1Close.containsMatchIn(line)) {
                 htmlBlock.closureLine = segment
-                reader.advance(segment.len - trimRightSpaceLength(line))
+                reader.advanceToEol()
                 return StateClose
             }
         } else if (closurePattern != null) {
@@ -867,14 +830,14 @@ internal object HtmlBlockParser : BlockParser {
             }
             if (line.contains(closurePattern)) {
                 htmlBlock.closureLine = segment
-                reader.advance(segment.len)
+                reader.advanceToEol()
                 return StateClose
             }
         } else if (isBlank(line)) {
             return StateClose
         }
         node.lines.append(segment)
-        reader.advance(segment.len - trimRightSpaceLength(line))
+        reader.advanceToEol()
         return StateContinue or StateNoChildren
     }
 }

@@ -23,8 +23,9 @@ val PlainCodeBlockRenderer = CodeBlockRenderer { code, lang, _ ->
     buildString {
         append("<pre tabindex=\"0\"><code")
         if (lang.isNotEmpty()) {
-            append(" class=\"language-").append(lang).append('"')
-            append(" data-lang=\"").append(lang).append('"')
+            val escaped = escapeGoHtml(lang)
+            append(" class=\"language-").append(escaped).append('"')
+            append(" data-lang=\"").append(escaped).append('"')
         }
         append('>')
         append(escapeGoHtml(code))
@@ -143,7 +144,7 @@ internal class HtmlRenderer(
                     for (i in 0 until n.segments.len) {
                         w.append(n.segments.at(i).value(source))
                     }
-                } else {
+                } else if (!isHtmlComment(n.segments.at(0).value(source))) {
                     w.append("<!-- raw HTML omitted -->")
                 }
             }
@@ -286,18 +287,21 @@ internal class HtmlRenderer(
                 for (i in 0 until n.lines.len) {
                     secureWrite(n.lines.at(i).value(source))
                 }
-            } else {
+            } else if (!isHtmlComment(n.lines.at(0).value(source))) {
                 w.append("<!-- raw HTML omitted -->\n")
             }
         } else if (n.hasClosure) {
             if (unsafe) {
                 secureWrite(n.closureLine.value(source))
-            } else {
+            } else if (!isHtmlComment(n.lines.at(0).value(source))) {
                 w.append("<!-- raw HTML omitted -->\n")
             }
         }
         return WalkStatus.Continue
     }
+
+    /** Hugo leaves out HTML comments without a trace when raw HTML is not allowed. */
+    private fun isHtmlComment(text: CharSequence): Boolean = text.length > 4 && text.startsWith("<!--")
 
     private fun list(n: ListNode, entering: Boolean): WalkStatus {
         val tag = if (n.isOrdered) { "ol" } else { "ul" }
@@ -440,19 +444,22 @@ internal class HtmlRenderer(
             return WalkStatus.Continue
         }
         val t = tables.removeLast()
-        w.append("<table>\n  <thead>")
+        w.append("<table>").append(indented(1)).append("<thead>")
         tableRows(t.head, "th")
-        w.append("\n  </thead>\n  <tbody>")
+        w.append(indented(1)).append("</thead>").append(indented(1)).append("<tbody>")
         tableRows(t.body, "td")
-        w.append("\n  </tbody>\n").append("</table>\n")
+        w.append(indented(1)).append("</tbody>\n</table>\n")
         return WalkStatus.Continue
     }
 
+    /** A line break and [tabs] tabs, as Hugo's table render hook indents its lines. */
+    private fun indented(tabs: Int): String = "\n" + "\t".repeat(tabs)
+
     private fun tableRows(rows: List<List<Pair<String, Alignment>>>, tag: String) {
         for (row in rows) {
-            w.append("\n      <tr>")
+            w.append(indented(3)).append("<tr>")
             for ((text, alignment) in row) {
-                w.append("\n          <").append(tag)
+                w.append(indented(5)).append("<").append(tag)
                 val align = when (alignment) {
                     Alignment.Left -> { "left" }
                     Alignment.Right -> { "right" }
@@ -464,7 +471,7 @@ internal class HtmlRenderer(
                 }
                 w.append('>').append(text).append("</").append(tag).append('>')
             }
-            w.append("\n      </tr>")
+            w.append(indented(3)).append("</tr>")
         }
     }
 

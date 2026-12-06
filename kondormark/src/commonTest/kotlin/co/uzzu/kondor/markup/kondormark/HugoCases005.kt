@@ -6,6 +6,11 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases005 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
+            "spec 241 (Block quotes)",
+            ">\n> foo\n>  \n",
+            "<blockquote>\n<p>foo</p>\n</blockquote>\n",
+        ),
+        HugoCase(
             "spec 242 (Block quotes)",
             "> foo\n\n> bar\n",
             "<blockquote>\n<p>foo</p>\n</blockquote>\n<blockquote>\n<p>bar</p>\n</blockquote>\n",
@@ -299,11 +304,6 @@ internal object HugoCases005 {
             "spec 300 (List items)",
             "- # Foo\n- Bar\n  ---\n  baz\n",
             "<ul>\n<li>\n<h1 id=\"foo\">Foo</h1>\n</li>\n<li>\n<h2 id=\"bar\">Bar</h2>\nbaz</li>\n</ul>\n",
-        ),
-        HugoCase(
-            "spec 301 (Lists)",
-            "- foo\n- bar\n+ baz\n",
-            "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<ul>\n<li>baz</li>\n</ul>\n",
         ),
     )
 }

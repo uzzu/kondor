@@ -113,12 +113,12 @@ internal object HugoCases003 {
         HugoCase(
             "spec 142 (Fenced code blocks)",
             "```ruby\ndef foo(x)\n  return 3\nend\n```\n",
-            "<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-ruby\" data-lang=\"ruby\"><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">def</span> <span style=\"color:#a6e22e\">foo</span>(x)\n</span></span><span style=\"display:flex;\"><span>  <span style=\"color:#66d9ef\">return</span> <span style=\"color:#ae81ff\">3</span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">end</span>\n</span></span></code></pre></div>",
+            "<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-ruby\" data-lang=\"ruby\"><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">def</span> <span style=\"color:#a6e22e\">foo</span>(x)\n</span></span><span style=\"display:flex;\"><span>  <span style=\"color:#66d9ef\">return</span> <span style=\"color:#ae81ff\">3</span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">end</span>\n</span></span></code></pre></div>",
         ),
         HugoCase(
             "spec 143 (Fenced code blocks)",
             "~~~~    ruby startline=3 \$%@#\$\ndef foo(x)\n  return 3\nend\n~~~~~~~\n",
-            "<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-ruby\" data-lang=\"ruby\"><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">def</span> <span style=\"color:#a6e22e\">foo</span>(x)\n</span></span><span style=\"display:flex;\"><span>  <span style=\"color:#66d9ef\">return</span> <span style=\"color:#ae81ff\">3</span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">end</span>\n</span></span></code></pre></div>",
+            "<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-ruby\" data-lang=\"ruby\"><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">def</span> <span style=\"color:#a6e22e\">foo</span>(x)\n</span></span><span style=\"display:flex;\"><span>  <span style=\"color:#66d9ef\">return</span> <span style=\"color:#ae81ff\">3</span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#66d9ef\">end</span>\n</span></span></code></pre></div>",
         ),
         HugoCase(
             "spec 144 (Fenced code blocks)",
@@ -318,7 +318,7 @@ internal object HugoCases003 {
             "spec 177 (HTML blocks)",
             "<!-- foo -->*bar*\n*baz*\n",
             "<!-- foo -->*bar*\n<p><em>baz</em></p>\n",
-            "<!-- raw HTML omitted -->\n<p><em>baz</em></p>\n",
+            "<p><em>baz</em></p>\n",
         ),
         HugoCase(
             "spec 178 (HTML blocks)",
@@ -330,7 +330,7 @@ internal object HugoCases003 {
             "spec 179 (HTML blocks)",
             "<!-- Foo\n\nbar\n   baz -->\nokay\n",
             "<!-- Foo\n\nbar\n   baz -->\n<p>okay</p>\n",
-            "<!-- raw HTML omitted -->\n<!-- raw HTML omitted -->\n<p>okay</p>\n",
+            "<p>okay</p>\n",
         ),
         HugoCase(
             "spec 180 (HTML blocks)",

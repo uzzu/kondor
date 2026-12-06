@@ -39,6 +39,8 @@ def build(unsafe):
     open(f'{site}/config.toml', 'w').write(
         'baseURL = "https://example.com/"\ndisableKinds = ["taxonomy", "term", "RSS", "sitemap", "home", "section"]\n'
         f'[markup.goldmark.renderer]\nunsafe = {"true" if unsafe else "false"}\n'
+        # Hugo renders links and images with its own render hooks by default; kondor does not port them yet.
+        '[markup.goldmark.renderHooks.link]\nuseEmbedded = "never"\n[markup.goldmark.renderHooks.image]\nuseEmbedded = "never"\n'
         '')
     for i, (_, md) in enumerate(cases):
         open(f'{site}/content/c{i}.md', 'w', encoding='utf-8').write('---\ntitle: c\n---\n' + md)
@@ -46,7 +48,8 @@ def build(unsafe):
     res = []
     for i in range(len(cases)):
         p = f'{site}/public/c{i}/index.html'
-        res.append(open(p, encoding='utf-8').read() if os.path.exists(p) else None)
+        # Hugo writes no file for a page whose output is empty.
+        res.append(open(p, encoding='utf-8').read() if os.path.exists(p) else '')
     return res
 
 safe_html = build(False)

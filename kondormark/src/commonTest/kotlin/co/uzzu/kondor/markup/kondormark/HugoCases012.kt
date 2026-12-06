@@ -6,6 +6,11 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases012 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
+            "extra 9",
+            "[daß] is the old german spelling of [dass]\n\n[daß]: www.das-dass.de\n",
+            "<p><a href=\"www.das-dass.de\">daß</a> is the old german spelling of <a href=\"www.das-dass.de\">dass</a></p>\n",
+        ),
+        HugoCase(
             "extra 10",
             "1. First step.\n\n   ~~~\n   aaa\n   ---\n   bbb\n   ~~~\n\n2. few other steps.\n",
             "<ol>\n<li>\n<p>First step.</p>\n<pre tabindex=\"0\"><code>aaa\n---\nbbb\n</code></pre></li>\n<li>\n<p>few other steps.</p>\n</li>\n</ol>\n",
@@ -23,17 +28,17 @@ internal object HugoCases012 {
         HugoCase(
             "extra 13: fenced code block starting with tab inside list",
             "* foo\n  ```Makefile\n  foo\n  \tfoo\n  ```\n",
-            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\t<span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
+            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\t<span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
         ),
         HugoCase(
             "extra 14: fenced code block inside list, mismatched tab start",
             "* foo\n  ```Makefile\n  foo\n \tfoo\n  ```\n",
-            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>  <span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
+            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>  <span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
         ),
         HugoCase(
             "extra 15: fenced code block inside nested list",
             "* foo\n  -  bar\n     ```Makefile\n     foo\n     \tfoo\n     ```\n",
-            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\t<span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
+            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\t<span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
         ),
         HugoCase(
             "extra 16: indented code block starting with a tab.",
@@ -43,22 +48,22 @@ internal object HugoCases012 {
         HugoCase(
             "extra 17: fenced code block in list, empty line, spaces on start",
             "* foo\n  ```Makefile\n  foo\n  \n  foo\n  ```\n",
-            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
+            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
         ),
         HugoCase(
             "extra 18: fenced code block in list, empty line, no spaces on start",
             "* foo\n  ```Makefile\n  foo\n\n  foo\n  ```\n",
-            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
+            "<ul>\n<li>foo\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n",
         ),
         HugoCase(
             "extra 19: fenced code block inside nested list, empty line, spaces on start",
             "* foo\n  -  bar\n     ```Makefile\n     foo\n\n     foo\n     ```\n",
-            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
+            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
         ),
         HugoCase(
             "extra 20: fenced code block inside nested list, empty line, no space on start",
             "* foo\n  -  bar\n     ```Makefile\n     foo\n\n     foo\n     ```\n",
-            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
+            "<ul>\n<li>foo\n<ul>\n<li>bar\n<div class=\"highlight\"><pre tabindex=\"0\" style=\"color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;\"><code class=\"language-Makefile\" data-lang=\"Makefile\"><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span><span style=\"display:flex;\"><span>\n</span></span><span style=\"display:flex;\"><span><span style=\"color:#960050;background-color:#1e0010\">foo</span>\n</span></span></code></pre></div></li>\n</ul>\n</li>\n</ul>\n",
         ),
         HugoCase(
             "extra 21: Fenced code block within list can start with tab",
@@ -100,7 +105,7 @@ internal object HugoCases012 {
         HugoCase(
             "extra 28: Single # is a heading level 1",
             "#\n",
-            "<h1 id=\"heading\"></h1>\n",
+            "<h1></h1>\n",
         ),
         HugoCase(
             "extra 29: An empty list item cannot interrupt a paragraph",
@@ -227,7 +232,7 @@ internal object HugoCases012 {
             "extra 53: HTML comment without trailing new lines",
             "<!--\n-->\n",
             "<!--\n-->\n",
-            "<!-- raw HTML omitted -->\n<!-- raw HTML omitted -->\n",
+            "",
         ),
         HugoCase(
             "extra 54: Escaped characters followed by a null character",
@@ -238,7 +243,7 @@ internal object HugoCases012 {
             "extra 55: inline HTML comment",
             "a <!-- b --> c\n\na <!-- b -->\n",
             "<p>a <!-- b --> c</p>\n<p>a <!-- b --></p>\n",
-            "<p>a <!-- raw HTML omitted --> c</p>\n<p>a <!-- raw HTML omitted --></p>\n",
+            "<p>a  c</p>\n<p>a </p>\n",
         ),
         HugoCase(
             "extra 56: An empty list followed by blockquote",
@@ -303,14 +308,10 @@ internal object HugoCases012 {
             "<blockquote>\n<pre tabindex=\"0\"><code> 0\n</code></pre></blockquote>\n",
         ),
         HugoCase(
-            "table 1",
-            "| foo | bar |\n| --- | --- |\n| baz | bim |\n",
-            "<table>\n  <thead>\n      <tr>\n          <th>foo</th>\n          <th>bar</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>baz</td>\n          <td>bim</td>\n      </tr>\n  </tbody>\n</table>\n",
-        ),
-        HugoCase(
-            "table 2",
-            "| abc | defghi |\n:-: | -----------:\nbar | baz\n",
-            "<table>\n  <thead>\n      <tr>\n          <th style=\"text-align: center\">abc</th>\n          <th style=\"text-align: right\">defghi</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td style=\"text-align: center\">bar</td>\n          <td style=\"text-align: right\">baz</td>\n      </tr>\n  </tbody>\n</table>\n",
+            "extra 68: HTML comments in list items",
+            "- test\n  <!--\n    Test\n  -->\n- test2\n",
+            "<ul>\n<li>test\n<!--\n  Test\n-->\n</li>\n<li>test2</li>\n</ul>\n",
+            "<ul>\n<li>test\n</li>\n<li>test2</li>\n</ul>\n",
         ),
     )
 }

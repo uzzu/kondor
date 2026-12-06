@@ -6,6 +6,11 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases010 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
+            "spec 541 (Links)",
+            "[Foo\n  bar]: /url\n\n[Baz][Foo bar]\n",
+            "<p><a href=\"/url\">Baz</a></p>\n",
+        ),
+        HugoCase(
             "spec 542 (Links)",
             "[foo] [bar]\n\n[bar]: /url \"title\"\n",
             "<p>[foo] <a href=\"/url\" title=\"title\">bar</a></p>\n",
@@ -299,11 +304,6 @@ internal object HugoCases010 {
             "spec 600 (Autolinks)",
             "<https://../>\n",
             "<p><a href=\"https://../\">https://../</a></p>\n",
-        ),
-        HugoCase(
-            "spec 601 (Autolinks)",
-            "<localhost:5001/foo>\n",
-            "<p><a href=\"localhost:5001/foo\">localhost:5001/foo</a></p>\n",
         ),
     )
 }

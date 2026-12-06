@@ -149,6 +149,20 @@ class ContentSyntaxTest {
     }
 
     @Test
+    fun theBuiltInGistIsRemoved() {
+        val root = Path(tmp, "gist")
+        site(root, "kotlin", mapOf(
+            "layouts/_default/single.html" to "<main>${'$'}{page.content}</main>",
+            "content/post/a.md" to "---\ntitle: A\n---\n${'$'}{ gist(\"uzzu\", \"abc\") }\n",
+        ))
+        val e = assertFailsWith<TemplateException> { build(root) }
+        assertTrue(
+            e.message!!.contains("The \"gist\" shortcode was deprecated in v0.143.0 and removed in v0.156.0."),
+            e.message,
+        )
+    }
+
+    @Test
     fun theGoSyntaxIsAnError() {
         site(Path(tmp, "go"), "go", KotlinLayouts)
         val own = assertFailsWith<IllegalArgumentException> { build(Path(tmp, "go")) }
@@ -174,7 +188,6 @@ class ContentSyntaxTest {
         val Expected = """
             <main><p>Intro <span class="tag">x</span> text.</p>
             <script src="https://gist.github.com/uzzu/abc.js?file=file.kt"></script>
-
             <aside><h4>T</h4>Some <strong>bold</strong> <span class="tag">y</span>.</aside>
             </main>
         """.trimIndent()
@@ -183,6 +196,9 @@ class ContentSyntaxTest {
             "layouts/_default/single.html" to "<main>${'$'}{page.content}</main>",
             "layouts/shortcodes/tag.html" to """<span class="tag">${'$'}{args[0]}</span>""",
             "layouts/shortcodes/note.html" to """<aside><h4>${'$'}{args["title"]}</h4>${'$'}{inner?.markdownify()}</aside>""",
+            // The built-in gist shortcode is gone since the reference's v0.156.0; a site keeps it as its own.
+            "layouts/shortcodes/gist.html" to
+                """<script src="https://gist.github.com/${'$'}{args[0]}/${'$'}{args[1]}.js${'$'}{ if (args.size == 3) {?file=${'$'}{args[2]}} }"></script>""",
         )
 
         val KotlinSite = KotlinLayouts + mapOf(

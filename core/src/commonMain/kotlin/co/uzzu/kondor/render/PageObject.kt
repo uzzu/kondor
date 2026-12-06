@@ -281,8 +281,11 @@ class PageObject(val page: Page, private val site: RenderSite) : TemplateObject 
             "Get" -> {
                 TemplateFunction { args ->
                     val wanted = args[0].toString().lowercase()
-                    formats.firstOrNull { it.format.name == wanted }
+                    formats.firstOrNull { it.format.name == wanted } ?: ZeroOutputFormat
                 }
+            }
+            "Canonical" -> {
+                TemplateFunction { formats.firstOrNull { it.format.rel == "canonical" } ?: ZeroOutputFormat }
             }
             else -> {
                 null
@@ -292,6 +295,19 @@ class PageObject(val page: Page, private val site: RenderSite) : TemplateObject 
 
     private companion object {
         val Whitespace = Regex("\\s+")
+
+        /** What `Get` and `Canonical` give when there is no such format: an empty one, not nil, as in v0.171.1. */
+        val ZeroOutputFormat = SimpleObject.of(
+            "page.OutputFormat",
+            mapOf(
+                "Name" to "",
+                "Rel" to "",
+                "MediaType" to MediaTypeObject("", ""),
+                "Permalink" to "",
+                "RelPermalink" to "",
+            ),
+            "",
+        )
 
         val EmptyResources = SimpleObject(
             "resource.Resources",

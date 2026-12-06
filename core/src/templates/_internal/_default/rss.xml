@@ -7,17 +7,17 @@ ${ val limit = site.config.services.rss.limit }
 ${ val pages = if (limit >= 1) all.take(limit) else all }
 ${safeHtml("<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>")}
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>${ if (page.title == site.title) {${site.title}} else {${ page.title.takeIf { it != "" }?.let {${it} on } }${site.title}} }</title>
-    <link>${page.permalink}</link>
-    <description>Recent content ${ if (page.title != site.title) {${ page.title.takeIf { it != "" }?.let {in ${it} } }} }on ${site.title}</description>
-    <generator>Hugo</generator>
-    <language>${site.language.languageCode}</language>${ if (authorEmail != "") {${"\n"}    <managingEditor>${authorEmail}${ if (authorName != "") { (${authorName})} }</managingEditor>} }${ if (authorEmail != "") {${"\n"}    <webMaster>${authorEmail}${ if (authorName != "") { (${authorName})} }</webMaster>} }${ site.copyright.takeIf { it != "" }?.let {${"\n"}    <copyright>${it}</copyright>} }${ if (!page.date.isZero) {${"\n"}    <lastBuildDate>${safeHtml(pages.byLastmod.reverse[0].lastmod.format("EEE, dd MMM yyyy HH:mm:ss xx"))}</lastBuildDate>} }${ page.outputFormats.find { it.name == "rss" }?.let {${"\n"}    ${safeHtml("<atom:link href=\"${it.permalink}\" rel=\"self\" type=\"${it.mediaType}\" />")}} }${ for (p in pages) {${"\n"}    <item>
-      <title>${p.title}</title>
-      <link>${p.permalink}</link>
-      <pubDate>${safeHtml(p.publishDate.format("EEE, dd MMM yyyy HH:mm:ss xx"))}</pubDate>${ if (authorEmail != "") {<author>${authorEmail}${ if (authorName != "") { (${authorName})} }</author>} }
-      <guid>${p.permalink}</guid>
-      <description>${safeHtml(xmlEscape(p.summary))}</description>
-    </item>} }
-  </channel>
+	<channel>
+		<title>${ if (page.title == site.title) {${site.title}} else {${ page.title.takeIf { it != "" }?.let {${it} on } }${site.title}} }</title>
+		<link>${page.permalink}</link>
+		<description>Recent content ${ if (page.title != site.title) {${ page.title.takeIf { it != "" }?.let {in ${it} } }} }on ${site.title}</description>
+		<generator>Hugo</generator>
+		<language>${site.language.locale}</language>${"\n\t\t"}${ if (authorEmail != "") {${"\n\t\t\t"}<managingEditor>${authorEmail}${ if (authorName != "") { (${authorName})} }</managingEditor>${"\n\t\t"}} }${"\n\t\t"}${ if (authorEmail != "") {${"\n\t\t\t"}<webMaster>${authorEmail}${ if (authorName != "") { (${authorName})} }</webMaster>${"\n\t\t"}} }${"\n\t\t"}${ site.copyright.takeIf { it != "" }?.let {${"\n\t\t\t"}<copyright>${it}</copyright>${"\n\t\t"}} }${"\n\t\t"}${ if (!page.date.isZero) {${"\n\t\t\t"}<lastBuildDate>${safeHtml(pages.byLastmod.reverse[0].lastmod.format("EEE, dd MMM yyyy HH:mm:ss xx"))}</lastBuildDate>${"\n\t\t"}} }${ page.outputFormats.find { it.name == "rss" }?.let {${"\n\t\t\t"}${safeHtml("<atom:link href=\"${it.permalink}\" rel=\"self\" type=\"${it.mediaType}\" />")}} }${ for (p in pages) {${"\n\t\t\t"}<item>
+				<title>${p.title}</title>
+				<link>${p.permalink}</link>
+				<pubDate>${safeHtml(p.publishDate.format("EEE, dd MMM yyyy HH:mm:ss xx"))}</pubDate>${ if (authorEmail != "") {<author>${authorEmail}${ if (authorName != "") { (${authorName})} }</author>} }
+				<guid>${p.permalink}</guid>
+				<description>${safeHtml(xmlEscape(p.summary))}</description>
+			</item>} }
+	</channel>
 </rss>

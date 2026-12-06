@@ -30,6 +30,8 @@ data class SiteConfig(
     val baseUrl: String = "",
     val title: String = "",
     val languageCode: String = "",
+    /** The site's locale, such as `en-US`. Takes precedence over [languageCode]. */
+    val locale: String = "",
     val theme: String? = null,
     val uglyUrls: Boolean = false,
     /** section -> pattern, e.g. `post` -> `post/:slug`. */
@@ -41,6 +43,9 @@ data class SiteConfig(
     val markdownUnsafe: Boolean = false,
     val raw: Map<String, Any?> = emptyMap(),
 ) {
+    /** The locale that templates see: [locale], else [languageCode], else the language (`en`). */
+    val effectiveLocale: String get() = locale.ifEmpty { languageCode }.ifEmpty { "en" }
+
     companion object {
         val DefaultTaxonomies = linkedMapOf("tag" to "tags", "category" to "categories")
         val FileNames = listOf("hugo.toml", "config.toml")
@@ -65,6 +70,7 @@ data class SiteConfig(
                 baseUrl = string("baseUrl") ?: "",
                 title = string("title") ?: "",
                 languageCode = string("languageCode") ?: "",
+                locale = string("locale").orEmpty(),
                 theme = string("theme"),
                 uglyUrls = bool("uglyUrls"),
                 permalinks = table("permalinks").mapValues { it.value.toString() },

@@ -22,13 +22,13 @@ class Paths(private val config: SiteConfig) {
 
     fun relPermalink(page: Page): String = when (page.kind) {
         PageKind.HOME -> {
-            "/"
+            if (config.uglyUrls) { "/index.html" } else { "/" }
         }
         PageKind.SECTION -> {
-            listUrl(page.section)
+            indexUrl(page.section)
         }
         PageKind.TAXONOMY -> {
-            listUrl(page.taxonomy!!)
+            indexUrl(page.taxonomy!!)
         }
         PageKind.TERM -> {
             listUrl("${page.taxonomy}/${page.term}")
@@ -82,6 +82,9 @@ class Paths(private val config: SiteConfig) {
     }
 
     private fun listUrl(dir: String) = if (config.uglyUrls) { "/$dir.html" } else { "/$dir/" }
+
+    /** Sections and taxonomies are `index.html` in their directory even with ugly URLs, since Hugo v0.148. */
+    private fun indexUrl(dir: String) = if (config.uglyUrls) { "/$dir/index.html" } else { "/$dir/" }
 
     private fun pageUrl(page: Page): String {
         val pattern = config.permalinks[page.section]

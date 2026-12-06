@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="${site.language.languageCode}">
-  <head>
-    <title>${context.permalink}</title>
-    <link rel="canonical" href="${context.permalink}">
-    <meta name="robots" content="noindex">
-    <meta charset="utf-8">
-    <meta http-equiv="refresh" content="0; url=${context.permalink}">
-  </head>
+<html lang="${site.language.locale}">
+	<head>
+		<title>${context.permalink}</title>
+		${ context.outputFormats.canonical?.let {<link rel="${it.rel}" href="${it.permalink}">} }${ /* keeps the line */ }
+		<meta charset="utf-8">
+		<meta http-equiv="refresh" content="0; url=${context.permalink}">
+	</head>
 </html>

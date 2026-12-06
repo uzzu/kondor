@@ -67,6 +67,7 @@ internal class HtmlRenderer(
     private val unsafe: Boolean,
     private val codeBlocks: CodeBlockRenderer,
     private val linkifyProtocol: String = "https",
+    private val hooks: RenderHooks = RenderHooks(),
 ) {
     private val w = StringBuilder(source.length * 2)
     private val tables = ArrayDeque<TableData>()
@@ -321,14 +322,20 @@ internal class HtmlRenderer(
         if (!entering) {
             return WalkStatus.Continue
         }
-        w.append("<a href=\"")
         var url = n.url(source)
         val protocol = n.protocol
         if (!protocol.isNullOrEmpty() && protocol != linkifyProtocol) {
             url = linkifyProtocol + url.substring(protocol.length)
         }
         val label = n.label(source)
-        if (n.autoLinkType == AutoLinkType.Email && !url.lowercase().startsWith("mailto:")) {
+        val mailto = n.autoLinkType == AutoLinkType.Email && !url.lowercase().startsWith("mailto:")
+        val hook = hooks.link
+        if (hook != null) {
+            w.append(hook(LinkContext(if (mailto) { "mailto:$url" } else { url }, "", label, label)))
+            return WalkStatus.Continue
+        }
+        w.append("<a href=\"")
+        if (mailto) {
             w.append("mailto:")
         }
         w.append(escapeHtml(urlEscape(url, false)))
@@ -362,6 +369,13 @@ internal class HtmlRenderer(
     }
 
     private fun image(n: Image, entering: Boolean): WalkStatus {
+        val hook = hooks.image
+        if (hook != null) {
+            return hooked(entering) { text ->
+                val plain = textPlain(n, source)
+                hook(LinkContext(n.destination.orEmpty(), n.title.orEmpty(), text, plain, n.attributes.orEmpty()))
+            }
+        }
         if (!entering) {
             return WalkStatus.Continue
         }
@@ -380,6 +394,12 @@ internal class HtmlRenderer(
     }
 
     private fun link(n: Link, entering: Boolean): WalkStatus {
+        val hook = hooks.link
+        if (hook != null) {
+            return hooked(entering) { text ->
+                hook(LinkContext(n.destination.orEmpty(), n.title.orEmpty(), text, textPlain(n, source)))
+            }
+        }
         if (entering) {
             w.append("<a href=\"").append(destination(n.destination)).append('"')
             val title = n.title
@@ -392,6 +412,19 @@ internal class HtmlRenderer(
         } else {
             w.append("</a>")
         }
+        return WalkStatus.Continue
+    }
+
+    /** Renders the children of a node as usual, then replaces them with what [render] makes of their HTML. */
+    private fun hooked(entering: Boolean, render: (String) -> String): WalkStatus {
+        if (entering) {
+            marks.addLast(w.length)
+            return WalkStatus.Continue
+        }
+        val start = marks.removeLast()
+        val text = w.substring(start)
+        w.setLength(start)
+        w.append(render(text))
         return WalkStatus.Continue
     }
 

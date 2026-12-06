@@ -41,10 +41,15 @@ data class SiteConfig(
     val params: Map<String, Any?> = emptyMap(),
     val buildDrafts: Boolean = false,
     val markdownUnsafe: Boolean = false,
+    /** The render hooks (`link`, `image`) whose `markup.goldmark.renderHooks.<kind>.useEmbedded` is `never`. */
+    val noEmbeddedRenderHooks: Set<String> = emptySet(),
     val raw: Map<String, Any?> = emptyMap(),
 ) {
     /** The locale that templates see: [locale], else [languageCode], else the language (`en`). */
     val effectiveLocale: String get() = locale.ifEmpty { languageCode }.ifEmpty { "en" }
+
+    /** Whether the built-in render hook for [kind] is used when the site and its themes have none. */
+    fun useEmbeddedRenderHook(kind: String): Boolean = kind !in noEmbeddedRenderHooks
 
     companion object {
         val DefaultTaxonomies = linkedMapOf("tag" to "tags", "category" to "categories")
@@ -61,9 +66,15 @@ data class SiteConfig(
             @Suppress("UNCHECKED_CAST")
             fun table(key: String) = m[key.lowercase()] as? Map<String, Any?> ?: emptyMap()
 
-            val unsafe = table("markup")["goldmark"]
-                .let { it as? Map<*, *> }?.get("renderer")
-                .let { it as? Map<*, *> }?.get("unsafe") as? Boolean ?: false
+            // Keys below the top level are read case-insensitively too.
+            fun Any?.at(key: String): Any? =
+                (this as? Map<*, *>)?.entries?.firstOrNull { it.key.toString().lowercase() == key.lowercase() }?.value
+
+            val goldmark = table("markup").at("goldmark")
+            val unsafe = goldmark.at("renderer").at("unsafe") as? Boolean ?: false
+            val noEmbedded = listOf("link", "image").filter { kind ->
+                goldmark.at("renderHooks").at(kind).at("useEmbedded") == "never"
+            }.toSet()
 
             Syntax.check(m[Syntax.Key], file)
             return SiteConfig(
@@ -82,6 +93,7 @@ data class SiteConfig(
                 params = table("params"),
                 buildDrafts = bool("buildDrafts"),
                 markdownUnsafe = unsafe,
+                noEmbeddedRenderHooks = noEmbedded,
                 raw = map,
             )
         }

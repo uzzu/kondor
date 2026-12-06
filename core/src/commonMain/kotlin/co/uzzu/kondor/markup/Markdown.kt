@@ -4,10 +4,11 @@ import co.uzzu.kondor.highlight.Highlighter
 import co.uzzu.kondor.markup.kondormark.CodeBlockRenderer
 import co.uzzu.kondor.markup.kondormark.Goldmark
 import co.uzzu.kondor.markup.kondormark.PlainCodeBlockRenderer
+import co.uzzu.kondor.markup.kondormark.RenderHooks
 
-/** Converts Markdown to HTML. */
+/** Converts Markdown to HTML, rendering links and images with [hooks] where it has them. */
 fun interface MarkdownRenderer {
-    fun render(markdown: String): String
+    fun render(markdown: String, hooks: RenderHooks): String
 }
 
 /**
@@ -17,7 +18,7 @@ fun interface MarkdownRenderer {
 class HugoMarkdownRenderer(unsafe: Boolean = false) : MarkdownRenderer {
     private val goldmark = Goldmark(unsafe, HighlightingCodeBlockRenderer)
 
-    override fun render(markdown: String): String = goldmark.convert(markdown)
+    override fun render(markdown: String, hooks: RenderHooks): String = goldmark.convert(markdown, hooks)
 }
 
 /** Hugo's default code block output: highlighted when a lexer for the language has been ported. */

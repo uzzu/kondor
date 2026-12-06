@@ -203,6 +203,9 @@ class PageObject(val page: Page, private val site: RenderSite) : TemplateObject 
         "Resources" -> {
             TemplateFunction { EmptyResources }
         }
+        "GetPage" -> {
+            TemplateFunction { args -> site.getPage(Functions.str(args[0]), page) }
+        }
         "Sitemap" -> {
             TemplateFunction { SitemapConfig }
         }

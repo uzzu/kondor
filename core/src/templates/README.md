@@ -1,7 +1,7 @@
 # Built-in templates
 
 The built-in templates in the Kotlin-style syntax. The build compiles them into kondor as strings
-(`co.uzzu.kondor.render.BuiltinTemplates`), under the names used here, such as `_internal/alias.html` and `partials/_funcs/get-page-images.html`.
+(`co.uzzu.kondor.render.BuiltinTemplates`), under the names used here, such as `_internal/alias.html`, `_markup/render-link.html` and `partials/_funcs/get-page-images.html`.
 
 They are rewritten from the embedded templates of Hugo v0.171.1 (https://github.com/gohugoio/hugo,
 Apache License 2.0), and must print exactly what those print: `compat/build-expected.sh` builds the

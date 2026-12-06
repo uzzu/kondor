@@ -43,8 +43,9 @@ class Goldmark(
         closeBlockers = listOf(LinkParser),
     )
 
-    fun convert(markdown: String): String {
+    /** Converts [markdown] to HTML, rendering links and images with [hooks] where it has them. */
+    fun convert(markdown: String, hooks: RenderHooks = RenderHooks()): String {
         val document = parser.parse(markdown, Context(HugoIds()))
-        return HtmlRenderer(markdown, unsafe, codeBlocks).render(document)
+        return HtmlRenderer(markdown, unsafe, codeBlocks, hooks = hooks).render(document)
     }
 }

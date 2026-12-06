@@ -6,6 +6,11 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases006 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
+            "spec 301 (Lists)",
+            "- foo\n- bar\n+ baz\n",
+            "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<ul>\n<li>baz</li>\n</ul>\n",
+        ),
+        HugoCase(
             "spec 302 (Lists)",
             "1. foo\n2. bar\n3) baz\n",
             "<ol>\n<li>foo</li>\n<li>bar</li>\n</ol>\n<ol start=\"3\">\n<li>baz</li>\n</ol>\n",
@@ -39,13 +44,13 @@ internal object HugoCases006 {
             "spec 308 (Lists)",
             "- foo\n- bar\n\n<!-- -->\n\n- baz\n- bim\n",
             "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<!-- -->\n<ul>\n<li>baz</li>\n<li>bim</li>\n</ul>\n",
-            "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<!-- raw HTML omitted -->\n<ul>\n<li>baz</li>\n<li>bim</li>\n</ul>\n",
+            "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<ul>\n<li>baz</li>\n<li>bim</li>\n</ul>\n",
         ),
         HugoCase(
             "spec 309 (Lists)",
             "-   foo\n\n    notcode\n\n-   foo\n\n<!-- -->\n\n    code\n",
             "<ul>\n<li>\n<p>foo</p>\n<p>notcode</p>\n</li>\n<li>\n<p>foo</p>\n</li>\n</ul>\n<!-- -->\n<pre><code>code\n</code></pre>\n",
-            "<ul>\n<li>\n<p>foo</p>\n<p>notcode</p>\n</li>\n<li>\n<p>foo</p>\n</li>\n</ul>\n<!-- raw HTML omitted -->\n<pre><code>code\n</code></pre>\n",
+            "<ul>\n<li>\n<p>foo</p>\n<p>notcode</p>\n</li>\n<li>\n<p>foo</p>\n</li>\n</ul>\n<pre><code>code\n</code></pre>\n",
         ),
         HugoCase(
             "spec 310 (Lists)",
@@ -302,11 +307,6 @@ internal object HugoCases006 {
             "spec 360 (Emphasis and strong emphasis)",
             "foo_bar_\n",
             "<p>foo_bar_</p>\n",
-        ),
-        HugoCase(
-            "spec 361 (Emphasis and strong emphasis)",
-            "5_6_78\n",
-            "<p>5_6_78</p>\n",
         ),
     )
 }

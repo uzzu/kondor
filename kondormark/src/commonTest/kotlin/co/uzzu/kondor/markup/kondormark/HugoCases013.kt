@@ -6,19 +6,49 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases013 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
+            "extra 69: Negative indentation with tabs in fenced code block",
+            "*\n\\t ~~~\n\\t0\n",
+            "<ul>\n<li></li>\n</ul>\n<p>\\t ~~~\n\\t0</p>\n",
+        ),
+        HugoCase(
+            "extra 70: Single letter ATX heading",
+            "# A\n",
+            "<h1 id=\"a\">A</h1>\n",
+        ),
+        HugoCase(
+            "extra 71: Negative indentation with tabs in fenced code block",
+            "*\n\\t* \\t~\n",
+            "<ul>\n<li></li>\n</ul>\n<p>\\t* \\t~</p>\n",
+        ),
+        HugoCase(
+            "extra 72: Balnk lines with tabs in indented code blocks",
+            "---\n\n    a\\n \\t\\n    b\n\n---\n\n    a\\n  \\t\\n    b\n\n---\n\n    a\\n   \\t\\n    b\n\n---\n\n    a\\n  \\t  \\n    b\n\n---\n\n>     a\\n> \\t  \\n>     b\n\n---\n\n>     a\\n>\\t \\t\\n>     b\n\n---\n\n    a\\n\\t\\n    b\n\n---\n\n    a\\n\\t\\t\\n    b\n\n---\n\n    a\\n    \\n    b\n\n---\n\n    a\\n      \\n    b\n\n---\n\n    a\\n        \\n    b\n\n---\n\n>     a\\n>     \\n>     b\n\n---\n\n>     a\\n>\\t\\t\\n>     b\n\n---\n\n>\\t     a\\n>\\t\\t  \\n>\\t     b\n",
+            "<hr>\n<pre><code>a\\n \\t\\n    b\n</code></pre>\n<hr>\n<pre><code>a\\n  \\t\\n    b\n</code></pre>\n<hr>\n<pre><code>a\\n   \\t\\n    b\n</code></pre>\n<hr>\n<pre><code>a\\n  \\t  \\n    b\n</code></pre>\n<hr>\n<blockquote>\n<pre><code>a\\n&gt; \\t  \\n&gt;     b\n</code></pre>\n</blockquote>\n<hr>\n<blockquote>\n<pre><code>a\\n&gt;\\t \\t\\n&gt;     b\n</code></pre>\n</blockquote>\n<hr>\n<pre><code>a\\n\\t\\n    b\n</code></pre>\n<hr>\n<pre><code>a\\n\\t\\t\\n    b\n</code></pre>\n<hr>\n<pre><code>a\\n    \\n    b\n</code></pre>\n<hr>\n<pre><code>a\\n      \\n    b\n</code></pre>\n<hr>\n<pre><code>a\\n        \\n    b\n</code></pre>\n<hr>\n<blockquote>\n<pre><code>a\\n&gt;     \\n&gt;     b\n</code></pre>\n</blockquote>\n<hr>\n<blockquote>\n<pre><code>a\\n&gt;\\t\\t\\n&gt;     b\n</code></pre>\n</blockquote>\n<hr>\n<blockquote>\n<p>\\t     a\\n&gt;\\t\\t  \\n&gt;\\t     b</p>\n</blockquote>\n",
+        ),
+        HugoCase(
+            "table 1",
+            "| foo | bar |\n| --- | --- |\n| baz | bim |\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th>foo</th>\n\t\t\t\t\t<th>bar</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t\t<tr>\n\t\t\t\t\t<td>baz</td>\n\t\t\t\t\t<td>bim</td>\n\t\t\t</tr>\n\t</tbody>\n</table>\n",
+        ),
+        HugoCase(
+            "table 2",
+            "| abc | defghi |\n:-: | -----------:\nbar | baz\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th style=\"text-align: center\">abc</th>\n\t\t\t\t\t<th style=\"text-align: right\">defghi</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t\t<tr>\n\t\t\t\t\t<td style=\"text-align: center\">bar</td>\n\t\t\t\t\t<td style=\"text-align: right\">baz</td>\n\t\t\t</tr>\n\t</tbody>\n</table>\n",
+        ),
+        HugoCase(
             "table 3",
             "| f\\|oo  |\n| ------ |\n| b `\\|` az |\n| b **\\|** im |\n",
-            "<table>\n  <thead>\n      <tr>\n          <th>f|oo</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>b <code>|</code> az</td>\n      </tr>\n      <tr>\n          <td>b <strong>|</strong> im</td>\n      </tr>\n  </tbody>\n</table>\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th>f|oo</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t\t<tr>\n\t\t\t\t\t<td>b <code>|</code> az</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t\t<td>b <strong>|</strong> im</td>\n\t\t\t</tr>\n\t</tbody>\n</table>\n",
         ),
         HugoCase(
             "table 4",
             "| abc | def |\n| --- | --- |\n| bar | baz |\n> bar\n",
-            "<table>\n  <thead>\n      <tr>\n          <th>abc</th>\n          <th>def</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>bar</td>\n          <td>baz</td>\n      </tr>\n  </tbody>\n</table>\n<blockquote>\n<p>bar</p>\n</blockquote>\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th>abc</th>\n\t\t\t\t\t<th>def</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t\t<tr>\n\t\t\t\t\t<td>bar</td>\n\t\t\t\t\t<td>baz</td>\n\t\t\t</tr>\n\t</tbody>\n</table>\n<blockquote>\n<p>bar</p>\n</blockquote>\n",
         ),
         HugoCase(
             "table 5",
             "| abc | def |\n| --- | --- |\n| bar | baz |\nbar\n\nbar\n",
-            "<table>\n  <thead>\n      <tr>\n          <th>abc</th>\n          <th>def</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>bar</td>\n          <td>baz</td>\n      </tr>\n      <tr>\n          <td>bar</td>\n          <td></td>\n      </tr>\n  </tbody>\n</table>\n<p>bar</p>\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th>abc</th>\n\t\t\t\t\t<th>def</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t\t<tr>\n\t\t\t\t\t<td>bar</td>\n\t\t\t\t\t<td>baz</td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t\t<td>bar</td>\n\t\t\t\t\t<td></td>\n\t\t\t</tr>\n\t</tbody>\n</table>\n<p>bar</p>\n",
         ),
         HugoCase(
             "table 6",
@@ -28,27 +58,27 @@ internal object HugoCases013 {
         HugoCase(
             "table 7",
             "| abc | def |\n| --- | --- |\n| bar |\n| bar | baz | boo |\n",
-            "<table>\n  <thead>\n      <tr>\n          <th>abc</th>\n          <th>def</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td>bar</td>\n          <td></td>\n      </tr>\n      <tr>\n          <td>bar</td>\n          <td>baz</td>\n      </tr>\n  </tbody>\n</table>\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th>abc</th>\n\t\t\t\t\t<th>def</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t\t<tr>\n\t\t\t\t\t<td>bar</td>\n\t\t\t\t\t<td></td>\n\t\t\t</tr>\n\t\t\t<tr>\n\t\t\t\t\t<td>bar</td>\n\t\t\t\t\t<td>baz</td>\n\t\t\t</tr>\n\t</tbody>\n</table>\n",
         ),
         HugoCase(
             "table 8",
             "| abc | def |\n| --- | --- |\n",
-            "<table>\n  <thead>\n      <tr>\n          <th>abc</th>\n          <th>def</th>\n      </tr>\n  </thead>\n  <tbody>\n  </tbody>\n</table>\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th>abc</th>\n\t\t\t\t\t<th>def</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t</tbody>\n</table>\n",
         ),
         HugoCase(
             "table 9",
             "Foo|Bar\n---|---\n`Yoyo`|Dyne\n",
-            "<table>\n  <thead>\n      <tr>\n          <th>Foo</th>\n          <th>Bar</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td><code>Yoyo</code></td>\n          <td>Dyne</td>\n      </tr>\n  </tbody>\n</table>\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th>Foo</th>\n\t\t\t\t\t<th>Bar</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t\t<tr>\n\t\t\t\t\t<td><code>Yoyo</code></td>\n\t\t\t\t\t<td>Dyne</td>\n\t\t\t</tr>\n\t</tbody>\n</table>\n",
         ),
         HugoCase(
             "table 10",
             "foo|bar\n---|---\n`\\` | second column\n",
-            "<table>\n  <thead>\n      <tr>\n          <th>foo</th>\n          <th>bar</th>\n      </tr>\n  </thead>\n  <tbody>\n      <tr>\n          <td><code>\\</code></td>\n          <td>second column</td>\n      </tr>\n  </tbody>\n</table>\n",
+            "<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th>foo</th>\n\t\t\t\t\t<th>bar</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t\t\t<tr>\n\t\t\t\t\t<td><code>\\</code></td>\n\t\t\t\t\t<td>second column</td>\n\t\t\t</tr>\n\t</tbody>\n</table>\n",
         ),
         HugoCase(
             "table 11: Tables can interrupt paragraph",
             "**xxx**\n| hello |   hi  |\n| :----: | :----:|\n",
-            "<p><strong>xxx</strong></p>\n<table>\n  <thead>\n      <tr>\n          <th style=\"text-align: center\">hello</th>\n          <th style=\"text-align: center\">hi</th>\n      </tr>\n  </thead>\n  <tbody>\n  </tbody>\n</table>\n",
+            "<p><strong>xxx</strong></p>\n<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th style=\"text-align: center\">hello</th>\n\t\t\t\t\t<th style=\"text-align: center\">hi</th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t</tbody>\n</table>\n",
         ),
         HugoCase(
             "table 12: A delimiter can not start with more than 3 spaces",
@@ -59,6 +89,11 @@ internal object HugoCases013 {
             "table 13: A delimiter can not start with more than 3 spaces(w/ tabs)",
             "- aaa\n\n  Foo\n\\t\\t---\n",
             "<ul>\n<li>\n<p>aaa</p>\n<p>Foo\n\\t\\t&mdash;</p>\n</li>\n</ul>\n",
+        ),
+        HugoCase(
+            "table 14: Delimiter-like line inside a list item",
+            "- [Marketing](marketing/_index.md)\n--\n",
+            "<ul>\n<li>\n<table>\n\t<thead>\n\t\t\t<tr>\n\t\t\t\t\t<th><a href=\"marketing/_index.md\">Marketing</a></th>\n\t\t\t</tr>\n\t</thead>\n\t<tbody>\n\t</tbody>\n</table>\n</li>\n</ul>\n",
         ),
         HugoCase(
             "strikethrough 1",
@@ -181,6 +216,16 @@ internal object HugoCases013 {
             "<p><strong><a href=\"http://test.com/~/a\">http://test.com/~/a</a></strong>\n<strong><a href=\"http://test.com/~/\">http://test.com/~/</a></strong>\n<strong><a href=\"http://test.com/\">http://test.com/</a>~</strong>\n<strong><a href=\"http://test.com/a/\">http://test.com/a/</a>~</strong></p>\n",
         ),
         HugoCase(
+            "linkify 20: Trailing punctuation then unmatched ')' (GFM path validation order)",
+            "(https://example.org/).\n\n(https://example.org/):\n\nhttps://example.org/).\n\n(https://example.org/path_(x)).\n",
+            "<p>(<a href=\"https://example.org/\">https://example.org/</a>).</p>\n<p>(<a href=\"https://example.org/\">https://example.org/</a>):</p>\n<p><a href=\"https://example.org/\">https://example.org/</a>).</p>\n<p>(<a href=\"https://example.org/path_(x)\">https://example.org/path_(x)</a>).</p>\n",
+        ),
+        HugoCase(
+            "linkify 21: Trailing punctuation exposed by an unmatched ')' is stripped",
+            "(https://example.com/path.)\n\n(https://example.com/path,)\n\n(www.example.com/x.)\n\n(https://example.com/a&amp;).\n\n(https://example.org/path_(x).)\n",
+            "<p>(<a href=\"https://example.com/path\">https://example.com/path</a>.)</p>\n<p>(<a href=\"https://example.com/path\">https://example.com/path</a>,)</p>\n<p>(<a href=\"https://www.example.com/x\">www.example.com/x</a>.)</p>\n<p>(<a href=\"https://example.com/a\">https://example.com/a</a>&amp;).</p>\n<p>(<a href=\"https://example.org/path_(x)\">https://example.org/path_(x)</a>.)</p>\n",
+        ),
+        HugoCase(
             "tasklist 1",
             "- [ ] foo\n- [x] bar\n",
             "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> foo</li>\n<li><input checked=\"\" disabled=\"\" type=\"checkbox\"> bar</li>\n</ul>\n",
@@ -259,51 +304,6 @@ internal object HugoCases013 {
             "typographer 12: Closing quotation marks within boldfacing and italics",
             "***\"At first, things were not clear.\"***\n",
             "<p><em><strong>&ldquo;At first, things were not clear.&rdquo;</strong></em></p>\n",
-        ),
-        HugoCase(
-            "typographer 13: Plural possessives",
-            "John's dog is named Sam. The Smiths' dog is named Rover.\n",
-            "<p>John&rsquo;s dog is named Sam. The Smiths&rsquo; dog is named Rover.</p>\n",
-        ),
-        HugoCase(
-            "typographer 14: Links within quotation marks and parenthetical phrases",
-            "This is not difficult (see \"[Introduction to Hugo Templating](https://gohugo.io/templates/introduction/)\").\n",
-            "<p>This is not difficult (see &ldquo;<a href=\"https://gohugo.io/templates/introduction/\">Introduction to Hugo Templating</a>&rdquo;).</p>\n",
-        ),
-        HugoCase(
-            "typographer 15: Quotation marks within links",
-            "Apple's early Cairo font gave us [\"moof\" and the \"dogcow.\"](https://www.macworld.com/article/2926184/we-miss-you-clarus-the-dogcow.html)\n",
-            "<p>Apple&rsquo;s early Cairo font gave us <a href=\"https://www.macworld.com/article/2926184/we-miss-you-clarus-the-dogcow.html\">&ldquo;moof&rdquo; and the &ldquo;dogcow.&rdquo;</a></p>\n",
-        ),
-        HugoCase(
-            "typographer 16: Single closing quotation marks with slang/informalities",
-            "\"I'm not doin' that,\" Bill said with emphasis.\n",
-            "<p>&ldquo;I&rsquo;m not doin&rsquo; that,&rdquo; Bill said with emphasis.</p>\n",
-        ),
-        HugoCase(
-            "typographer 17: Closing single quotation marks in quotations-within-quotations",
-            "Janet said, \"When everything is 'breaking news,' nothing is 'breaking news.'\"\n",
-            "<p>Janet said, &ldquo;When everything is &lsquo;breaking news,&rsquo; nothing is &lsquo;breaking news.&rsquo;&rdquo;</p>\n",
-        ),
-        HugoCase(
-            "typographer 18: Opening single quotation marks for abbreviations",
-            "We're talking about the internet --- 'net for short. Let's rock 'n roll!\n",
-            "<p>We&rsquo;re talking about the internet &mdash; &rsquo;net for short. Let&rsquo;s rock &rsquo;n roll!</p>\n",
-        ),
-        HugoCase(
-            "typographer 19: Quotes in alt text",
-            "![Nice & day, **isn't** it?](https://example.com/image.jpg)\n",
-            "<p><img src=\"https://example.com/image.jpg\" alt=\"Nice &amp; day, isn&rsquo;t it?\"></p>\n",
-        ),
-        HugoCase(
-            "definition_list 1",
-            "Apple\n:   Pomaceous fruit of plants of the genus Malus in \nthe family Rosaceae.\n\nOrange\n:   The fruit of an evergreen tree of the genus Citrus.\n",
-            "<dl>\n<dt>Apple</dt>\n<dd>Pomaceous fruit of plants of the genus Malus in\nthe family Rosaceae.</dd>\n<dt>Orange</dt>\n<dd>The fruit of an evergreen tree of the genus Citrus.</dd>\n</dl>\n",
-        ),
-        HugoCase(
-            "definition_list 2",
-            "Apple\n:   Pomaceous fruit of plants of the genus Malus in \n    the family Rosaceae.\n:   An American computer company.\n\nOrange\n:   The fruit of an evergreen tree of the genus Citrus.\n",
-            "<dl>\n<dt>Apple</dt>\n<dd>Pomaceous fruit of plants of the genus Malus in\nthe family Rosaceae.</dd>\n<dd>An American computer company.</dd>\n<dt>Orange</dt>\n<dd>The fruit of an evergreen tree of the genus Citrus.</dd>\n</dl>\n",
         ),
     )
 }

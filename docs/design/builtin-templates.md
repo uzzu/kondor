@@ -136,6 +136,16 @@ The templates follow the reference's v0.171.1 embedded templates (2026-12-06). W
 
 `_funcs/get-page-images` now also looks for an image among the global resources (`assets/`). kondor has no global resources, so that part is left out.
 
+### Link and image render hooks
+
+In v0.171.1 the reference renders Markdown links and images with its embedded render hooks `_markup/render-link.html` and `_markup/render-image.html` whenever the site and its themes have none (`markup.goldmark.renderHooks.link.useEmbedded = "fallback"`). They are built-in templates here too:
+
+- kondormark calls a hook for each link, autolink and image with the destination and title as written in the source, the rendered text and the plain text (`RenderHooks`), and leaves goldmark's renderer for the rest.
+- The templates parse the destination with a port of Go's `net/url` (`parseUrl`, which now fails on what Go rejects, as `urls.Parse` does), turn `#fragment` into the page's own URL, and look the path up with `GetPage` and the page resources. The contextual escaper then writes `href` and `src` as the reference does: lowercase `%5c`, `#ZgotmplZ` for schemes other than `http`, `https` and `mailto`.
+- A site's or theme's `_markup/render-link.html` (or `_default/_markup/…`) replaces the built-in one; `useEmbedded = "never"` turns the built-in one off.
+- The global resources (`resources.Get`, `assets/`) are left out, as above.
+- `compat/markdown/gen-cases.py` writes the kondormark cases without the hooks, and the cases that the hooks change to core's `HugoHookCases`.
+
 ### Other changes found on the reference site
 
 - `.OutputFormats.Get` and `.Canonical` give an empty output format instead of nil when there is none, so `?.let` on them always runs.

@@ -6,6 +6,11 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases008 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
+            "spec 421 (Emphasis and strong emphasis)",
+            "**** is not an empty strong emphasis\n",
+            "<p>**** is not an empty strong emphasis</p>\n",
+        ),
+        HugoCase(
             "spec 422 (Emphasis and strong emphasis)",
             "**foo [bar](/url)**\n",
             "<p><strong>foo <a href=\"/url\">bar</a></strong></p>\n",
@@ -302,11 +307,6 @@ internal object HugoCases008 {
             "spec 480 (Emphasis and strong emphasis)",
             "**a<https://foo.bar/?q=**>\n",
             "<p>**a<a href=\"https://foo.bar/?q=**\">https://foo.bar/?q=**</a></p>\n",
-        ),
-        HugoCase(
-            "spec 481 (Emphasis and strong emphasis)",
-            "__a<https://foo.bar/?q=__>\n",
-            "<p>__a<a href=\"https://foo.bar/?q=__\">https://foo.bar/?q=__</a></p>\n",
         ),
     )
 }

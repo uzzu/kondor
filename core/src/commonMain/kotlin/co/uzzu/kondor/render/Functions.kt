@@ -16,6 +16,8 @@ import co.uzzu.kondor.template.Values
 import co.uzzu.kondor.template.html.HtmlEntities
 import co.uzzu.kondor.time.DatePattern
 import co.uzzu.kondor.time.GoTime
+import co.uzzu.kondor.url.GoUrl
+import co.uzzu.kondor.url.GoUrlException
 import co.uzzu.kondor.url.Urls
 
 /** The template functions available to layouts, following the reference implementation's behavior. */
@@ -426,42 +428,41 @@ class Functions(private val rs: RenderSite) {
     }
 }
 
-/** A parsed URL, as returned by `urls.Parse`. */
-class UrlObject(private val parts: Map<String, Any?>, private val text: String) : TemplateObject {
+/** A parsed URL, as returned by `urls.Parse`: Go's url.URL. */
+class UrlObject(val url: GoUrl) : TemplateObject {
     override val typeName: String get() = "*url.URL"
 
-    override fun member(name: String): TemplateFunction? =
-        when {
-            name in parts -> {
-                TemplateFunction { parts[name] }
-            }
-            name == "String" -> {
-                TemplateFunction { text }
-            }
-            else -> {
-                null
-            }
+    @Suppress("CyclomaticComplexMethod")
+    override fun member(name: String): TemplateFunction? {
+        val value: () -> Any? = when (name) {
+            "Scheme" -> { { url.scheme } }
+            "Opaque" -> { { url.opaque } }
+            "Host" -> { { url.host } }
+            "Path" -> { { url.path } }
+            "RawPath" -> { { url.rawPath } }
+            "RawQuery" -> { { url.rawQuery } }
+            "ForceQuery" -> { { url.forceQuery } }
+            "Fragment" -> { { url.fragment } }
+            "RawFragment" -> { { url.rawFragment } }
+            "String" -> { { url.toString() } }
+            "EscapedPath" -> { { url.escapedPath() } }
+            "EscapedFragment" -> { { url.escapedFragment() } }
+            "IsAbs" -> { { url.isAbs } }
+            "Hostname" -> { { url.hostname } }
+            "Port" -> { { url.port } }
+            else -> { return null }
         }
+        return TemplateFunction { value() }
+    }
 
-    override fun toString(): String = text
+    override fun toString(): String = url.toString()
 
     companion object {
-        private val Pattern = Regex("^(?:([a-zA-Z][a-zA-Z0-9+.-]*):)?(?://([^/?#]*))?([^?#]*)(?:\\?([^#]*))?(?:#(.*))?$")
-
-        fun parse(s: String): UrlObject {
-            val m = Pattern.matchEntire(s)
-            val g = m?.groupValues?.drop(1) ?: listOf("", "", s, "", "")
-            val (scheme, host, path) = g
-            return UrlObject(
-                mapOf(
-                    "Scheme" to scheme.lowercase(),
-                    "Host" to host,
-                    "Path" to path,
-                    "RawQuery" to g[g.lastIndex - 1],
-                    "Fragment" to g.last(),
-                ),
-                s,
-            )
+        /** Go's url.Parse; a URL it rejects stops the template, as in the reference. */
+        fun parse(s: String): UrlObject = try {
+            UrlObject(GoUrl.parse(s))
+        } catch (e: GoUrlException) {
+            throw TemplateException(e.message.orEmpty(), e)
         }
     }
 }

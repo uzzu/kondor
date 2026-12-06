@@ -1,0 +1,8 @@
+${ /* The reference's embedded link render hook. kondor has no assets, so there is no resources.Get. */ }
+${ val u = parseUrl(context.destination) }
+${ val path = u.path.removePrefix("./") }
+${ val target = if (u.string.isNotEmpty() && !u.isAbs) context.pageInner.getPage(path) ?: context.pageInner.resources.get(path) else null }
+${ val query = if (u.rawQuery.isNotEmpty()) "?" + u.rawQuery else "" }
+${ val fragment = if (u.escapedFragment.isNotEmpty()) "#" + u.escapedFragment else "" }
+${ val href = if (context.destination.startsWith("#")) context.pageInner.relPermalink + "#" + u.escapedFragment else if (target != null) target.relPermalink + query + fragment else u.string }
+<a href="${href}"${ context.title.takeIf { it.isNotEmpty() }?.let { title="${it}"} }>${context.text}</a>

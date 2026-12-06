@@ -30,6 +30,8 @@ class TemplateStore(
 
     private val kotlinTemplates = KotlinTemplates()
 
+    private val siteNames: Set<String> = layouts.keys
+
     private val sources: Map<String, Source> = LinkedHashMap<String, Source>().apply {
         for ((name, text) in layouts) {
             val compiled = kotlinTemplates.compile(name, text)
@@ -95,6 +97,19 @@ class TemplateStore(
             r.value
         }
     }
+
+    /**
+     * The render hook template for [kind] (`link`, `image`): the site's or a theme's, else the built-in one
+     * unless [useEmbedded] is false. Null when there is none.
+     */
+    fun renderHook(kind: String, useEmbedded: Boolean): String? {
+        val names = listOf("_markup/render-$kind.html", "_default/_markup/render-$kind.html")
+        return names.firstOrNull { it in siteNames && it in plain }
+            ?: names.firstOrNull { useEmbedded && it in plain }
+    }
+
+    /** Runs the template [name], which needs no base template, such as a render hook. */
+    fun execute(name: String, context: Any?): String = main.execute(name, context)
 
     /** Runs a shortcode template. */
     fun shortcode(name: String, context: Any?): String {

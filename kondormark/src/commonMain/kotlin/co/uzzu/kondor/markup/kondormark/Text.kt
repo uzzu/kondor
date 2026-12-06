@@ -187,6 +187,9 @@ internal interface Reader {
 
     fun advanceLine()
 
+    /** Moves to the end of the line: onto its newline if it has one, else past its last character. */
+    fun advanceToEol()
+
     /** Skips spaces, also over line ends, and returns how many were skipped. */
     fun skipSpaces(): Int {
         var chars = 0
@@ -402,6 +405,27 @@ internal class SourceReader(override val source: String) : Reader {
         }
     }
 
+    override fun advanceToEol() {
+        if (pos.start >= sourceLength) {
+            return
+        }
+        lineOffset = -1
+        var i = -1
+        val peeked = peekedLine
+        if (peeked != null) {
+            pos = pos.copy(start = pos.start + peeked.length - pos.padding - 1)
+            if (source[pos.start] == '\n') {
+                i = 0
+            }
+        }
+        if (i == -1) {
+            i = source.indexOf('\n', pos.start).let { if (it < 0) { -1 } else { it - pos.start } }
+        }
+        peekedLine = null
+        pos = if (i != -1) { pos.copy(start = pos.start + i) } else { pos.copy(start = sourceLength) }
+        pos = pos.copy(padding = 0)
+    }
+
     override fun advanceLine() {
         lineOffset = -1
         peekedLine = null
@@ -560,6 +584,12 @@ internal class BlockReader(override val source: String, segments: Segments?) : R
             }
             k--
         }
+    }
+
+    override fun advanceToEol() {
+        lineOffset = -1
+        val c = source[pos.stop - 1]
+        pos = if (c == '\n') { pos.copy(start = pos.stop - 1, padding = 0) } else { pos.copy(start = pos.stop, padding = 0) }
     }
 
     override fun advanceLine() {

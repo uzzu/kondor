@@ -5,6 +5,7 @@ import co.uzzu.kondor.content.Page
 import co.uzzu.kondor.content.PageKind
 import co.uzzu.kondor.content.Site
 import co.uzzu.kondor.markup.MarkdownRenderer
+import co.uzzu.kondor.markup.kondormark.RenderHooks
 import co.uzzu.kondor.template.Params
 import co.uzzu.kondor.template.TemplateFunction
 import co.uzzu.kondor.template.TemplateObject
@@ -60,6 +61,16 @@ class RenderSite(
 
     private val contents = HashMap<Page, PageContent>()
 
+    private val hooks = PageRenderHooks(this)
+
+    private val pagesByContentPath: Map<String, Page> by lazy {
+        buildMap {
+            for (page in site.pages) {
+                getOrPut(contentTreePath(page)) { page }
+            }
+        }
+    }
+
     val siteObject: TemplateObject by lazy { SiteObject(this) }
 
     fun pageObject(page: Page): PageObject = objects.getOrPut(page) { PageObject(page, this) }
@@ -102,13 +113,70 @@ class RenderSite(
         return paths.relPermalink(page)
     }
 
+    /** The render hooks for the Markdown of [page]. */
+    fun renderHooks(page: PageObject): RenderHooks = hooks.forPage(page)
+
+    /**
+     * The reference's `GetPage` on [from]: [ref] is a content path, with or without the file extension,
+     * relative to the directory of [from] unless it starts with `/`.
+     */
+    fun getPage(ref: String, from: Page): PageObject? {
+        val trimmed = ref.replace('\\', '/').removeSuffix("/")
+        val r = trimmed.ifEmpty { "/" }
+        val found = when {
+            r.substringAfterLast('/').contains('.') -> {
+                getPageForRef(from, true, r)
+            }
+            r == "/" -> {
+                getPageForRef(from, false, "/_index.md")
+            }
+            r.endsWith("/index") -> {
+                getPageForRef(from, false, "$r/index.md") ?: getPageForRef(from, false, "$r.md")
+            }
+            else -> {
+                getPageForRef(from, false, "$r.md")
+            }
+        }
+        return found?.let { pageObject(it) }
+    }
+
+    private fun getPageForRef(from: Page, hadExtension: Boolean, ref: String): Page? {
+        val candidates = buildList {
+            if (!ref.startsWith("/")) {
+                add(joinPath(baseDir(from, hadExtension && ref.startsWith("../")), ref))
+                val source = from.sourcePath
+                if (hadExtension && source != null) {
+                    // The file next to the page's own file.
+                    add(joinPath("/" + source.substringBeforeLast('/', ""), ref))
+                }
+            }
+            // A path starting with "." is relative to the page only.
+            if (!ref.startsWith(".")) {
+                add(ref)
+            }
+        }
+        return candidates.firstNotNullOfOrNull { pagesByContentPath[normalizeContentPath(it)] }
+    }
+
+    /** The directory that a relative `GetPage` starts from: a list page's own, else the one holding the page. */
+    private fun baseDir(page: Page, ownDir: Boolean): String {
+        val source = page.sourcePath
+        if (page.kind != PageKind.PAGE || source == null) {
+            return contentTreePath(page)
+        }
+        val dir = "/" + source.substringBeforeLast('/', "")
+        val bundle = source.substringAfterLast('/').substringBeforeLast('.') == "index"
+        return if (bundle && !ownDir) { dir.substringBeforeLast('/').ifEmpty { "/" } } else { dir }
+    }
+
     fun content(page: PageObject): PageContent = contents.getOrPut(page.page) {
         ContentPipeline(this, markdown).render(page)
     }
 
     /** Renders [text] as Markdown; a single paragraph comes back without its `<p>`, as the reference does. */
     fun markdownify(text: String): String {
-        val html = markdown.render(text).trim()
+        // As in the reference, links are resolved from the home page.
+        val html = markdown.render(text, renderHooks(pageObject(site.home))).trim()
         val wrapped = html.startsWith("<p>") && html.endsWith("</p>")
         val inner = html.removePrefix("<p>").removeSuffix("</p>")
         return if (wrapped && "<p>" !in inner) { inner } else { html }

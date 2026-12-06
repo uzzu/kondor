@@ -6,6 +6,11 @@ package co.uzzu.kondor.markup.kondormark
 internal object HugoCases011 {
     val cases: List<HugoCase> = listOf(
         HugoCase(
+            "spec 601 (Autolinks)",
+            "<localhost:5001/foo>\n",
+            "<p><a href=\"localhost:5001/foo\">localhost:5001/foo</a></p>\n",
+        ),
+        HugoCase(
             "spec 602 (Autolinks)",
             "<https://foo.bar/baz bim>\n",
             "<p>&lt;https://foo.bar/baz bim&gt;</p>\n",
@@ -130,13 +135,13 @@ internal object HugoCases011 {
             "spec 625 (Raw HTML)",
             "foo <!-- this is a --\ncomment - with hyphens -->\n",
             "<p>foo <!-- this is a --\ncomment - with hyphens --></p>\n",
-            "<p>foo <!-- raw HTML omitted --></p>\n",
+            "<p>foo </p>\n",
         ),
         HugoCase(
             "spec 626 (Raw HTML)",
             "foo <!--> foo -->\n\nfoo <!---> foo -->\n",
             "<p>foo <!--> foo &ndash;&gt;</p>\n<p>foo <!---> foo &ndash;&gt;</p>\n",
-            "<p>foo <!-- raw HTML omitted --> foo &ndash;&gt;</p>\n<p>foo <!-- raw HTML omitted --> foo &ndash;&gt;</p>\n",
+            "<p>foo  foo &ndash;&gt;</p>\n<p>foo  foo &ndash;&gt;</p>\n",
         ),
         HugoCase(
             "spec 627 (Raw HTML)",
@@ -314,11 +319,6 @@ internal object HugoCases011 {
             "extra 8",
             "[]()\n",
             "<p><a href=\"\"></a></p>\n",
-        ),
-        HugoCase(
-            "extra 9",
-            "[daß] is the old german spelling of [dass]\n\n[daß]: www.das-dass.de\n",
-            "<p><a href=\"www.das-dass.de\">daß</a> is the old german spelling of <a href=\"www.das-dass.de\">dass</a></p>\n",
         ),
     )
 }

@@ -1,0 +1,8 @@
+${ /* The reference's embedded image render hook. kondor has no assets, so there is no resources.Get, and Markdown gives images no attributes. */ }
+${ val u = parseUrl(context.destination) }
+${ val path = u.path.removePrefix("./") }
+${ val target = if (!u.isAbs) context.pageInner.resources.get(path) else null }
+${ val query = if (u.rawQuery.isNotEmpty()) "?" + u.rawQuery else "" }
+${ val fragment = if (u.escapedFragment.isNotEmpty()) "#" + u.escapedFragment else "" }
+${ val src = if (target != null) target.relPermalink + query + fragment else u.string }
+<img src="${src}" alt="${context.plainText}"${ context.title.takeIf { it.isNotEmpty() }?.let { title="${it}"} }>

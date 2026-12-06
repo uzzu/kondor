@@ -299,9 +299,6 @@ internal object LinkifyParser : InlineParser {
         if (m != null && m[0] != 0) {
             m = null
         }
-        if (m != null) {
-            trimUrlEnd(line, m)
-        }
         if (m == null) {
             if (line.isNotEmpty() && isPunct(line[0])) {
                 return null
@@ -329,14 +326,7 @@ internal object LinkifyParser : InlineParser {
         if (consumes != 0) {
             mergeOrAppendTextSegment(parent, segment.withStop(segment.start + 1))
         }
-        var i = m[1] - 1
-        while (i > 0) {
-            if (line[i] !in "?!.,:*_~") {
-                break
-            }
-            i--
-        }
-        i++
+        val i = trimLinkEnd(line, m[1])
         consumes += i
         block.advance(consumes)
         val link = AutoLink(typ, TextNode(Segment(start, start + i)))
@@ -344,37 +334,39 @@ internal object LinkifyParser : InlineParser {
         return link
     }
 
-    private fun trimUrlEnd(line: String, m: IntArray) {
-        val lastChar = line[m[1] - 1]
-        if (lastChar == '.') {
-            m[1]--
-        } else if (lastChar == ')') {
-            var closing = 0
-            for (i in m[1] - 1 downTo m[0]) {
-                if (line[i] == ')') {
-                    closing++
-                } else if (line[i] == '(') {
-                    closing--
-                }
-            }
-            if (closing > 0) {
-                m[1] -= closing
-            }
-        } else if (lastChar == ';') {
-            var i = m[1] - 2
-            while (i >= m[0]) {
-                if (isAlphaNumeric(line[i])) {
+    /** GFM's trailing punctuation rules: where the link that the match ends at [end] really ends. */
+    private fun trimLinkEnd(line: String, end: Int): Int {
+        val opening = line.substring(0, end).count { it == '(' }
+        var closing = line.substring(0, end).count { it == ')' }
+        var i = end
+        while (i > 1) {
+            when (line[i - 1]) {
+                '?', '!', '.', ',', ':', '*', '_', '~' -> {
                     i--
-                    continue
                 }
-                break
-            }
-            if (i != m[1] - 2) {
-                if (line[i] == '&') {
-                    m[1] -= m[1] - i
+                ')' -> {
+                    if (closing <= opening) {
+                        return i
+                    }
+                    closing--
+                    i--
+                }
+                ';' -> {
+                    var j = i - 2
+                    while (j > 0 && isAlphaNumeric(line[j])) {
+                        j--
+                    }
+                    if (j == i - 2 || line[j] != '&') {
+                        return i
+                    }
+                    i = j
+                }
+                else -> {
+                    return i
                 }
             }
         }
+        return i
     }
 }
 

@@ -58,7 +58,7 @@ internal object HugoCases002 {
         HugoCase(
             "spec 71 (ATX headings)",
             "## foo ##\n  ###   bar    ###\n",
-            "<h2 id=\"foo\">foo</h2>\n<h3 id=\"bar\">bar   </h3>\n",
+            "<h2 id=\"foo\">foo</h2>\n<h3 id=\"bar\">bar</h3>\n",
         ),
         HugoCase(
             "spec 72 (ATX headings)",
@@ -98,7 +98,7 @@ internal object HugoCases002 {
         HugoCase(
             "spec 79 (ATX headings)",
             "## \n#\n### ###\n",
-            "<h2 id=\"heading\"></h2>\n<h1 id=\"heading-1\"></h1>\n<h3 id=\"heading-2\"></h3>\n",
+            "<h2></h2>\n<h1></h1>\n<h3></h3>\n",
         ),
         HugoCase(
             "spec 80 (Setext headings)",

@@ -407,7 +407,7 @@ private fun resolveNumericReferences(source: String): String {
     return sb.toString()
 }
 
-private fun resolveEntityNames(source: String): String {
+internal fun resolveEntityNames(source: String): String {
     val sb = StringBuilder(source.length)
     var n = 0
     var i = 0

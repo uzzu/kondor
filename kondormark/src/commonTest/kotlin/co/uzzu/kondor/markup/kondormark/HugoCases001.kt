@@ -175,7 +175,7 @@ internal object HugoCases001 {
         HugoCase(
             "spec 34 (Entity and numeric character references)",
             "``` f&ouml;&ouml;\nfoo\n```\n",
-            "<pre tabindex=\"0\"><code class=\"language-f&ouml;&ouml;\" data-lang=\"f&ouml;&ouml;\">foo\n</code></pre>",
+            "<pre tabindex=\"0\"><code class=\"language-f&amp;ouml;&amp;ouml;\" data-lang=\"f&amp;ouml;&amp;ouml;\">foo\n</code></pre>",
         ),
         HugoCase(
             "spec 35 (Entity and numeric character references)",

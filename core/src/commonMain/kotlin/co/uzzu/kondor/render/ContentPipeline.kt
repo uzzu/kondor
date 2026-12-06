@@ -15,7 +15,7 @@ class ContentPipeline(private val rs: RenderSite, private val markdown: Markdown
         val source = page.page.body
         val replaced = extract(page, source, 0)
         val (body, hasDivider) = replaceDivider(replaced.text)
-        val html = markdown.render(body)
+        val html = markdown.render(body, rs.renderHooks(page))
         val expanded = expandTokens(html) { token ->
             val call = replaced.calls[token] ?: throw TemplateException("unknown shortcode token $token")
             renderShortcode(call, page, null)

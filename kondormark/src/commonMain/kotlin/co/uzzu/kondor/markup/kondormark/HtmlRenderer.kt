@@ -23,8 +23,9 @@ val PlainCodeBlockRenderer = CodeBlockRenderer { code, lang, _ ->
     buildString {
         append("<pre tabindex=\"0\"><code")
         if (lang.isNotEmpty()) {
-            append(" class=\"language-").append(lang).append('"')
-            append(" data-lang=\"").append(lang).append('"')
+            val escaped = escapeGoHtml(lang)
+            append(" class=\"language-").append(escaped).append('"')
+            append(" data-lang=\"").append(escaped).append('"')
         }
         append('>')
         append(escapeGoHtml(code))
@@ -66,6 +67,7 @@ internal class HtmlRenderer(
     private val unsafe: Boolean,
     private val codeBlocks: CodeBlockRenderer,
     private val linkifyProtocol: String = "https",
+    private val hooks: RenderHooks = RenderHooks(),
 ) {
     private val w = StringBuilder(source.length * 2)
     private val tables = ArrayDeque<TableData>()
@@ -143,7 +145,7 @@ internal class HtmlRenderer(
                     for (i in 0 until n.segments.len) {
                         w.append(n.segments.at(i).value(source))
                     }
-                } else {
+                } else if (!isHtmlComment(n.segments.at(0).value(source))) {
                     w.append("<!-- raw HTML omitted -->")
                 }
             }
@@ -286,18 +288,21 @@ internal class HtmlRenderer(
                 for (i in 0 until n.lines.len) {
                     secureWrite(n.lines.at(i).value(source))
                 }
-            } else {
+            } else if (!isHtmlComment(n.lines.at(0).value(source))) {
                 w.append("<!-- raw HTML omitted -->\n")
             }
         } else if (n.hasClosure) {
             if (unsafe) {
                 secureWrite(n.closureLine.value(source))
-            } else {
+            } else if (!isHtmlComment(n.lines.at(0).value(source))) {
                 w.append("<!-- raw HTML omitted -->\n")
             }
         }
         return WalkStatus.Continue
     }
+
+    /** Hugo leaves out HTML comments without a trace when raw HTML is not allowed. */
+    private fun isHtmlComment(text: CharSequence): Boolean = text.length > 4 && text.startsWith("<!--")
 
     private fun list(n: ListNode, entering: Boolean): WalkStatus {
         val tag = if (n.isOrdered) { "ol" } else { "ul" }
@@ -317,14 +322,20 @@ internal class HtmlRenderer(
         if (!entering) {
             return WalkStatus.Continue
         }
-        w.append("<a href=\"")
         var url = n.url(source)
         val protocol = n.protocol
         if (!protocol.isNullOrEmpty() && protocol != linkifyProtocol) {
             url = linkifyProtocol + url.substring(protocol.length)
         }
         val label = n.label(source)
-        if (n.autoLinkType == AutoLinkType.Email && !url.lowercase().startsWith("mailto:")) {
+        val mailto = n.autoLinkType == AutoLinkType.Email && !url.lowercase().startsWith("mailto:")
+        val hook = hooks.link
+        if (hook != null) {
+            w.append(hook(LinkContext(if (mailto) { "mailto:$url" } else { url }, "", label, label)))
+            return WalkStatus.Continue
+        }
+        w.append("<a href=\"")
+        if (mailto) {
             w.append("mailto:")
         }
         w.append(escapeHtml(urlEscape(url, false)))
@@ -358,6 +369,13 @@ internal class HtmlRenderer(
     }
 
     private fun image(n: Image, entering: Boolean): WalkStatus {
+        val hook = hooks.image
+        if (hook != null) {
+            return hooked(entering) { text ->
+                val plain = textPlain(n, source)
+                hook(LinkContext(n.destination.orEmpty(), n.title.orEmpty(), text, plain, n.attributes.orEmpty()))
+            }
+        }
         if (!entering) {
             return WalkStatus.Continue
         }
@@ -376,6 +394,12 @@ internal class HtmlRenderer(
     }
 
     private fun link(n: Link, entering: Boolean): WalkStatus {
+        val hook = hooks.link
+        if (hook != null) {
+            return hooked(entering) { text ->
+                hook(LinkContext(n.destination.orEmpty(), n.title.orEmpty(), text, textPlain(n, source)))
+            }
+        }
         if (entering) {
             w.append("<a href=\"").append(destination(n.destination)).append('"')
             val title = n.title
@@ -388,6 +412,19 @@ internal class HtmlRenderer(
         } else {
             w.append("</a>")
         }
+        return WalkStatus.Continue
+    }
+
+    /** Renders the children of a node as usual, then replaces them with what [render] makes of their HTML. */
+    private fun hooked(entering: Boolean, render: (String) -> String): WalkStatus {
+        if (entering) {
+            marks.addLast(w.length)
+            return WalkStatus.Continue
+        }
+        val start = marks.removeLast()
+        val text = w.substring(start)
+        w.setLength(start)
+        w.append(render(text))
         return WalkStatus.Continue
     }
 
@@ -440,19 +477,22 @@ internal class HtmlRenderer(
             return WalkStatus.Continue
         }
         val t = tables.removeLast()
-        w.append("<table>\n  <thead>")
+        w.append("<table>").append(indented(1)).append("<thead>")
         tableRows(t.head, "th")
-        w.append("\n  </thead>\n  <tbody>")
+        w.append(indented(1)).append("</thead>").append(indented(1)).append("<tbody>")
         tableRows(t.body, "td")
-        w.append("\n  </tbody>\n").append("</table>\n")
+        w.append(indented(1)).append("</tbody>\n</table>\n")
         return WalkStatus.Continue
     }
 
+    /** A line break and [tabs] tabs, as Hugo's table render hook indents its lines. */
+    private fun indented(tabs: Int): String = "\n" + "\t".repeat(tabs)
+
     private fun tableRows(rows: List<List<Pair<String, Alignment>>>, tag: String) {
         for (row in rows) {
-            w.append("\n      <tr>")
+            w.append(indented(3)).append("<tr>")
             for ((text, alignment) in row) {
-                w.append("\n          <").append(tag)
+                w.append(indented(5)).append("<").append(tag)
                 val align = when (alignment) {
                     Alignment.Left -> { "left" }
                     Alignment.Right -> { "right" }
@@ -464,7 +504,7 @@ internal class HtmlRenderer(
                 }
                 w.append('>').append(text).append("</").append(tag).append('>')
             }
-            w.append("\n      </tr>")
+            w.append(indented(3)).append("</tr>")
         }
     }
 

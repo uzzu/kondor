@@ -5,5 +5,5 @@ object Kondor {
     const val Version = BuildInfo.Version
 
     /** The Hugo version kondor is compatible with. */
-    const val HugoCompatVersion = "0.139.3"
+    const val HugoCompatVersion = "0.171.1"
 }

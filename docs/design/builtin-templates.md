@@ -136,6 +136,12 @@ The templates follow the reference's v0.171.1 embedded templates (2026-12-06). W
 
 `_funcs/get-page-images` now also looks for an image among the global resources (`assets/`). kondor has no global resources, so that part is left out.
 
+### Other changes found on the reference site
+
+- `.OutputFormats.Get` and `.Canonical` give an empty output format instead of nil when there is none, so `?.let` on them always runs.
+- With `uglyUrls`, the home page, sections and taxonomies are `index.html` in their directory (`/post/index.html`), since v0.148.
+- `_default/` is read as the top level of `layouts/`, so `_default/rss.xml` wins over a `rss.xml` next to it.
+
 ## What this does not do
 
 Layouts in the Kotlin-style syntax are compiled to Go template text, which the Go template parser reads and the Go template executor runs. After step 6 no template is written in the Go syntax, but that parser and executor stay as kondor's internal engine. Replacing them would mean moving the contextual HTML escaper onto the Kotlin-style syntax tree, which is a separate step.

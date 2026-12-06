@@ -95,7 +95,8 @@ class RenderSite(
             return "/404.html"
         }
         if (format == OutputFormatSpec.Rss) {
-            val dir = paths.relPermalink(page).removeSuffix(".html").removeSuffix("/").removePrefix("/")
+            val dir = paths.relPermalink(page)
+                .removeSuffix("index.html").removeSuffix(".html").removeSuffix("/").removePrefix("/")
             return if (dir.isEmpty()) { "/index.xml" } else { "/$dir/index.xml" }
         }
         return paths.relPermalink(page)

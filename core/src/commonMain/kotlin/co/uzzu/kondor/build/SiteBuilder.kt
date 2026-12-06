@@ -121,10 +121,21 @@ class SiteBuilder(
     }
 
     /** The layouts under [dir], keyed by their `/`-separated relative paths. */
-    private fun layoutsIn(dir: Path): Map<String, String> =
-        fs.listFilesRecursively(dir)
+    private fun layoutsIn(dir: Path): Map<String, String> {
+        val layouts = fs.listFilesRecursively(dir)
             .filter { rel -> rel.split('/').none { it.startsWith(".") } }
-            .associateWith { rel -> fs.readText(Path(dir, rel)).removePrefix("\uFEFF") }
+            .associateWithTo(LinkedHashMap()) { rel -> fs.readText(Path(dir, rel)).removePrefix("\uFEFF") }
+        // The reference reads `_default/` as the top level, so `_default/rss.xml` replaces a
+        // `rss.xml` next to it.
+        val defaults = layouts.filterKeys { it.startsWith("_default/") }
+        for ((name, text) in defaults) {
+            val top = name.removePrefix("_default/")
+            if ('/' !in top && top in layouts) {
+                layouts[top] = text
+            }
+        }
+        return layouts
+    }
 
     /** Copies every file under [from] to the same place under [to]; returns their relative paths. */
     private fun copyTree(from: Path, to: Path): List<String> =

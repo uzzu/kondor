@@ -138,12 +138,12 @@ class SiteBuilderTest {
                 setOf(
                     "index.html", "index.xml", "404.html", "sitemap.xml",
                     "about.html",
-                    "post.html", "post/index.xml", "post/a.html", "post/b.html",
+                    "post/index.html", "post/index.xml", "post/a.html", "post/b.html",
                     "blog/2020/a.html",
-                    "tags.html", "tags/index.xml",
+                    "tags/index.html", "tags/index.xml",
                     "tags/android-kotlin.html", "tags/android-kotlin/index.xml",
                     "tags/kotlin.html", "tags/kotlin/index.xml",
-                    "categories.html", "categories/index.xml",
+                    "categories/index.html", "categories/index.xml",
                     "images/x.png", "css/s.css",
                 ),
                 files,
@@ -165,10 +165,10 @@ class SiteBuilderTest {
             assertTrue(single.contains("<article><p>Hello</p>"), single)
             val home = read("index.html")
             assertTrue(home.contains(Regex("""\t<meta name="generator" content="kondor [^"]*">\n</head>""")), home)
-            assertTrue(home.contains("""<a href="/about.html">About</a><a href="/post.html">Posts</a>"""), home)
-            assertTrue(read("tags.html").contains("<h1>Tags</h1>"))
+            assertTrue(home.contains("""<a href="/about.html">About</a><a href="/post/index.html">Posts</a>"""), home)
+            assertTrue(read("tags/index.html").contains("<h1>Tags</h1>"))
             assertTrue(read("tags/android-kotlin.html").contains("<h1>Android, Kotlin</h1>"))
-            assertTrue(read("post.html").contains("<h1>Posts</h1>"))
+            assertTrue(read("post/index.html").contains("<h1>Posts</h1>"))
             assertTrue(read("404.html").contains("<body>gone: 404 Page not found</body>"), read("404.html"))
             assertTrue(read("index.xml").contains("<link>https://example.com/post/a.html</link>"), read("index.xml"))
         }

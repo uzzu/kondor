@@ -1,57 +1,57 @@
 <meta property="og:url" content="${context.permalink}">
 ${ site.title.ifEmpty { site.params["title"] ?: "" }.plainify().takeIf { it.isNotEmpty() }?.let {
-  <meta property="og:site_name" content="${it}">
+	<meta property="og:site_name" content="${it}">
 } }
 ${ context.title.ifEmpty { site.title }.ifEmpty { site.params["title"] ?: "" }.plainify().takeIf { it.isNotEmpty() }?.let {
-  <meta property="og:title" content="${it}">
+	<meta property="og:title" content="${it}">
 } }
 ${ context.description.ifEmpty { context.summary }.ifEmpty { site.params["description"] ?: "" }.plainify().htmlUnescape().takeIf { it.isNotEmpty() }?.let {
-  <meta property="og:description" content="${trim(it, "\n\r\t ")}">
+	<meta property="og:description" content="${trim(it, "\n\r\t ")}">
 } }
-${ (context.params["locale"] ?: "").ifEmpty { site.language.languageCode }.takeIf { it.isNotEmpty() }?.let {
-  <meta property="og:locale" content="${it.replace("-", "_")}">
+${ (context.params["locale"] ?: "").ifEmpty { site.language.locale }.takeIf { it.isNotEmpty() }?.let {
+	<meta property="og:locale" content="${it.replace("-", "_")}">
 } }
 ${ if (context.isPage) {
-  <meta property="og:type" content="article">
-  ${ context.section.takeIf { it.isNotEmpty() }?.let {
-    <meta property="article:section" content="${it}">
-  } }
-  ${ val iso8601 = "yyyy-MM-dd'T'HH:mm:ssxxx" }
-  ${ if (!context.publishDate.isZero) {
-    <meta property="article:published_time" ${safeHtmlAttr("content=\"${context.publishDate.format(iso8601)}\"")}>
-  } }
-  ${ if (!context.lastmod.isZero) {
-    <meta property="article:modified_time" ${safeHtmlAttr("content=\"${context.lastmod.format(iso8601)}\"")}>
-  } }
-  ${ for (tag in context.getTerms("tags").take(6)) {
-    <meta property="article:tag" content="${tag.title.plainify()}">
-  } }
+	<meta property="og:type" content="article">
+	${ context.section.takeIf { it.isNotEmpty() }?.let {
+		<meta property="article:section" content="${it}">
+	} }
+	${ val iso8601 = "yyyy-MM-dd'T'HH:mm:ssxxx" }
+	${ if (!context.publishDate.isZero) {
+		<meta property="article:published_time" ${safeHtmlAttr("content=\"${context.publishDate.format(iso8601)}\"")}>
+	} }
+	${ if (!context.lastmod.isZero) {
+		<meta property="article:modified_time" ${safeHtmlAttr("content=\"${context.lastmod.format(iso8601)}\"")}>
+	} }
+	${ for (tag in context.getTerms("tags").take(6)) {
+		<meta property="article:tag" content="${tag.title.plainify()}">
+	} }
 } else {
-  <meta property="og:type" content="website">
+	<meta property="og:type" content="website">
 } }
 ${ for (img in partial("_funcs/get-page-images", context).take(6)) {
-    <meta property="og:image" content="${img.permalink}">
+		<meta property="og:image" content="${img.permalink}">
 } }
 ${ for (audio in (context.params["audio"] ?: listOf()).take(6)) {
-    <meta property="og:audio" content="${absUrl(audio)}">
+		<meta property="og:audio" content="${absUrl(audio)}">
 } }
 ${ for (video in (context.params["videos"] ?: listOf()).take(6)) {
-    <meta property="og:video" content="${absUrl(video)}">
+		<meta property="og:video" content="${absUrl(video)}">
 } }
 ${ for (series in context.getTerms("series")) {
-  ${ for (p in series.pages.take(7)) {
-    ${ if (p != context) {
-      <meta property="og:see_also" content="${p.permalink}">
-    } }
-  } }
+	${ for (p in series.pages.take(7)) {
+		${ if (p != context) {
+			<meta property="og:see_also" content="${p.permalink}">
+		} }
+	} }
 } }
 ${ val social = site.params["social"] }
 ${ if (social is Map) {
-  ${ val appId = social["facebook_app_id"] }
-  ${ val admin = social["facebook_admin"] }
-  ${ if (appId != null && appId != "") {
-      <meta property="fb:app_id" content="${appId}">
-  } else if (admin != null && admin != "") {
-        <meta property="fb:admins" content="${admin}">
-  } }
+	${ val appId = social["facebook_app_id"] }
+	${ val admin = social["facebook_admin"] }
+	${ if (appId != null && appId != "") {
+			<meta property="fb:app_id" content="${appId}">
+	} else if (admin != null && admin != "") {
+				<meta property="fb:admins" content="${admin}">
+	} }
 } }

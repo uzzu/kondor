@@ -284,6 +284,9 @@ class PageObject(val page: Page, private val site: RenderSite) : TemplateObject 
                     formats.firstOrNull { it.format.name == wanted }
                 }
             }
+            "Canonical" -> {
+                TemplateFunction { formats.firstOrNull { it.format.rel == "canonical" } }
+            }
             else -> {
                 null
             }

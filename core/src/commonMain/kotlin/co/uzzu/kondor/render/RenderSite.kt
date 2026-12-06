@@ -48,7 +48,8 @@ class RenderSite(
     val language: TemplateObject = SimpleObject.of(
         "langs.Language",
         mapOf(
-            "LanguageCode" to config.languageCode.ifEmpty { "en" },
+            "LanguageCode" to config.effectiveLocale,
+            "Locale" to config.effectiveLocale,
             "Lang" to "en",
             "LanguageName" to "",
             "LanguageDirection" to "",
@@ -157,7 +158,7 @@ class SiteObject(private val rs: RenderSite) : TemplateObject {
             TemplateFunction { rs.params }
         }
         "LanguageCode" -> {
-            TemplateFunction { config.languageCode.ifEmpty { "en" } }
+            TemplateFunction { config.effectiveLocale }
         }
         "Language" -> {
             TemplateFunction { rs.language }

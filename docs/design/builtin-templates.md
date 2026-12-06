@@ -121,6 +121,21 @@ The maps that `_funcs/get-page-images` returns have camelCase keys (`permalink`,
 
 `compat-export` writes `val`, and `return` as the last statement of a partial (the only `return` Hugo v0.139 takes). It keeps failing on `is`, `parseUrl` and `xmlEscape` in a site's own layouts until a site needs them. The built-in templates are never exported, since the reference uses its own.
 
+## Following Hugo v0.171.1
+
+The templates follow the reference's v0.171.1 embedded templates (2026-12-06). What changed in the output:
+
+- The templates were reformatted: tabs instead of spaces, and the RSS feed keeps the blank lines its `with` blocks leave.
+- `alias.html` takes its `<link>` from `.OutputFormats.Canonical` and no longer has `<meta name="robots" content="noindex">`.
+- Languages have a `locale` (`site.language.locale`), which the templates use instead of `languageCode`. The `locale` config key sets it, falling back to `languageCode`, then the language.
+- The sitemap lists a translated page's links with `allTranslations`.
+- `plainify` gives HTML only for HTML input, so `&` in a page title is `&amp;` in `og:title`.
+- The generator meta tag goes before `</head>` instead of after `<head>`.
+- Pages that tie on weight, date and link title are ordered by their normalized path.
+- The built-in `gist` shortcode is removed: calling it stops the build with the reference's message. A site that wants it keeps it as its own shortcode.
+
+`_funcs/get-page-images` now also looks for an image among the global resources (`assets/`). kondor has no global resources, so that part is left out.
+
 ## What this does not do
 
 Layouts in the Kotlin-style syntax are compiled to Go template text, which the Go template parser reads and the Go template executor runs. After step 6 no template is written in the Go syntax, but that parser and executor stay as kondor's internal engine. Replacing them would mean moving the contextual HTML escaper onto the Kotlin-style syntax tree, which is a separate step.

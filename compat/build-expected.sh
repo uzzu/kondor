@@ -6,7 +6,7 @@
 # Usage: compat/build-expected.sh   (Linux / macOS; on Windows use Git Bash or WSL)
 set -euo pipefail
 
-HUGO_VERSION="${HUGO_VERSION:-0.139.3}"
+HUGO_VERSION="${HUGO_VERSION:-0.171.1}"
 here="$(cd "$(dirname "$0")" && pwd)"
 work="$here/work"
 kondor="${KONDOR:-$here/../cli/build/bin/linuxX64/releaseExecutable/kondor.kexe}"

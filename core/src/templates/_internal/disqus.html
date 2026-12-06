@@ -3,7 +3,7 @@ ${ if (!site.config.privacy.disqus.disable) {${ if (site.config.services.disqus.
     window.disqus_config = function () {
     ${ page.params["disqus_identifier"]?.takeIf { it != "" }?.let {this.page.identifier = '${it}';} }${ /* keeps the line */ }
     ${ page.params["disqus_title"]?.takeIf { it != "" }?.let {this.page.title = '${it}';} }${ /* keeps the line */ }
-    ${ page.params["disqus_url"]?.takeIf { it != "" }?.let {this.page.url = '${html(it)}';} }${ /* keeps the line */ }
+    ${ page.params["disqus_url"]?.takeIf { it != "" }?.let {this.page.url = '${safeUrl(htmlEscape(it))}';} }${ /* keeps the line */ }
     };
     (function() {
         if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
@@ -16,5 +16,5 @@ ${ if (!site.config.privacy.disqus.disable) {${ if (site.config.services.disqus.
         (d.head || d.body).appendChild(s);
     })();
 </script>
-<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
-<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>} }} }
+		<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+		<a href="https://disqus.com" class="dsq-brlink">comments powered by <span class="logo-disqus">Disqus</span></a>${"\n\t"}} }} }

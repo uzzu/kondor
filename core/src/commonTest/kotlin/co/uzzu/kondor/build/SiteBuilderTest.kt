@@ -164,7 +164,7 @@ class SiteBuilderTest {
             assertTrue(single.contains("<title>A | Example</title>"), single)
             assertTrue(single.contains("<article><p>Hello</p>"), single)
             val home = read("index.html")
-            assertTrue(home.contains("<head>\n\t" + """<meta name="generator" content="kondor """), home)
+            assertTrue(home.contains(Regex("""\t<meta name="generator" content="kondor [^"]*">\n</head>""")), home)
             assertTrue(home.contains("""<a href="/about.html">About</a><a href="/post.html">Posts</a>"""), home)
             assertTrue(read("tags.html").contains("<h1>Tags</h1>"))
             assertTrue(read("tags/android-kotlin.html").contains("<h1>Android, Kotlin</h1>"))

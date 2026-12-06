@@ -1,5 +1,7 @@
 package co.uzzu.kondor.render
 
+import co.uzzu.kondor.content.Page
+import co.uzzu.kondor.content.PageKind
 import co.uzzu.kondor.template.Params
 import co.uzzu.kondor.template.SafeHtml
 import co.uzzu.kondor.template.TemplateFunction
@@ -165,26 +167,35 @@ object PageSort {
             }
             else -> {
                 val c = collate(p1.linkTitle, p2.linkTitle)
-                if (c != 0) { c } else { compareFiles(p1, p2) }
+                if (c != 0) { c } else { comparePaths(p1, p2) }
             }
         }
     }
 
-    private fun compareFiles(p1: PageObject, p2: PageObject): Int {
-        val f1 = p1.page.sourcePath
-        val f2 = p2.page.sourcePath
-        return when {
-            f1 == null && f2 == null -> {
-                0
+    /** Compares the pages' normalized paths, as the reference does since v0.146 when all else is equal. */
+    private fun comparePaths(p1: PageObject, p2: PageObject): Int = sortPath(p1.page).compareTo(sortPath(p2.page))
+
+    /** The reference's normalized page path: the content file with its extension, or the page's place in the tree. */
+    private fun sortPath(page: Page): String {
+        val source = page.sourcePath
+        if (source != null) {
+            return "/" + source.lowercase().replace(' ', '-')
+        }
+        return when (page.kind) {
+            PageKind.TAXONOMY -> {
+                "/" + page.taxonomy.orEmpty()
             }
-            f1 == null -> {
-                -1
+            PageKind.TERM -> {
+                "/" + page.taxonomy.orEmpty() + "/" + page.term.orEmpty()
             }
-            f2 == null -> {
-                1
+            PageKind.HOME -> {
+                "/"
+            }
+            PageKind.NOT_FOUND -> {
+                "/404"
             }
             else -> {
-                f1.compareTo(f2)
+                "/" + page.section
             }
         }
     }

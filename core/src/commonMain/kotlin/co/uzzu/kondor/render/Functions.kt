@@ -44,7 +44,7 @@ class Functions(private val rs: RenderSite) {
             "XMLEscape" to fn { args -> xmlEscape(str(args[0])) },
             "HTMLEscape" to fn { args -> htmlEscape(str(args[0])) },
             "HTMLUnescape" to fn { args -> HtmlEntities.unescape(str(args[0])) },
-            "Plainify" to fn { args -> SafeHtml(Text.stripHtml(str(args[0]))) },
+            "Plainify" to fn { args -> plainify(args[0]) },
         ),
     )
 
@@ -100,7 +100,7 @@ class Functions(private val rs: RenderSite) {
         "absUrl" to fn { args -> absUrl(str(args[0])) },
         "relUrl" to fn { args -> relUrl(str(args[0])) },
         "urlize" to fn { args -> Urls.urlize(str(args[0])) },
-        "plainify" to fn { args -> SafeHtml(Text.stripHtml(str(args[0]))) },
+        "plainify" to fn { args -> plainify(args[0]) },
         "markdownify" to fn { args -> SafeHtml(rs.markdownify(str(args[0]))) },
         "htmlUnescape" to fn { args -> HtmlEntities.unescape(str(args[0])) },
         "htmlEscape" to fn { args -> htmlEscape(str(args[0])) },
@@ -126,6 +126,12 @@ class Functions(private val rs: RenderSite) {
     )
 
     private fun fn(f: (List<Any?>) -> Any?) = TemplateFunction { f(it) }
+
+    /** Strips HTML tags. The result is HTML only when the input is. */
+    private fun plainify(value: Any?): Any {
+        val text = Text.stripHtml(str(value))
+        return if (value is SafeHtml) { SafeHtml(text) } else { text }
+    }
 
     private fun absUrl(s: String): String {
         if (hasScheme(s)) {

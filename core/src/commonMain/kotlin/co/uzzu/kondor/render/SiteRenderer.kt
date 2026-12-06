@@ -44,9 +44,14 @@ class SiteRenderer(
     fun renderAlias(page: Page): String? {
         val template = templates.lookup(listOf("alias.html", "_internal/alias.html"), emptyList()) ?: return null
         val permalink = renderSite.permalink(page)
+        val pageObject = renderSite.pageObject(page)
         val data = SimpleObject.of(
             "hugolib.aliasPage",
-            mapOf("Permalink" to permalink, "Page" to renderSite.pageObject(page)),
+            mapOf(
+                "Permalink" to permalink,
+                "Page" to pageObject,
+                "OutputFormats" to pageObject.member("OutputFormats")?.call(emptyList()),
+            ),
         )
         return template.execute(data)
     }
@@ -77,16 +82,16 @@ class SiteRenderer(
     companion object {
         private val GeneratorCheck = Regex("""(?i)<meta\s+name=['|"]?generator['|"]?""")
 
-        /** Adds a generator meta tag after `<head>` unless the page already has one. */
+        /** Adds a generator meta tag before `</head>` unless the page already has one. */
         fun injectGenerator(html: String, generator: String): String {
             if (GeneratorCheck.containsMatchIn(html)) {
                 return html
             }
             val tag = """<meta name="generator" content="$generator">"""
-            for (head in listOf("<head>", "<HEAD>")) {
+            for (head in listOf("</head>", "</HEAD>")) {
                 val i = html.indexOf(head)
                 if (i >= 0) {
-                    return html.substring(0, i + head.length) + "\n\t" + tag + html.substring(i + head.length)
+                    return html.substring(0, i) + "\t" + tag + "\n" + html.substring(i)
                 }
             }
             return html
